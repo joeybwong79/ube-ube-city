@@ -1573,7 +1573,7 @@ select.gu-in{-webkit-appearance:none;appearance:none}
     };
     window.addEventListener('error', function (e) { reportProblem('error: ' + e.message + ' @' + e.lineno + ':' + e.colno + ' ' + ((e.error && e.error.stack) || '').slice(0, 400)); });
     window.addEventListener('unhandledrejection', function (e) { var r = e.reason; reportProblem('promise: ' + ((r && (r.stack || r.message)) || r)); });
-    var BUILD = '20261128-074335';
+    var BUILD = '20261128-074543';
     reportProblem('opened build ' + BUILD + ' ' + navigator.userAgent + ' ' + innerWidth + 'x' + innerHeight);
     function checkForUpdate() {
         try {
@@ -2080,7 +2080,7 @@ document.addEventListener('DOMContentLoaded', () => {
     $('#tvLock').innerHTML = ICON.lock;
     const STORE = 'josephine-daily-v1';
     const SAVE_KEEP_DAYS = 90;
-    const SAVE_MAX_BYTES = 200 * 1024;
+    const SAVE_MAX_BYTES = 1024 * 1024;
     const sv = {
         str: (n = 80) => ({ t: 'str', n }), num: { t: 'num' }, bool: { t: 'bool' },
         obj: fields => ({ t: 'obj', fields }), map: (of, keys = null) => ({ t: 'map', of, keys }), arr: (of, max = Infinity) => ({ t: 'arr', of, max }),
