@@ -1618,7 +1618,7 @@ select.gu-in{-webkit-appearance:none;appearance:none}
     };
     window.addEventListener('error', function (e) { reportProblem('error: ' + e.message + ' @' + e.lineno + ':' + e.colno + ' ' + ((e.error && e.error.stack) || '').slice(0, 400)); });
     window.addEventListener('unhandledrejection', function (e) { var r = e.reason; reportProblem('promise: ' + ((r && (r.stack || r.message)) || r)); });
-    var BUILD = '20261128-091904';
+    var BUILD = '20261128-092340';
     reportProblem('opened build ' + BUILD + ' ' + navigator.userAgent + ' ' + innerWidth + 'x' + innerHeight);
     function checkForUpdate() {
         try {
@@ -7042,8 +7042,8 @@ document.addEventListener('DOMContentLoaded', () => {
             box.innerHTML = `<div class="gu-dim" data-act="sheet-close"></div><div class="gu-sheet" role="dialog" aria-modal="true" aria-label="Something else">
         <div class="gu-grab"></div>
         <div class="gu-shead">${guFace('ube', 'blue lg')}<div style="flex:1"><h2>Something else</h2><div>a school special that is not in the list</div></div></div>
-        <div class="gu-field"><label for="guSpName">What it’s called</label><input class="gu-in" id="guSpName" value="${guEsc(guSpDraft.name)}" maxlength="30" autocomplete="off" placeholder="For example: Gym"></div>
-        <div class="gu-field"><label for="guSpBring">What to bring (if anything)</label><input class="gu-in" id="guSpBring" value="${guEsc(guSpDraft.bring)}" maxlength="30" autocomplete="off" placeholder="For example: a towel"></div>
+        <div class="gu-field"><label for="guSpName">What it’s called</label><input class="gu-in" id="guSpName" value="${guEsc(guSpDraft.name)}" maxlength="30" autocomplete="off" placeholder="For example: Gym">${ownNameLine(guSpDraft.name.length, 'guSpNameCount')}</div>
+        <div class="gu-field"><label for="guSpBring">What to bring (if anything)</label><input class="gu-in" id="guSpBring" value="${guEsc(guSpDraft.bring)}" maxlength="30" autocomplete="off" placeholder="For example: a towel">${ownNameLine(guSpDraft.bring.length, 'guSpBringCount')}</div>
         <button class="gu-btn solid" id="guSpAdd" data-act="sp-add" ${guSpDraft.name.trim() ? '' : 'disabled'}>Add</button>
       </div>`;
             box.hidden = false;
@@ -7434,12 +7434,15 @@ document.addEventListener('DOMContentLoaded', () => {
             ownNameCount('guSNameCount', e.target.value.length);
         else if (e.target.id === 'guSpName') {
             guSpDraft.name = e.target.value;
+            ownNameCount('guSpNameCount', e.target.value.length);
             const b = $('#guSpAdd');
             if (b)
                 b.disabled = !e.target.value.trim();
         }
-        else if (e.target.id === 'guSpBring')
+        else if (e.target.id === 'guSpBring') {
             guSpDraft.bring = e.target.value;
+            ownNameCount('guSpBringCount', e.target.value.length);
+        }
     });
     let suDraft = null, suOpen = null, suStage = 'form';
     const suTimes = {
