@@ -1573,7 +1573,7 @@ select.gu-in{-webkit-appearance:none;appearance:none}
     };
     window.addEventListener('error', function (e) { reportProblem('error: ' + e.message + ' @' + e.lineno + ':' + e.colno + ' ' + ((e.error && e.error.stack) || '').slice(0, 400)); });
     window.addEventListener('unhandledrejection', function (e) { var r = e.reason; reportProblem('promise: ' + ((r && (r.stack || r.message)) || r)); });
-    var BUILD = '20261128-070902';
+    var BUILD = '20261128-073524';
     reportProblem('opened build ' + BUILD + ' ' + navigator.userAgent + ' ' + innerWidth + 'x' + innerHeight);
     function checkForUpdate() {
         try {
@@ -2079,6 +2079,171 @@ document.addEventListener('DOMContentLoaded', () => {
     $('#brushHear').innerHTML = ICON.sound;
     $('#tvLock').innerHTML = ICON.lock;
     const STORE = 'josephine-daily-v1';
+    const SAVE_KEEP_DAYS = 90;
+    const SAVE_MAX_BYTES = 200 * 1024;
+    const sv = {
+        str: (n = 80) => ({ t: 'str', n }), num: { t: 'num' }, bool: { t: 'bool' },
+        obj: fields => ({ t: 'obj', fields }), map: (of, keys = null) => ({ t: 'map', of, keys }), arr: (of, max = Infinity) => ({ t: 'arr', of, max }),
+        any: (...of) => ({ t: 'any', of })
+    };
+    const SV_DATE = /^\d{4}-\d{2}-\d{2}$/;
+    const SV_STAT = sv.obj({ picks: sv.num, correct: sv.num, misses: sv.arr(sv.arr(sv.any(sv.str(20), sv.num), 2)) });
+    const SAVE_SHAPE = sv.obj({
+        days: sv.map(sv.obj({
+            morning: sv.arr(sv.str(40), 80), evening: sv.arr(sv.str(40), 80),
+            alerts: sv.arr(sv.str(10), 8), words: sv.obj({ morning: sv.str(8), evening: sv.str(8) }), wxPick: sv.str(10),
+            hello: sv.obj({ morning: sv.bool, evening: sv.bool }), story: sv.str(40), storyPick: sv.str(40), songPlayed: sv.bool, nightSongPlayed: sv.bool
+        }), SV_DATE),
+        archive: sv.obj({ until: sv.str(10), days: sv.num, mornings: sv.num, evenings: sv.num, run: sv.num, words: sv.arr(sv.arr(sv.str(10), 3)), games: sv.map(sv.num) }),
+        stickers: sv.arr(sv.obj({ date: sv.str(10), routine: sv.str(12), art: sv.str(40) })),
+        prizes: sv.arr(sv.obj({ date: sv.str(10), used: sv.bool })),
+        readStories: sv.map(sv.str(10)),
+        settings: sv.obj({
+            sound: sv.bool, voiceOn: sv.bool, voiceURI: sv.str(10), voiceRate: sv.num, overrides: sv.map(sv.str(10), SV_DATE),
+            previewDay: sv.num, previewRoutine: sv.str(10), unlockAll: sv.bool, testingDay: sv.str(10), stickersV2: sv.bool
+        }),
+        family: sv.obj({
+            v: sv.num, setupDone: sv.bool, homeScreen: sv.str(10),
+            child: sv.obj({ grade: sv.num, walker: sv.str(4) }),
+            schoolDays: sv.arr(sv.num, 7), leaveTime: sv.str(5), bedtime: sv.obj({ school: sv.str(5), weekend: sv.str(5) }), brushSeconds: sv.num,
+            weather: sv.obj({ name: sv.str(80), lat: sv.num, lon: sv.num }),
+            routines: sv.obj({ morning: sv.arr(sv.obj({ id: sv.str(40), days: sv.any(sv.str(10), sv.arr(sv.num, 7)) }), 80), evening: sv.arr(sv.obj({ id: sv.str(40), days: sv.any(sv.str(10), sv.arr(sv.num, 7)) }), 80) }),
+            ownSteps: sv.map(sv.obj({ label: sv.str(30), host: sv.str(20), kind: sv.str(10) })),
+            specials: sv.arr(sv.obj({ id: sv.str(40), name: sv.str(30), bring: sv.obj({ label: sv.str(30) }), days: sv.arr(sv.num, 7) }), 40),
+            languages: sv.arr(sv.str(8), 8),
+            tv: sv.obj({ on: sv.bool, earn: sv.obj({ vet: sv.num, dish: sv.num, game: sv.num, story: sv.num }), cap: sv.num })
+        }),
+        math: sv.obj({
+            games: sv.arr(sv.obj({ date: sv.str(10), game: sv.str(10), jo: sv.num, frog: sv.num, score: sv.num, of: sv.num, seconds: sv.num })),
+            topit: SV_STAT, clock: SV_STAT, make10: SV_STAT,
+            kitchen: sv.obj({ v: sv.num, skills: sv.map(sv.obj({ name: sv.str(80), label: sv.str(20), grade: sv.num, last: sv.str(10), recent: sv.str(10) })) })
+        }),
+        weather: sv.obj({ date: sv.str(10), at: sv.str(20), advice: sv.obj({ kinds: sv.arr(sv.str(10), 3), sky: sv.str(10), low: sv.num, high: sv.num }) }),
+        savedAt: sv.num
+    });
+    function svClean(spec, v) {
+        if (v === null)
+            return null;
+        switch (spec.t) {
+            case 'str': return typeof v === 'string' ? v.slice(0, spec.n) : undefined;
+            case 'num': return typeof v === 'number' && Number.isFinite(v) ? v : undefined;
+            case 'bool': return typeof v === 'boolean' ? v : undefined;
+            case 'any':
+                for (const s of spec.of) {
+                    const c = svClean(s, v);
+                    if (c !== undefined)
+                        return c;
+                }
+                return undefined;
+            case 'arr': return Array.isArray(v) ? v.slice(0, spec.max).map(x => svClean(spec.of, x)).filter(x => x !== undefined && x !== null) : undefined;
+            case 'obj': {
+                if (typeof v !== 'object' || Array.isArray(v))
+                    return undefined;
+                const out = {};
+                for (const k of Object.keys(spec.fields))
+                    if (Object.prototype.hasOwnProperty.call(v, k)) {
+                        const c = svClean(spec.fields[k], v[k]);
+                        if (c !== undefined)
+                            out[k] = c;
+                    }
+                return out;
+            }
+            case 'map': {
+                if (typeof v !== 'object' || Array.isArray(v))
+                    return undefined;
+                const out = {};
+                for (const k of Object.keys(v)) {
+                    if (k === '__proto__' || k === 'constructor' || k === 'prototype' || k.length > 60 || (spec.keys && !spec.keys.test(k)))
+                        continue;
+                    const c = svClean(spec.of, v[k]);
+                    if (c !== undefined)
+                        out[k] = c;
+                }
+                return out;
+            }
+        }
+        return undefined;
+    }
+    const svRound1 = n => +n.toFixed(1);
+    function cleanSave(raw) {
+        if (!raw || typeof raw !== 'object' || Array.isArray(raw))
+            return null;
+        const out = svClean(SAVE_SHAPE, raw);
+        const w = out.family && out.family.weather;
+        if (w) {
+            if (typeof w.lat !== 'number' || typeof w.lon !== 'number' || Math.abs(w.lat) > 90 || Math.abs(w.lon) > 180)
+                out.family.weather = null;
+            else {
+                w.lat = svRound1(w.lat);
+                w.lon = svRound1(w.lon);
+                if (!w.name || /^Where this (device|iPad) is$/.test(w.name))
+                    w.name = null;
+            }
+        }
+        return out;
+    }
+    const svShift = (key, n) => { const [y, m, d] = key.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); };
+    function foldDays(st, todayKey, full, wordKey) {
+        if (!st || !st.days || !SV_DATE.test(todayKey))
+            return false;
+        const cutoff = svShift(todayKey, -SAVE_KEEP_DAYS), isFull = full || ((k, r) => (st.days[k][r] || []).length > 0);
+        const old = Object.keys(st.days).filter(k => SV_DATE.test(k) && k < cutoff).sort();
+        const oldGames = st.math && Array.isArray(st.math.games) ? st.math.games.filter(g => g && typeof g.date === 'string' && g.date < cutoff) : [];
+        if (!old.length && !oldGames.length)
+            return false;
+        const a = st.archive && typeof st.archive === 'object' ? st.archive : (st.archive = {});
+        a.days ||= 0;
+        a.mornings ||= 0;
+        a.evenings ||= 0;
+        a.run ||= 0;
+        a.words ||= [];
+        a.games ||= {};
+        if (old.length) {
+            const until = svShift(cutoff, -1);
+            if (!a.until || until > a.until) {
+                let run = 0, d = until;
+                for (let i = 0; i < 4000; i++) {
+                    if (a.until && d === a.until) {
+                        run += a.run;
+                        break;
+                    }
+                    const r = st.days[d];
+                    if (!(r && (r.morning || []).includes('brush-am') && (r.evening || []).includes('brush-pm')))
+                        break;
+                    run++;
+                    d = svShift(d, -1);
+                }
+                a.until = until;
+                a.run = run;
+            }
+            const seenWord = new Set(a.words.map(w => wordKey ? wordKey(w[0], w[1], w[2]) : null).filter(Boolean));
+            for (const k of old) {
+                const r = st.days[k];
+                a.days++;
+                if (isFull(k, 'morning'))
+                    a.mornings++;
+                if (isFull(k, 'evening'))
+                    a.evenings++;
+                for (const x of ['morning', 'evening']) {
+                    const l = r.words && r.words[x];
+                    if (typeof l !== 'string')
+                        continue;
+                    const wk = wordKey ? wordKey(k, x, l) : null;
+                    if (wk && seenWord.has(wk))
+                        continue;
+                    if (wk)
+                        seenWord.add(wk);
+                    a.words.push([k, x, l]);
+                }
+                delete st.days[k];
+            }
+        }
+        if (oldGames.length) {
+            oldGames.forEach(g => { a.games[g.game] = (a.games[g.game] || 0) + 1; });
+            st.math.games = st.math.games.filter(g => !oldGames.includes(g));
+        }
+        return true;
+    }
     const fresh = () => ({ days: {}, stickers: [], prizes: [], readStories: {}, settings: { sound: true, overrides: {}, voiceOn: true, voiceURI: null, voiceRate: 0.92 } });
     function scrubOldSave(st) {
         let changed = false;
@@ -2104,8 +2269,7 @@ document.addEventListener('DOMContentLoaded', () => {
             state = { ...fresh(), ...saved, settings: { ...fresh().settings, ...saved.settings } };
         Object.assign(state.settings, { sound: true, voiceOn: true, voiceURI: null, voiceRate: 0.92 });
         delete state.settings.audiobook;
-        if (scrubOldSave(state))
-            localStorage.setItem(STORE, JSON.stringify(state));
+        scrubOldSave(state);
     }
     catch { }
     const dropOldVoiceStore = () => new Promise(done => {
@@ -2151,6 +2315,11 @@ document.addEventListener('DOMContentLoaded', () => {
     };
     const hadFamily = !!(state.family && state.family.v);
     state.family = buildFamily();
+    {
+        const clean = cleanSave(state);
+        if (clean)
+            state = { ...fresh(), ...clean, settings: { ...fresh().settings, ...clean.settings } };
+    }
     try {
         localStorage.setItem('ube-city:tv-setup', JSON.stringify(state.family.tv));
     }
@@ -2163,13 +2332,8 @@ document.addEventListener('DOMContentLoaded', () => {
         localStorage.setItem('ube-city:languages', JSON.stringify({ codes: state.family.languages || [] }));
     }
     catch { }
-    if (!hadFamily && hadSaved) {
-        try {
-            state.savedAt = Date.now();
-            localStorage.setItem(STORE, JSON.stringify(state));
-        }
-        catch { }
-    }
+    if (!hadFamily && hadSaved)
+        state.savedAt = Date.now();
     const family = () => state.family;
     const houseName = () => 'My House';
     state.prizes ||= [];
@@ -2179,22 +2343,47 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!state.math.kitchen || state.math.kitchen.v !== 1 || !state.math.kitchen.skills)
         state.math.kitchen = { v: 1, skills: {} };
     Object.values(state.days).forEach(rec => { rec.morning ||= []; rec.evening ||= []; });
-    let syncOn = false, syncTimer = null;
+    let syncOn = false, syncTimer = null, lastSaved = null;
     function pushProgress() {
         if (!syncOn)
             return;
         clearTimeout(syncTimer);
         syncTimer = setTimeout(() => {
             try {
-                fetch('/progress', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(state), keepalive: true }).catch(() => { });
+                fetch('/progress', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: lastSaved || JSON.stringify(cleanSave(state)), keepalive: true }).catch(() => { });
             }
             catch { }
         }, 1500);
     }
     let wiping = false;
+    let foldReady = false, tooBigShown = false;
+    const realToday = () => new Date().toLocaleDateString('en-CA');
+    const fullRoutine = (k, r) => { const done = new Set(state.days[k][r]), tasks = stepsFor(k, r).filter(isTask); return tasks.length > 0 && tasks.every(s => done.has(s.id)); };
+    const wordKey = (date, r, lang) => { const w = WORDS.length ? wordOfSession(date, r) : null; return w ? lang + ':' + w[lang] : null; };
+    const textOfSave = st => JSON.stringify(cleanSave(st));
+    const tooBig = text => {
+        const bytes = new TextEncoder().encode(text).length;
+        if (bytes <= SAVE_MAX_BYTES)
+            return false;
+        const msg = `${Math.round(bytes / 1024)} KB, the most is ${Math.round(SAVE_MAX_BYTES / 1024)} KB`;
+        if (tooBigShown)
+            console.error('The save is too big to keep: ' + msg);
+        else {
+            tooBigShown = true;
+            report('The save is too big to keep', msg);
+        }
+        return true;
+    };
+    function saveText() {
+        if (foldReady)
+            foldDays(state, realToday(), fullRoutine, wordKey);
+        const text = textOfSave(state);
+        return tooBig(text) ? null : text;
+    }
     const save = () => { if (wiping)
-        return; state.savedAt = Date.now(); try {
-        localStorage.setItem(STORE, JSON.stringify(state));
+        return; state.savedAt = Date.now(); const text = saveText(); if (text === null)
+        return; lastSaved = text; try {
+        localStorage.setItem(STORE, text);
     }
     catch { } try {
         localStorage.setItem('ube-city:tv-setup', JSON.stringify(state.family.tv));
@@ -2224,7 +2413,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     const iAmEmpty = !Object.keys(state.days).length && !state.stickers.length;
                     if (theirs > mine || (iAmEmpty && theirs)) {
                         try {
-                            localStorage.setItem(STORE, JSON.stringify(remote));
+                            localStorage.setItem(STORE, textOfSave(remote));
                         }
                         catch {
                             return;
@@ -3470,6 +3659,11 @@ document.addEventListener('DOMContentLoaded', () => {
             count++;
         d.setDate(d.getDate() - 1);
         while (true) {
+            const arc = state.archive;
+            if (arc && arc.until === keyOf(d)) {
+                count += arc.run || 0;
+                break;
+            }
             const b = brushed(keyOf(d));
             if (!(b.am && b.pm))
                 break;
@@ -4190,8 +4384,7 @@ document.addEventListener('DOMContentLoaded', () => {
         snow: { pic: 'mitten', text: 'Wear boots and mittens', mark: '{check::mint}', tone: 'yes' }
     };
     const skyFromCode = code => code >= 95 ? 'storm' : [71, 73, 75, 77, 85, 86].includes(code) ? 'snow' : code >= 51 ? 'rain' : code >= 45 ? 'fog' : code === 3 ? 'cloudy' : code === 2 ? 'partly' : 'sunny';
-    const WX_ICON = code => wxPicture(skyFromCode(code));
-    const wxCity = () => family().weather || null;
+    const wxCity = () => { const w = family().weather; return w && Number.isFinite(w.lat) && Number.isFinite(w.lon) ? w : null; };
     function adviceFromForecast(hourly) {
         const idx = hourly.time.map((t, i) => [+t.slice(11, 13), i]).filter(([h]) => h >= 7 && h <= 18).map(([, i]) => i);
         const feels = idx.map(i => hourly.apparent_temperature[i]), temps = idx.map(i => hourly.temperature_2m[i]);
@@ -4203,21 +4396,24 @@ document.addEventListener('DOMContentLoaded', () => {
         else if (rain >= 50 || codes.some(c => (c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95))
             kinds.push('rain');
         const worst = codes.reduce((a, c) => Math.max(a, c), 0);
-        return { kinds, sky: skyFromCode(worst), icon: WX_ICON(worst), low: Math.round(Math.min(...temps)), high: Math.round(Math.max(...temps)) };
+        return { kinds, sky: skyFromCode(worst), low: Math.round(Math.min(...temps)), high: Math.round(Math.max(...temps)) };
     }
     async function loadForecast(key) {
         const city = wxCity();
         if (!city)
             throw new Error('no weather town');
+        const lat = svRound1(+city.lat), lon = svRound1(+city.lon), at = lat + ',' + lon;
+        if (!Number.isFinite(lat) || !Number.isFinite(lon))
+            throw new Error('no weather town');
         const cached = state.weather;
-        if (cached && cached.date === key && cached.city === city.name)
+        if (cached && cached.date === key && cached.at === at)
             return cached.advice;
-        const url = `https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lon}&hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code&temperature_unit=fahrenheit&timezone=auto&forecast_days=1`;
+        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code&temperature_unit=fahrenheit&timezone=auto&forecast_days=1`;
         const reply = await fetch(url, { signal: AbortSignal.timeout ? AbortSignal.timeout(6000) : undefined });
         if (!reply.ok)
             throw new Error('weather ' + reply.status);
         const advice = adviceFromForecast((await reply.json()).hourly);
-        state.weather = { date: key, city: city.name, advice };
+        state.weather = { date: key, at, advice };
         save();
         return advice;
     }
@@ -4318,7 +4514,7 @@ document.addEventListener('DOMContentLoaded', () => {
             $('#wxNow').children[0].innerHTML = wxPicture(advice.sky);
             const skyInfo = SKY[advice.sky] || SKY.sunny;
             $('#wxNow').children[1].innerHTML = `${skyInfo.text} · ${richHtml(OUTFITS[advice.kinds[0]].feel)}<small></small>`;
-            $('#wxNow').querySelector('small').textContent = wxCity().name;
+            $('#wxNow').querySelector('small').textContent = wxCity().name || '';
             paintTemps(advice);
             paintWeatherTips(advice.kinds);
             dressVideoFor(advice.kinds);
@@ -5853,6 +6049,7 @@ document.addEventListener('DOMContentLoaded', () => {
     wireLock($('#lockBtn'));
     wireLock($('#cityLock'));
     const PROGRESS_TAG = 'UBEUBE1:';
+    const daysIn = st => Object.keys(st.days).length + ((st.archive && st.archive.days) || 0);
     async function progressCopy() {
         save();
         const kitchenSaved = {};
@@ -5862,7 +6059,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 kitchenSaved[k] = v;
         }
         catch { } });
-        const text = PROGRESS_TAG + btoa(unescape(encodeURIComponent(JSON.stringify({ ...state, kitchen: kitchenSaved }))));
+        const text = PROGRESS_TAG + btoa(unescape(encodeURIComponent(JSON.stringify({ ...cleanSave(state), kitchen: kitchenSaved }))));
         const box = $('#progressText');
         box.value = text;
         box.select();
@@ -5877,7 +6074,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             catch { }
         }
-        rich($('#progressMsg'), `${copied ? '{check}Copied.' : 'Select the text above and copy it.'} ${state.stickers.length} stickers, ${Object.keys(state.days).length} days. Paste it into Notes to keep a backup.`);
+        rich($('#progressMsg'), `${copied ? '{check}Copied.' : 'Select the text above and copy it.'} ${state.stickers.length} stickers, ${daysIn(state)} days. Paste it into Notes to keep a backup.`);
     }
     async function progressPaste(btn) {
         const box = $('#progressText');
@@ -5901,20 +6098,25 @@ document.addEventListener('DOMContentLoaded', () => {
         if (btn.dataset.sure !== raw.slice(-24)) {
             btn.dataset.sure = raw.slice(-24);
             btn.textContent = 'Tap again to use it';
-            $('#progressMsg').textContent = `This has ${next.stickers.length} stickers and ${Object.keys(next.days).length} days. It replaces what is on this device now (${state.stickers.length} stickers). Tap again to use it.`;
+            $('#progressMsg').textContent = `This has ${next.stickers.length} stickers and ${daysIn(next)} days. It replaces what is on this device now (${state.stickers.length} stickers). Tap again to use it.`;
             return;
         }
         scrubOldSave(next);
         next.savedAt = Date.now();
         const kitchenSaved = next.kitchen;
         delete next.kitchen;
+        const nextText = textOfSave(next);
+        if (tooBig(nextText)) {
+            $('#progressMsg').textContent = 'That progress is too big to keep. Nothing was changed.';
+            return;
+        }
         try {
             if (kitchenSaved && typeof kitchenSaved === 'object')
                 KITCHEN_PROGRESS_KEYS.forEach(k => { typeof kitchenSaved[k] === 'string' ? localStorage.setItem(k, kitchenSaved[k]) : localStorage.removeItem(k); });
         }
         catch { }
         try {
-            localStorage.setItem(STORE, JSON.stringify(next));
+            localStorage.setItem(STORE, nextText);
         }
         catch {
             $('#progressMsg').textContent = 'Couldn’t save on this device.';
@@ -6118,7 +6320,7 @@ document.addEventListener('DOMContentLoaded', () => {
         tv: 'TV time: the minutes earned in the app, and a timer to watch them. Open any time.',
         tickle: 'A tickle massage with a soft night song. Opens when the tasks above it are done.'
     }[step.id] || '');
-    let guLoadPending = null, guView = 'home', guTab = 'morning', guOpenRow = null, guWxMsg = '', guSheetFor = null, guOwnDraft = null, guUndoSnap = null, guToastTimer = 0, guDragEndAt = 0, guClearTimer = 0;
+    let guLoadPending = null, guView = 'home', guTab = 'morning', guOpenRow = null, guWxEdit = false, guSheetFor = null, guOwnDraft = null, guUndoSnap = null, guToastTimer = 0, guDragEndAt = 0, guClearTimer = 0;
     function guShow(view) {
         guView = view;
         guCloseSheet();
@@ -6155,7 +6357,7 @@ document.addEventListener('DOMContentLoaded', () => {
             renderGuOwn();
     }
     $('#grownups').addEventListener('scroll', () => $('#grownups').classList.toggle('gu-scrolled', $('#grownups').scrollTop > 2), { passive: true });
-    const guReset = () => { guTownSeq++; clearTimeout(guTownTimer); guTownHits = []; $('#grownups').classList.remove('gu-scrolled'); guClearDisarm(); guView = 'home'; guTab = 'morning'; guWxMsg = ''; guLoadPending = null; guCloseSheet(); guHideToast(); $('#grownups').classList.remove('gu-sub', 'gu-wide'); document.querySelectorAll('.gu-view').forEach(v => v.classList.remove('cur')); };
+    const guReset = () => { guTownSeq++; clearTimeout(guTownTimer); guTownHits = []; $('#grownups').classList.remove('gu-scrolled'); guClearDisarm(); guView = 'home'; guTab = 'morning'; guWxEdit = false; guLoadPending = null; guCloseSheet(); guHideToast(); $('#grownups').classList.remove('gu-sub', 'gu-wide'); document.querySelectorAll('.gu-view').forEach(v => v.classList.remove('cur')); };
     function renderGuHome() {
         const f = family(), key = keyOf(), override = state.settings.overrides[key] || 'auto';
         $('#guHomeBox').innerHTML = guNav('Grown-ups room') + `
@@ -6202,16 +6404,18 @@ document.addEventListener('DOMContentLoaded', () => {
     function guWords() {
         const seen = new Set(), list = [], names = { es: 'Spanish', ja: 'Japanese', yue: 'Cantonese' }, ago = today();
         ago.setDate(ago.getDate() - 6);
-        Object.keys(state.days).sort().forEach(date => ['morning', 'evening'].forEach(r => {
-            const lang = (state.days[date].words || {})[r];
-            if (!lang || !names[lang] || !WORDS.length)
+        const opened = (state.archive && state.archive.words || []).map(([date, r, lang]) => [date, r, lang]);
+        Object.keys(state.days).forEach(date => ['morning', 'evening'].forEach(r => { const lang = (state.days[date].words || {})[r]; if (lang)
+            opened.push([date, r, lang]); }));
+        opened.sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[1] < b[1] ? 1 : a[1] > b[1] ? -1 : 0).forEach(([date, r, lang]) => {
+            if (!names[lang] || !WORDS.length)
                 return;
             const word = wordOfSession(date, r), id = lang + ':' + word[lang];
             if (!seen.has(id)) {
                 seen.add(id);
                 list.push({ lang, word, date, isNew: dateFromKey(date) >= ago });
             }
-        }));
+        });
         list.reverse();
         return { list, names, fresh: list.filter(w => w.isNew).length };
     }
@@ -6322,17 +6526,24 @@ document.addEventListener('DOMContentLoaded', () => {
         const o = guLoadPending;
         if (!o)
             return;
+        let mineText = null;
+        try {
+            const mine = JSON.parse(o.keys[STORE]);
+            scrubOldSave(mine);
+            mineText = textOfSave(mine);
+        }
+        catch { }
+        if (mineText === null || tooBig(mineText)) {
+            guLoadPending = null;
+            $('#progressMsg').textContent = 'That copy can’t be loaded. Nothing was changed.';
+            return;
+        }
+        o.keys[STORE] = mineText;
         wiping = true;
         clearTimeout(syncTimer);
         try {
             Object.keys(localStorage).forEach(k => { if (!k.startsWith('office:'))
                 localStorage.removeItem(k); });
-        }
-        catch { }
-        try {
-            const mine = JSON.parse(o.keys[STORE]);
-            if (scrubOldSave(mine))
-                o.keys[STORE] = JSON.stringify(mine);
         }
         catch { }
         try {
@@ -6418,10 +6629,7 @@ document.addEventListener('DOMContentLoaded', () => {
             return `<button class="gu-row" data-act="time" data-k="${k}" aria-expanded="${open}"><span class="t">${c.label}${c.small ? `<small>${c.small}</small>` : ''}</span><span class="val">${shown}</span></button>` +
                 (open ? `<div class="gu-row gu-steprow"><span class="gu-step"><button data-act="tstep" data-k="${k}" data-dir="-1" aria-label="5 minutes earlier">−</button><b>${shown}</b><button data-act="tstep" data-k="${k}" data-dir="1" aria-label="5 minutes later">+</button></span></div>` : '');
         };
-        const wx = f.weather;
-        const wxNote = guWxMsg || (wx ? (/^Where this (device|iPad) is$/.test(wx.name) ? 'found once from this device, then saved' : 'saved on this device') : '');
-        const wxHtml = `<div class="gu-wx"><input class="gu-in" id="guTown" placeholder="Town or city" autocomplete="off" autocapitalize="words" aria-label="Town or city" value="${guEsc(wx ? wx.name : '')}"><button class="gu-loc" id="guLoc" data-act="geo" aria-label="Use where this device is">${ICON.locate}</button></div>
-      <div class="gu-wxnote" id="guTownMsg" aria-live="polite">${guEsc(wxNote)}</div><div id="guTownList"></div>`;
+        const wxHtml = wxFieldHtml(true);
         $('#guDay').innerHTML = guNav('About your child') + `
       <div class="gu-grp">
         <label class="gu-row"><span class="t">Grade<small>where the games’ learning starts</small></span><select class="gu-vin" id="guGrade" aria-label="Grade"><option value="">Not set</option>${GU_GRADES.map(g => `<option value="${g[0]}"${f.child.grade === g[0] ? ' selected' : ''}>${g[1]}</option>`).join('')}</select></label>
@@ -6527,32 +6735,44 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }, 250);
     }
+    const wxInSetup = () => !!suDraft;
+    const wxGet = () => wxInSetup() ? suDraft.weather : family().weather;
+    const wxSet = w => { if (wxInSetup())
+        suDraft.weather = w;
+    else {
+        family().weather = w;
+        state.weather = null;
+        save();
+    } };
+    const wxRedraw = () => { if (wxInSetup())
+        renderSetup();
+    else if (guView === 'day')
+        renderGuDay(); };
+    function wxFieldHtml(room) {
+        const wx = wxGet();
+        if (wx && !guWxEdit) {
+            const near = !wx.name;
+            return `<div class="gu-grp"><div class="gu-row"><span class="gu-face gu-tvface" style="background:#F4EFF8;color:var(--jb-soft)">${ICON.locate}</span><span class="t">${near ? 'Near you' : guEsc(wx.name)}<small>${near ? 'From this device’s location, about 10 km' : 'For the weather'}</small></span><button class="gu-later" data-act="wx-change" style="margin:0;min-height:44px">Change</button></div></div>${room ? '<button class="gu-later" data-act="wx-off">Turn off the weather</button>' : ''}`;
+        }
+        return `<div class="gu-wx"><input class="gu-in" id="guTown" placeholder="Town or city" autocomplete="off" autocapitalize="words" aria-label="Town or city" value=""><button class="gu-loc" id="guLoc" data-act="geo" aria-label="Use where this device is">${ICON.locate}</button></div>
+      <div class="gu-wxnote" id="guTownMsg" aria-live="polite"></div><div id="guTownList"></div>`;
+    }
     function guTownPick(r) {
         if (!r)
             return;
         guTownSeq++;
         clearTimeout(guTownTimer);
-        family().weather = { name: [r.name, r.admin1].filter(Boolean).join(', '), lat: r.latitude, lon: r.longitude };
-        state.weather = null;
-        save();
-        const inp = $('#guTown');
-        if (inp) {
-            inp.value = guTownLabel(r);
-            inp.blur();
-        }
+        guWxEdit = false;
         guTownHits = [];
-        const box = $('#guTownList');
-        if (box)
-            box.innerHTML = '';
-        guTownNote('saved on this device');
+        wxSet({ name: [r.name, r.admin1].filter(Boolean).join(', '), lat: svRound1(+r.latitude), lon: svRound1(+r.longitude) });
+        wxRedraw();
     }
     function guGeo() {
         const btn = $('#guLoc'), wait = on => { if (btn) {
             btn.disabled = on;
             btn.classList.toggle('wait', on);
         } };
-        const failed = () => { wait(false); if (guView === 'day')
-            guTownNote('Couldn’t find where this device is. Type the town instead.'); };
+        const failed = () => { wait(false); guTownNote('Couldn’t find where this device is. Type the town instead.'); };
         if (!navigator.geolocation) {
             failed();
             return;
@@ -6560,20 +6780,12 @@ document.addEventListener('DOMContentLoaded', () => {
         guTownNote('');
         wait(true);
         navigator.geolocation.getCurrentPosition(p => {
-            family().weather = { name: 'Where this device is', lat: +p.coords.latitude.toFixed(2), lon: +p.coords.longitude.toFixed(2) };
-            state.weather = null;
-            save();
             wait(false);
-            if (guView === 'day') {
-                guTownSeq++;
-                const inp = $('#guTown');
-                if (inp)
-                    inp.value = family().weather.name;
-                const box = $('#guTownList');
-                if (box)
-                    box.innerHTML = '';
-                guTownNote('found once from this device, then saved');
-            }
+            guWxEdit = false;
+            guTownSeq++;
+            guTownHits = [];
+            wxSet({ name: null, lat: svRound1(p.coords.latitude), lon: svRound1(p.coords.longitude) });
+            wxRedraw();
         }, failed, { timeout: 20000, maximumAge: 600000 });
     }
     function guCommit(msg, mutate, gave = 0) {
@@ -6654,7 +6866,7 @@ document.addEventListener('DOMContentLoaded', () => {
         let ownHtml = '';
         if (own)
             ownHtml = `
-      <div class="gu-field"><label for="guSName">What it’s called</label><input class="gu-in" id="guSName" value="${guEsc(own.label)}" maxlength="30" autocomplete="off"></div>
+      <div class="gu-field"><label for="guSName">What it’s called</label><input class="gu-in" id="guSName" value="${guEsc(own.label)}" maxlength="30" autocomplete="off">${ownNameLine(own.label.length, 'guSNameCount')}</div>
       <div class="gu-field"><span class="gl">Who helps</span><div class="gu-pick">${guHelpers(own.host, 'host')}</div></div>
       <div class="gu-field"><span class="gl">It’s a</span>${guKinds(own.kind === 'reward' ? 'reward' : 'task', 'kind')}</div>`;
         box.innerHTML = `<div class="gu-dim" data-act="sheet-close"></div><div class="gu-sheet" role="dialog" aria-modal="true" aria-label="${guEsc(step.label)}">
@@ -6734,10 +6946,15 @@ document.addEventListener('DOMContentLoaded', () => {
     </div>`;
         box.hidden = false;
     }
+    const ownNameLine = (n, id) => `<div style="display:flex;justify-content:space-between;gap:12px;margin:6px 6px 0"><p class="gu-hint" style="margin:0">Don’t put names or health details here.</p><span id="${id}" style="font:600 13px/1.4 var(--f-ui);color:${n >= 30 ? 'var(--jb-pink-deep)' : 'var(--jb-muted)'};flex:none">${n} of 30</span></div>`;
+    const ownNameCount = (id, n) => { const c = $('#' + id); if (c) {
+        c.textContent = `${n} of 30`;
+        c.style.color = n >= 30 ? 'var(--jb-pink-deep)' : 'var(--jb-muted)';
+    } };
     function renderGuOwn() {
         const d = guOwnDraft || (guOwnDraft = { name: '', host: 'ube', when: guTab, days: 'every', kind: 'task' });
         $('#guOwn').innerHTML = guNav('Your own step', `<button class="gu-act" data-act="own-add" id="guOwnAdd" ${d.name.trim() ? '' : 'disabled'}>Add</button>`) + `
-      <div class="gu-field"><label for="guOwnName">What it’s called</label><input class="gu-in" id="guOwnName" value="${guEsc(d.name)}" maxlength="30" autocomplete="off" placeholder="For example: Feed the fish"></div>
+      <div class="gu-field"><label for="guOwnName">What it’s called</label><input class="gu-in" id="guOwnName" value="${guEsc(d.name)}" maxlength="30" autocomplete="off" placeholder="For example: Feed the fish">${ownNameLine(d.name.length, 'guOwnCount')}</div>
       <div class="gu-field"><span class="gl">Who helps</span><div class="gu-pick">${guHelpers(d.host, 'own-host')}</div></div>
       <div class="gu-field"><span class="gl">When</span><div class="gu-seg"><button data-act="own-when" data-v="morning" class="${d.when === 'morning' ? 'on' : ''}">Morning</button><button data-act="own-when" data-v="evening" class="${d.when === 'evening' ? 'on' : ''}">Evening</button></div></div>
       <div class="gu-field"><span class="gl">Happens on</span><div class="gu-seg s4">${[['every', 'Every day'], ['school', 'School days'], ['weekend', 'Weekends'], ['pick', 'Pick days']].map(([k, t]) => `<button data-act="own-days" data-v="${k}" class="${guDaysKind(d.days) === k ? 'on' : ''}">${t}</button>`).join('')}</div>
@@ -6753,7 +6970,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 guShow(guView === 'own' ? 'routines' : 'home');
                 break;
             case 'open-day':
-                guWxMsg = '';
+                guWxEdit = false;
                 guShow('day');
                 break;
             case 'open-routines':
@@ -6934,6 +7151,22 @@ document.addEventListener('DOMContentLoaded', () => {
             case 'geo':
                 guGeo();
                 break;
+            case 'wx-change':
+                guWxEdit = true;
+                wxRedraw();
+                {
+                    const t = $('#guTown');
+                    if (t)
+                        t.focus();
+                }
+                break;
+            case 'wx-off':
+                family().weather = null;
+                state.weather = null;
+                save();
+                guWxEdit = false;
+                renderGuDay();
+                break;
             case 'pick-town':
                 guTownPick(guTownHits[+el.dataset.i]);
                 break;
@@ -7053,7 +7286,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.target.id === 'guTown')
             guTownType();
         else if (e.target.id === 'guOwnName') {
-            guOwnDraft.name = e.target.value;
+            guOwnDraft.name = e.target.value.slice(0, 30);
+            ownNameCount('guOwnCount', guOwnDraft.name.length);
             const b = $('#guOwnAdd');
             if (b)
                 b.disabled = !e.target.value.trim();
@@ -7078,7 +7312,9 @@ document.addEventListener('DOMContentLoaded', () => {
     $('#guSheet').addEventListener('keydown', e => { if (e.key === 'Escape')
         guCloseSheet(); });
     $('#guSheet').addEventListener('input', e => {
-        if (e.target.id === 'guSpName') {
+        if (e.target.id === 'guSName')
+            ownNameCount('guSNameCount', e.target.value.length);
+        else if (e.target.id === 'guSpName') {
             guSpDraft.name = e.target.value;
             const b = $('#guSpAdd');
             if (b)
@@ -7123,6 +7359,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <div class="gu-field"><span class="gl">School days</span><div class="gu-grp pad">${guPickDots(new Set(d.schoolDays), 'su-sd')}</div></div>
       <div class="gu-pair">${tbtn('leave')}${tbtn('bed')}</div>
       ${stepper}
+      <div class="gu-field"><span class="gl">Weather (optional)</span>${wxFieldHtml(false)}</div>
       <button class="gu-btn solid" id="suMake" data-act="su-make">Make your child’s day</button>
       <p class="su-hint">Starts with a usual morning and evening. To change anything later, tap the lock in the corner, then answer a grown-up question.</p>
       <button class="gu-later" data-act="su-skip">Skip, and use the usual day</button>
@@ -7130,9 +7367,10 @@ document.addEventListener('DOMContentLoaded', () => {
     </div>`;
     }
     function openSetup() {
-        suDraft = { grade: null, schoolDays: [1, 2, 3, 4, 5], leaveTime: null, bed: EMPTY_FAMILY.bedtime.school, walker: 'girl' };
+        suDraft = { grade: null, schoolDays: [1, 2, 3, 4, 5], leaveTime: null, bed: EMPTY_FAMILY.bedtime.school, walker: 'girl', weather: null };
         suOpen = null;
         suStage = 'form';
+        guWxEdit = false;
         renderSetup();
         $('#guSetup').hidden = false;
         $('#guSetup').scrollTop = 0;
@@ -7145,6 +7383,10 @@ document.addEventListener('DOMContentLoaded', () => {
             f.schoolDays = d.schoolDays.slice();
             f.leaveTime = d.leaveTime;
             f.bedtime.school = d.bed;
+            if (d.weather) {
+                f.weather = d.weather;
+                state.weather = null;
+            }
         }
         f.setupDone = true;
         save();
@@ -7211,6 +7453,17 @@ document.addEventListener('DOMContentLoaded', () => {
             guStepTime(el.dataset.k, +el.dataset.dir, suTimes);
             renderSetup();
         }
+        else if (a === 'geo')
+            guGeo();
+        else if (a === 'pick-town')
+            guTownPick(guTownHits[+el.dataset.i]);
+        else if (a === 'wx-change') {
+            guWxEdit = true;
+            renderSetup();
+            const t = $('#guTown');
+            if (t)
+                t.focus();
+        }
         else if (a === 'su-sd') {
             const x = +el.dataset.d, set = new Set(d.schoolDays);
             set.has(x) ? set.delete(x) : set.add(x);
@@ -7218,6 +7471,12 @@ document.addEventListener('DOMContentLoaded', () => {
             renderSetup();
         }
     });
+    $('#guSetup').addEventListener('input', e => { if (e.target.id === 'guTown')
+        guTownType(); });
+    $('#guSetup').addEventListener('keydown', e => { if (e.target.id === 'guTown' && e.key === 'Enter') {
+        e.preventDefault();
+        guTownPick(guTownHits[0]);
+    } });
     $('#guSetup').addEventListener('change', e => {
         const d = suDraft;
         if (!d)
@@ -7325,6 +7584,18 @@ document.addEventListener('DOMContentLoaded', () => {
             state.prizes.push({ date: keyOf(), used: false });
         state.settings.stickersV2 = true;
         save();
+    }
+    foldReady = true;
+    if (hadSaved) {
+        foldDays(state, realToday(), fullRoutine, wordKey);
+        const text = textOfSave(state);
+        if (!tooBig(text)) {
+            try {
+                if (localStorage.getItem(STORE) !== text)
+                    localStorage.setItem(STORE, text);
+            }
+            catch { }
+        }
     }
     guard('city', () => go('city'));
     guard('checkReminders', checkReminders);
