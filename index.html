@@ -948,7 +948,7 @@ select{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 10px;border:2
 #kitchenHost{position:fixed;left:0;top:0;width:100%;height:100vh;height:100dvh;z-index:2147483000;background:#f1e3fb;display:flex;align-items:center;justify-content:center;overflow:hidden}
 #kitchenBox{width:min(100vw,calc(100vh * 1.6));width:min(100vw,calc(100dvh * 1.6));max-height:100%}
 #kitchenWait{color:#7C63A8;font:700 28px/1.3 'Baloo 2',system-ui,sans-serif;text-align:center;padding:24px}#kitchenWait img{display:block;width:140px;height:140px;object-fit:contain;margin:0 auto 10px}
-#kitchenWait .bb{width:220px;height:12px;margin:20px auto 0;border-radius:999px;background:var(--jb-line-v);overflow:hidden}
+#kitchenWait .bb{width:220px;height:12px;margin:20px auto 0;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px #E6DAF5;overflow:hidden}
 #kitchenWait .bf{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--jb-cotton),var(--jb-violet));transition:width .35s ease-out}
 .topit-say{text-align:center;font-size:24px;font-weight:bold;color:#713e79;margin:10px 0;min-height:1.4em;text-wrap:balance}
 .topit-table{display:grid;grid-template-columns:1fr auto auto auto 1fr;align-items:center;justify-items:center;gap:10px;margin:6px 0}
@@ -1618,7 +1618,7 @@ select.gu-in{-webkit-appearance:none;appearance:none}
     };
     window.addEventListener('error', function (e) { reportProblem('error: ' + e.message + ' @' + e.lineno + ':' + e.colno + ' ' + ((e.error && e.error.stack) || '').slice(0, 400)); });
     window.addEventListener('unhandledrejection', function (e) { var r = e.reason; reportProblem('promise: ' + ((r && (r.stack || r.message)) || r)); });
-    var BUILD = '20261128-075510';
+    var BUILD = '20261128-075924';
     reportProblem('opened build ' + BUILD + ' ' + navigator.userAgent + ' ' + innerWidth + 'x' + innerHeight);
     function checkForUpdate() {
         try {
@@ -3569,14 +3569,14 @@ document.addEventListener('DOMContentLoaded', () => {
         tune(SOUNDS.tap);
         const host = jarCard.host = document.createElement('div');
         host.id = 'kitchenHost';
-        host.innerHTML = `<div id="kitchenWait"><img src="${artSrc('ube')}" alt="">Opening your jar…</div>`;
+        host.innerHTML = `<div id="kitchenWait"><img src="${artSrc('ube')}" alt="">Opening your jar…<div class="bb" hidden><div class="bf"></div></div></div>`;
         jarCard.scroll = document.body.style.overflow;
         document.body.style.overflow = 'hidden';
         document.body.append(host);
         setTimeout(async () => {
             try {
                 if (!jarCard.mod) {
-                    const code = await gameCode('city');
+                    const wait = gameWait(host), code = await gameCode('city', wait.note).finally(wait.done);
                     jarCard.mod ||= new Function(code + '\n;return UbeCity')();
                 }
                 if (jarCard.host !== host)
