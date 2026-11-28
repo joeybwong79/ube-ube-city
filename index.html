@@ -1618,7 +1618,7 @@ select.gu-in{-webkit-appearance:none;appearance:none}
     };
     window.addEventListener('error', function (e) { reportProblem('error: ' + e.message + ' @' + e.lineno + ':' + e.colno + ' ' + ((e.error && e.error.stack) || '').slice(0, 400)); });
     window.addEventListener('unhandledrejection', function (e) { var r = e.reason; reportProblem('promise: ' + ((r && (r.stack || r.message)) || r)); });
-    var BUILD = '20261128-094101';
+    var BUILD = '20261128-094611';
     reportProblem('opened build ' + BUILD + ' ' + navigator.userAgent + ' ' + innerWidth + 'x' + innerHeight);
     function checkForUpdate() {
         try {
@@ -1656,7 +1656,7 @@ const STEP_LIBRARY = {
 };
 const EMPTY_FAMILY = {
     v: 1,
-    child: { grade: null, walker: 'girl' },
+    child: { grade: null, walker: null },
     schoolDays: [1, 2, 3, 4, 5],
     leaveTime: null,
     bedtime: { school: '20:30', weekend: '21:00' },
@@ -2341,8 +2341,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 fam.weather = set.weatherCity;
         }
         ['brushSeconds', 'brushChosen', 'leaveTime', 'weatherCity'].forEach(k => { delete set[k]; });
-        if (fam.child.walker !== 'boy')
-            fam.child.walker = 'girl';
+        if (fam.child.walker !== 'boy' && fam.child.walker !== 'girl')
+            fam.child.walker = fam.setupDone === true && !(have && have.child && have.child.walker === null) ? 'girl' : null;
         fam.ownSteps ||= {};
         fam.routines ||= base.routines;
         fam.specials ||= base.specials;
@@ -2640,11 +2640,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const brushed = key => { const r = peekRecord(key); return { am: r.morning.includes('brush-am'), pm: r.evening.includes('brush-pm') }; };
     const artSrc = name => (window.ART && ART[name === 'josephine-cheer' ? walkerArt(name) : name]) || '';
     const walkerArt = name => {
+        if (state.family && !state.family.child.walker)
+            return name === 'josephine' ? 'ube' : name === 'josephine-cheer' ? 'ube-cheer' : name;
         const boy = name === 'josephine' ? 'boy' : name === 'josephine-cheer' ? 'boy-cheer' : null;
         return boy && state.family && state.family.child.walker === 'boy' && window.ART && ART[boy] ? boy : name;
     };
     document.querySelectorAll('[data-art]').forEach(el => el.src = artSrc(el.dataset.art));
-    const WALKER_ALT = { girl: 'A girl in a pink dress with a backpack', boy: 'A boy in a blue shirt with a backpack' };
+    const WALKER_ALT = { null: 'Ube Ube, a purple cat in an ice cream cone', girl: 'A girl in a pink dress with a backpack', boy: 'A boy in a blue shirt with a backpack' };
     function applyWalker() {
         document.querySelectorAll('[data-walker]').forEach(el => { el.src = artSrc(walkerArt(el.dataset.walker)); el.alt = el.alt ? WALKER_ALT[family().child.walker] : ''; });
         if (city.jo) {
@@ -6751,7 +6753,7 @@ document.addEventListener('DOMContentLoaded', () => {
         $('#guDay').innerHTML = guNav('About your child') + `
       <div class="gu-grp">
         <label class="gu-row"><span class="t">Grade<small>where the games’ learning starts</small></span><select class="gu-vin" id="guGrade" aria-label="Grade"><option value="">Not set</option>${GU_GRADES.map(g => `<option value="${g[0]}"${f.child.grade === g[0] ? ' selected' : ''}>${g[1]}</option>`).join('')}</select></label>
-        ${guWhoShown() ? `<div class="gu-row"><span class="t">Walks the city<small>who walks around and says hello</small></span><span class="gu-whos">${guWhoHeads(f.child.walker)}</span></div>` : ''}
+        ${guWhoShown() ? `<div class="gu-row"><span class="t">Walks the city<small>${f.child.walker ? 'who walks around and says hello' : 'Not picked yet'}</small></span><span class="gu-whos">${guWhoHeads(f.child.walker)}</span></div>` : ''}
       </div>
       <div class="gu-lbl">School days</div>
       <div class="gu-grp">
@@ -6932,7 +6934,7 @@ document.addEventListener('DOMContentLoaded', () => {
         family().specials = s.specials;
         family().languages = s.languages;
         family().tv = s.tv;
-        if (s.walker) {
+        if ('walker' in s) {
             family().child.walker = s.walker;
             applyWalker();
         }
@@ -7444,7 +7446,7 @@ document.addEventListener('DOMContentLoaded', () => {
             ownNameCount('guSpBringCount', e.target.value.length);
         }
     });
-    let suDraft = null, suOpen = null, suStage = 'form';
+    let suDraft = null, suOpen = null, suStage = 'form', suWhoNag = false;
     const suTimes = {
         leave: { ...GU_TIMES.leave, get: () => suDraft.leaveTime, set: v => { suDraft.leaveTime = v; } },
         bed: { ...GU_TIMES.bedSchool, label: 'Bedtime', get: () => suDraft.bed, set: v => { suDraft.bed = v; } }
@@ -7476,7 +7478,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <div class="gu-hi"><img src="${artSrc('ube-cheer')}" alt="Ube Ube waving"><div>Hi! A few quick questions and your child’s day is ready.</div></div>
       <h1 class="gu-big">About your child</h1>
       <div class="gu-field"><label for="suGrade">Grade</label><select class="gu-in" id="suGrade"><option value="">Not set</option>${GU_GRADES.map(g => `<option value="${g[0]}"${d.grade === g[0] ? ' selected' : ''}>${g[1]}</option>`).join('')}</select></div>
-      ${guWhoShown() ? `<div class="gu-field"><span class="gl">Who walks the city?</span><div class="gu-pair">${guWhoTiles(d.walker).replace(/data-act="%s"/g, 'data-act="su-who"')}</div><p class="gu-hint">Walks around the city and says hello at home. Change it any time.</p></div>` : ''}
+      ${guWhoShown() ? `<div class="gu-field" id="suWho"><span class="gl">Who walks the city?</span><div class="gu-pair">${guWhoTiles(d.walker).replace(/data-act="%s"/g, 'data-act="su-who"')}</div><p class="gu-hint"${suWhoNag ? ' style="color:var(--jb-pink-deep);font-weight:700"' : ''}>${suWhoNag ? 'Pick who walks the city first.' : 'Walks around the city and says hello at home. Change it any time.'}</p></div>` : ''}
       <div class="gu-field"><span class="gl">School days</span><div class="gu-grp pad">${guPickDots(new Set(d.schoolDays), 'su-sd')}</div></div>
       <div class="gu-pair">${tbtn('leave')}${tbtn('bed')}</div>
       ${stepper}
@@ -7488,7 +7490,8 @@ document.addEventListener('DOMContentLoaded', () => {
     </div>`;
     }
     function openSetup() {
-        suDraft = { grade: null, schoolDays: [1, 2, 3, 4, 5], leaveTime: null, bed: EMPTY_FAMILY.bedtime.school, walker: 'girl', weather: null };
+        suDraft = { grade: null, schoolDays: [1, 2, 3, 4, 5], leaveTime: null, bed: EMPTY_FAMILY.bedtime.school, walker: family().child.walker, weather: null };
+        suWhoNag = false;
         suOpen = null;
         suStage = 'form';
         guWxEdit = false;
@@ -7500,7 +7503,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const f = family(), d = suDraft;
         if (makeIt) {
             f.child.grade = d.grade;
-            f.child.walker = d.walker === 'boy' && guWhoShown() ? 'boy' : 'girl';
+            f.child.walker = d.walker === 'boy' ? 'boy' : 'girl';
             f.schoolDays = d.schoolDays.slice();
             f.leaveTime = d.leaveTime;
             f.bedtime.school = d.bed;
@@ -7556,14 +7559,24 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         else if (a === 'su-skip')
             closeSetup(false);
-        else if (a === 'su-make')
-            closeSetup(true);
+        else if (a === 'su-make') {
+            if (!d.walker) {
+                suWhoNag = true;
+                renderSetup();
+                const w = $('#suWho');
+                if (w)
+                    w.scrollIntoView({ block: 'center', behavior: 'smooth' });
+            }
+            else
+                closeSetup(true);
+        }
         else if (a === 'su-done')
             finishSetup('done');
         else if (a === 'su-later')
             finishSetup('later');
         else if (a === 'su-who') {
             d.walker = el.dataset.v === 'boy' ? 'boy' : 'girl';
+            suWhoNag = false;
             renderSetup();
         }
         else if (a === 'su-time') {
