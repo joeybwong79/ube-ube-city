@@ -1618,7 +1618,7 @@ select.gu-in{-webkit-appearance:none;appearance:none}
     };
     window.addEventListener('error', function (e) { reportProblem('error: ' + e.message + ' @' + e.lineno + ':' + e.colno + ' ' + ((e.error && e.error.stack) || '').slice(0, 400)); });
     window.addEventListener('unhandledrejection', function (e) { var r = e.reason; reportProblem('promise: ' + ((r && (r.stack || r.message)) || r)); });
-    var BUILD = '20261128-075924';
+    var BUILD = '20261128-080634';
     reportProblem('opened build ' + BUILD + ' ' + navigator.userAgent + ' ' + innerWidth + 'x' + innerHeight);
     function checkForUpdate() {
         try {
@@ -5878,9 +5878,41 @@ document.addEventListener('DOMContentLoaded', () => {
     const kitchen = { host: null, mod: null, unmount: null, since: 0, scroll: '' };
     const gameInTag = name => (($('#' + name + 'Code') || {}).textContent || '').trim().length > 100;
     const gameInBuild = name => gameInTag(name) || !!(window.GAME_CODE && GAME_CODE[name]);
+    const warmGames = (() => {
+        let queue = [], now = null, ctl = null, held = 0;
+        const next = () => {
+            if (held || now || !queue.length)
+                return;
+            const name = now = queue.shift(), ref = GAME_CODE[name];
+            if (!ref) {
+                now = null;
+                return next();
+            }
+            ctl = new AbortController();
+            fetch(window.PACKS.base + window.PACKS.files[ref[0]], { signal: ctl.signal }).then(r => r.arrayBuffer())
+                .then(() => { now = null; }, () => { if (ctl && ctl.signal.aborted)
+                queue.unshift(name); now = null; })
+                .then(() => { ctl = null; next(); });
+        };
+        return {
+            start: names => { queue = names.slice(); next(); },
+            hold: () => { held++; if (ctl)
+                ctl.abort(); },
+            go: () => { held = Math.max(0, held - 1); next(); },
+        };
+    })();
     const gameCode = async (name, note) => {
         if (gameInTag(name))
             return $('#' + name + 'Code').textContent;
+        warmGames.hold();
+        try {
+            return await gameCodeFetch(name, note);
+        }
+        finally {
+            warmGames.go();
+        }
+    };
+    const gameCodeFetch = async (name, note) => {
         const ref = GAME_CODE[name], watch = got => note(got / ref[2]);
         if (note)
             (packWatch[ref[0]] ||= []).push(watch);
@@ -7688,16 +7720,7 @@ document.addEventListener('DOMContentLoaded', () => {
         __bootDone();
     guard('checkReminders', checkReminders);
     if (window.GAME_CODE)
-        setTimeout(() => {
-            const warm = names => {
-                const name = names.shift();
-                if (!name)
-                    return;
-                const ref = GAME_CODE[name];
-                (ref ? fetch(window.PACKS.base + window.PACKS.files[ref[0]]).then(r => r.arrayBuffer()) : Promise.resolve()).catch(() => { }).then(() => warm(names));
-            };
-            warm(['kitchen', 'vet']);
-        }, 3000);
+        setTimeout(() => warmGames.start(['city', 'kitchen', 'vet']), 3000);
     if (window.reportProblem)
         reportProblem('ready in ' + Math.round(performance.now()) + ' ms');
 });
