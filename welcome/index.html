@@ -501,6 +501,12 @@ html.flow #land{display:none}
 .steps{counter-reset:s;display:grid;gap:12px}
 .steps p{counter-increment:s;display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;font-size:17px;line-height:1.35}
 .steps p::before{content:counter(s);width:34px;height:34px;border-radius:50%;background:var(--ground);color:var(--violet-ink);font:800 18px/34px var(--fd);text-align:center}
+
+/* Parent accounts, phase 4: take back my OK (mockups/accounts/SHEET.md 3h and 3i) */
+#flow .btn.del{background:linear-gradient(#CF5470,#B93D5A);box-shadow:0 7px 0 #932B45,0 16px 26px -10px rgba(147,43,69,.55)}
+#flow .btn.del[disabled]:active{box-shadow:0 7px 0 #932B45,0 16px 26px -10px rgba(147,43,69,.55)}
+.warnl{background:#FDEFF2;border-radius:20px;padding:14px 16px;font-size:15.5px;line-height:1.4;color:#8A2F45;margin:4px 0 18px}
+.warnl ul{margin:4px 0 6px;padding-left:22px;list-style:disc}.warnl li{margin-top:3px}.warnl b{font-weight:600}
 </style>
 </head>
 <body>
@@ -1030,6 +1036,42 @@ html.flow #land{display:none}
     </form>
     <p class="small cen" style="margin-top:18px">What we keep and why: <a href="https://ubeubecity.com/privacy.html">Privacy</a></p>
   </section>
+  <section class="fscr" id="s-tbin" hidden aria-label="Take back your OK">
+    <button type="button" class="back" data-act="back"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Back</button>
+    <h2 tabindex="-1" data-focus>Take back your OK</h2>
+    <p class="lede">Type the email you signed up with. We'll send a code.</p>
+    <form id="f-tb" novalidate>
+      <div class="fields">
+        <label class="vh" for="tb-email">Your email</label>
+        <input id="tb-email" type="email" autocomplete="email" inputmode="email" placeholder="Your email" required>
+        <button type="submit" class="btn">Send my code</button>
+        <p class="err" role="alert" hidden></p>
+      </div>
+    </form>
+    <p class="small">What we keep and why: <a href="https://ubeubecity.com/privacy.html">Privacy</a></p>
+  </section>
+
+  <section class="fscr" id="s-tb" hidden aria-label="Take back your OK, type your code">
+    <h2 tabindex="-1" data-focus>Take back your OK</h2>
+    <p class="lede">We sent a 6-digit code to <b id="t-email"></b>, so we know it is you. It works for 15 minutes.</p>
+    <div class="codewrap">
+      <div class="code" id="t-boxes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <input class="codein" id="t-in" inputmode="numeric" autocomplete="one-time-code" aria-label="Your 6-digit code" pattern="[0-9 ]*">
+    </div>
+    <p class="err" id="t-err" role="alert" hidden></p>
+    <div class="warnl"><b>Next, and it cannot be undone:</b><ul><li>Your account and email address are deleted</li><li>Every child's progress is deleted</li><li>Every phone and iPad is signed out</li></ul>From our backups within 30 days.</div>
+    <button type="button" class="btn del" id="t-go" disabled>Delete everything</button>
+    <button type="button" class="btn two" data-act="tbkeep" style="margin-top:16px">No, keep my account</button>
+    <p class="small" style="margin-top:18px">Nothing there? Look in spam, or <a href="#" data-act="tbagain">send a new code</a>.</p>
+    <p class="small" style="margin-top:6px"><a href="https://ubeubecity.com/privacy.html">Privacy</a></p>
+  </section>
+
+  <section class="fscr" id="s-gone" hidden aria-label="Everything is deleted">
+    <img class="friend rest" src="img/ube.webp" width="238" height="320" alt="">
+    <h2 class="cen" tabindex="-1" data-focus>Everything is deleted</h2>
+    <p class="lede cen">Your account, every child's progress and every device's pass are gone. Our backups follow within 30 days. You will not hear from us again.</p>
+    <p class="small cen">The game on your devices now asks a grown-up to sign in. Thank you for trying Ube Ube City.</p>
+  </section>
  </div>
 </div>
 
@@ -1214,6 +1256,63 @@ html.flow #land{display:none}
   });
   oldEmail.addEventListener('input', function () { oldErr.hidden = true; });
 
+  /* 3h: take back my OK, opened from the confirming email (/welcome/take-back leads here), with no device pass. The code is the proof. */
+  var fTb = one('#f-tb'), tbEmail = one('#tb-email'), tbErr = one('.err', fTb);
+  var tIn = one('#t-in'), tBoxes = one('#t-boxes'), tGo = one('#t-go'), tErr = one('#t-err'), tBox = all('i', tBoxes);
+  var tTries = 0, tBad = false, tLocked = false, tBusy = false;
+  function tPaint() {
+    var v = tIn.value;
+    tBox.forEach(function (x, i) {
+      x.textContent = v.charAt(i);
+      x.classList.toggle('focus', !tLocked && d.activeElement === tIn && v.length < 6 && i === v.length);
+    });
+    tBoxes.classList.toggle('bad', tBad);
+    tBoxes.classList.toggle('off', tLocked);
+    tGo.disabled = tLocked || tBusy || v.length !== 6;   // it never sends by itself: the parent taps it
+  }
+  function tClear() { tIn.value = ''; tBad = false; tErr.hidden = true; tPaint(); }
+  function tLock() {
+    tLocked = true; tIn.disabled = true;
+    tErr.innerHTML = 'Too many tries. <a href="#" data-act="tbagain">Send a new code</a>'; tErr.hidden = false; tPaint();
+  }
+  fTb.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = tbEmail.value.trim();
+    if (!EMAIL_RE.test(v)) { tbErr.textContent = BAD_EMAIL; tbErr.hidden = false; tbEmail.focus(); return; }
+    keep(v);
+    var b = one('.btn', fTb); b.disabled = true;
+    api('/api/takeback/request', { email: v }).then(function (r) {
+      b.disabled = false;
+      if (!r.ok) { tbErr.textContent = r.status === 429 ? WAIT : OOPS; tbErr.hidden = false; return; }
+      one('#t-email').textContent = st.email;
+      tTries = 0; tLocked = false; tIn.disabled = false; tClear();
+      go('tb'); tPaint();
+    });
+  });
+  tbEmail.addEventListener('input', function () { tbErr.hidden = true; });
+  tIn.addEventListener('input', function () {
+    var v = digits(tIn.value);
+    if (tBad) { tBad = false; tErr.hidden = true; if (v.length > 6) v = v.slice(6); }
+    tIn.value = v.slice(0, 6); tPaint();
+  });
+  tIn.addEventListener('focus', tPaint);
+  tIn.addEventListener('blur', tPaint);
+  tGo.addEventListener('click', function () {
+    if (tBusy || tLocked || tIn.value.length !== 6) return;
+    tBusy = true; tPaint();
+    api('/api/takeback/confirm', { email: st.email, code: tIn.value }).then(function (r) {
+      tBusy = false;
+      if (r.ok) { try { sessionStorage.removeItem('ube-email'); } catch (e) {} st.email = ''; go('gone'); return; }
+      if (r.status === 429) { tLock(); return; }
+      if (r.status === 400) {
+        tTries++;
+        if (tTries >= 5) { tLock(); return; }
+        tBad = true; tErr.textContent = 'That code is not right. Check the newest email and try again.'; tErr.hidden = false; tPaint(); return;
+      }
+      tErr.textContent = OOPS; tErr.hidden = false; tPaint();
+    });
+  });
+
   /* Every link and button that is not a form. */
   function sentAgain(a, again) {
     if (a.getAttribute('data-busy')) return;
@@ -1248,6 +1347,11 @@ html.flow #land{display:none}
         else { te.textContent = r.status === 429 ? WAIT : OOPS; te.hidden = false; }
       });
     }
+    else if (act === 'tbagain') {
+      if (tLocked) { tTries = 0; tLocked = false; tIn.disabled = false; tClear(); tIn.focus(); api('/api/takeback/request', { email: st.email }); }
+      else sentAgain(a, function () { tTries = 0; tClear(); api('/api/takeback/request', { email: st.email }); });
+    }
+    else if (act === 'tbkeep') { try { history.replaceState(null, '', '/welcome/'); } catch (e) {} go('land'); }
     else if (act === 'yes') location.href = '/';
     else if (act === 'no') { one('#s-email').textContent = st.email || 'your email'; go('here'); }
     else if (act === 'signout') api('/api/signout').then(function () { go('land'); });
@@ -1257,7 +1361,13 @@ html.flow #land{display:none}
   (function () {
     var q = new URLSearchParams(location.search), acc = q.get('accept'), sig = q.get('signin');
     /* ubeubecity.com/welcome/#sign-in opens straight on 1d (the game's signed-out screen, 2g, links here). */
-    if (!acc && !sig) { if (location.hash === '#sign-in') { inEmail.value = st.email || ''; go('in'); } return; }
+    if (!acc && !sig) {
+      if (location.hash === '#sign-in') { inEmail.value = st.email || ''; go('in'); }
+      /* ubeubecity.com/welcome/take-back (the confirming email's button) sends us here; #done is where "Delete everything" in the app ends (3i) */
+      else if (location.hash === '#take-back') { tbEmail.value = st.email || ''; go('tbin'); }
+      else if (location.hash === '#done') go('gone');
+      return;
+    }
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
     go('wait');
     oldEmail.value = st.email;
