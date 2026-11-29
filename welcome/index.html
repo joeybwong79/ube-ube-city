@@ -1256,7 +1256,8 @@ html.flow #land{display:none}
   /* Arriving from an email: the token is used only by this POST. */
   (function () {
     var q = new URLSearchParams(location.search), acc = q.get('accept'), sig = q.get('signin');
-    if (!acc && !sig) return;
+    /* ubeubecity.com/welcome/#sign-in opens straight on 1d (the game's signed-out screen, 2g, links here). */
+    if (!acc && !sig) { if (location.hash === '#sign-in') { inEmail.value = st.email || ''; go('in'); } return; }
     try { history.replaceState(null, '', location.pathname); } catch (e) {}
     go('wait');
     oldEmail.value = st.email;
