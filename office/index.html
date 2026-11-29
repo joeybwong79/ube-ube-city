@@ -95,8 +95,8 @@ function ask(text) { $('#msg').hidden = true; $('#form').hidden = false; $('#how
 // Which page: ?p=<page> (office/pages.json lists them); none means Joey's office.
 function pageInfo() {
   const p = (new URLSearchParams(location.search).get('p') || 'office').replace(/[^a-z0-9-]/gi, '');
-  return p === 'office' ? { page: 'office', file: 'office/office.html', data: 'office/board.json', base: 'office/' }
-    : { page: p, file: `office/pages/${p}/index.html`, data: `office/data/${p}.json`, base: `office/pages/${p}/` };
+  return p === 'office' ? { page: 'office', file: 'office/office.html', data: 'office/data/office', base: 'office/' }
+    : { page: p, file: `office/pages/${p}/index.html`, data: `office/data/${p}`, base: `office/pages/${p}/` };
 }
 async function openOffice() {
   const key = getKey();
