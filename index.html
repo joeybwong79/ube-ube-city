@@ -2837,7 +2837,7 @@ select.gu-in{-webkit-appearance:none;appearance:none}
             }
             accLines.push('Weekly email: ' + (acc.weeklyEmail ? 'on' : 'off'), 'Last used: ' + onDay(acc.lastUsedAt));
             var kids = ex.children || [];
-            var html = '<p class="ac-hint" style="font-size:15px">This is all of it, as plain text. Nothing else about your family is on our server. ' + PRIVACY + '</p>' +
+            var html = '<p class="ac-hint" style="font-size:15px">This is what we keep, in short. Nothing else about your family is on our server. Save a copy at the end has every detail. ' + PRIVACY + '</p>' +
                 '<div class="ac-gl">The account</div><div class="gu-grp pad">' + keepLines(accLines) + '</div>' +
                 kids.map(function (c, i) {
                     var s = saves[c.id], lines;
@@ -2848,7 +2848,7 @@ select.gu-in{-webkit-appearance:none;appearance:none}
                     else
                         lines = ['Nothing saved yet'];
                     return '<div class="ac-gl">' + esc(nameOf(c.character) + ' · ' + gradeOf(c.grade)) + '</div><div class="gu-grp pad">' + keepLines(lines) +
-                        (s ? '<button type="button" class="ac-sbtn" data-a="lines" data-i="' + i + '" aria-expanded="false">Show every saved line</button><div class="ac-keep ac-all" id="acAll' + i + '" hidden></div>' : '') + '</div>';
+                        '</div>';
                 }).join('') +
                 '<div class="ac-gl">Phones and iPads</div><div class="gu-grp pad">' + keepLines(deviceList(rs[1].json && rs[1].json.devices || []).map(function (r) {
                 var d = r.d, e = made[d.id];
@@ -2954,7 +2954,7 @@ select.gu-in{-webkit-appearance:none;appearance:none}
     };
     window.addEventListener('error', function (e) { reportProblem('error: ' + e.message + ' @' + e.lineno + ':' + e.colno + ' ' + ((e.error && e.error.stack) || '').slice(0, 400)); });
     window.addEventListener('unhandledrejection', function (e) { var r = e.reason; reportProblem('promise: ' + ((r && (r.stack || r.message)) || r)); });
-    var BUILD = '20261129-171932';
+    var BUILD = '20261129-172413';
     reportProblem('opened build ' + BUILD + ' ' + navigator.userAgent + ' ' + innerWidth + 'x' + innerHeight);
     function checkForUpdate() {
         try {
