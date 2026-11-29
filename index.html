@@ -490,6 +490,17 @@ select{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 10px;border:2
 .yay p{font-size:20px;margin:0 0 18px;max-width:320px;line-height:1.4}
 .yay .sticker-won{display:flex;align-items:center;gap:10px;background:var(--pink-soft);border:2px solid #edb0cc;border-radius:22px;padding:8px 16px;margin:0 0 18px;font-size:18px}
 .yay .sticker-won img{width:56px;height:56px;animation:none}
+
+.yay .yay-tally{display:flex;align-items:center;gap:14px;box-sizing:border-box;width:fit-content;min-width:min(420px,calc(100vw - 50px));max-width:calc(100vw - 32px);height:88px;padding:8px 16px 8px 8px;margin:0 0 18px;background:#fff;border:3px solid #E7DAF6;border-radius:28px;box-shadow:0 10px 26px rgba(91,63,140,.22);text-align:left}
+.yay .yay-tally[hidden]{display:none}
+.yay-tally img{width:58px;height:58px;flex:none;animation:none}
+.yay-tally .yt-words{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.yay-tally b{font:800 21px/1.1 var(--f-display);color:var(--jb-violet-deep);white-space:nowrap}
+.yay-tally .yt-words span{font:600 14px/1.2 var(--f-ui);color:var(--jb-muted)}
+.yay-tally strong{font:800 36px/1 var(--f-display);color:var(--jb-violet-deep);flex:none}
+@media (max-height:460px){.yay.has-tally{padding:10px 24px}.yay.has-tally img{width:auto;max-height:92px}.yay.has-tally h2{font-size:28px;margin:2px 0 0}.yay.has-tally p{font-size:17px;margin-bottom:6px}.yay.has-tally .yay-tally{margin-bottom:8px}.yay.has-tally .yay-tally img{width:58px;max-height:none}}
+.yay-tally.in{animation:tallyin .3s ease-out both}
+@keyframes tallyin{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 .confetti{position:absolute;top:-30px;width:24px;height:24px;pointer-events:none;animation:fall 1.8s ease-in forwards;z-index:60}
 .confetti .ico{width:100%;height:100%;margin:0;vertical-align:top}.confetti i{display:block;width:60%;height:60%;margin:20%;background:currentColor;border-radius:50%}.confetti i.bit{border-radius:3px;height:40%;margin-top:30%}
 
@@ -1681,6 +1692,7 @@ select.gu-in{-webkit-appearance:none;appearance:none}
     <div class="yay-pair" id="yayPair" hidden></div>
     <div class="sticker-won" id="yaySticker" hidden><img id="yayStickerArt" alt=""><span>Mystery sticker unlocked!</span></div>
     <button class="yay-box" id="yayBox" hidden aria-label="Open the mystery sticker"><span>?</span></button>
+    <div class="yay-tally" id="yayTally" hidden><img data-art="star-ube" alt=""><div class="yt-words"><b>You learned 1 thing!</b><span id="yayTallyToday"></span></div><strong id="yayTallyNum"></strong></div>
     <button class="big-btn" id="yayBtn"></button>
     </div>
     <div class="yay-friends" id="yayFriends" hidden aria-hidden="true"></div>
@@ -1702,7 +1714,7 @@ select.gu-in{-webkit-appearance:none;appearance:none}
     };
     window.addEventListener('error', function (e) { reportProblem('error: ' + e.message + ' @' + e.lineno + ':' + e.colno + ' ' + ((e.error && e.error.stack) || '').slice(0, 400)); });
     window.addEventListener('unhandledrejection', function (e) { var r = e.reason; reportProblem('promise: ' + ((r && (r.stack || r.message)) || r)); });
-    var BUILD = '20261129-043631';
+    var BUILD = '20261129-043848';
     reportProblem('opened build ' + BUILD + ' ' + navigator.userAgent + ' ' + innerWidth + 'x' + innerHeight);
     function checkForUpdate() {
         try {
@@ -4299,8 +4311,11 @@ document.addEventListener('DOMContentLoaded', () => {
             setTimeout(() => c.remove(), 2600);
         }
     }
-    function celebrate({ art, title, text, button, sticker, stickerText = 'Mystery sticker unlocked!', voice, lines = [], video = null, then, done = null }) {
+    function celebrate({ art, title, text, button, sticker, stickerText = 'Mystery sticker unlocked!', voice, lines = [], video = null, then, done = null, tally = null }) {
         const yay = $('#yay');
+        $('#yayTally').hidden = true;
+        $('#yayTally').classList.remove('in');
+        yay.classList.remove('has-tally');
         yay.classList.remove('great');
         $('#yayPair').hidden = true;
         yay.classList.toggle('done', !!done);
@@ -4378,7 +4393,23 @@ document.addEventListener('DOMContentLoaded', () => {
         confetti();
         tune(SOUNDS.yay);
         speak(plain(title) + ' ' + text, voice, { lines });
+        if (tally && tally.stars > 0) {
+            yay.classList.add('has-tally');
+            showTally(tally);
+        }
         $('#yayBtn').onclick = () => { $('#yay').hidden = true; $('#yayVideo').pause(); then(); };
+    }
+    function showTally({ stars, total }) {
+        const el = $('#yayTally'), num = $('#yayTallyNum'), tod = $('#yayTallyToday'), before = Math.max(0, total - stars);
+        const set = k => { num.textContent = '+' + Math.round(stars * k); tod.textContent = (before + Math.round(stars * k)) + ' stars today'; };
+        set(0);
+        el.hidden = false;
+        el.classList.remove('in');
+        void el.offsetWidth;
+        el.classList.add('in');
+        const t0 = performance.now() + 300, step = now => { const k = Math.min(1, Math.max(0, (now - t0) / 600)); set(k); if (k < 1 && !el.hidden)
+            requestAnimationFrame(step); };
+        requestAnimationFrame(step);
     }
     function completeStep({ step, key, routine: r }) {
         const rec = dayRecord(key);
@@ -5551,26 +5582,21 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         go('stickers');
     }
-    const KITCHEN_COUNTS_FOR_STICKER = true;
-    const gamesToday = () => state.math.games.filter(g => g.date === keyOf() && g.game !== 'vet' && (KITCHEN_COUNTS_FOR_STICKER || g.game !== 'kitchen'));
     const numLine = n => `num-${n}`;
     function openGames() { wakeAudio(); renderGames(); go('games'); speak('Pick a game!', null, { lines: ['games-pick'] }); }
     function renderGames() {
-        const n = gamesToday().length;
-        $('#gamesNote').textContent = n >= 2 ? `${n} games today · sticker earned` : n === 1 ? '1 game today · one more for a sticker!' : 'Play 2 games today to earn a sticker!';
+        const st = starsSaved(), more = Math.max(0, 30 - st.today);
+        $('#gamesNote').textContent = st.great || more === 0 ? 'Today\u2019s sticker is in your book!' : `${more} more ${more === 1 ? 'star' : 'stars'} for today\u2019s sticker`;
     }
     function recordGame(game, detail) {
-        const key = keyOf();
-        state.math.games.push({ date: key, game, ...detail });
-        let sticker = null;
-        if (gamesToday().length === 2 && !state.stickers.some(s => s.date === key && s.routine === 'games')) {
-            sticker = 'frog-cheer';
-            state.stickers.push({ date: key, routine: 'games', art: sticker });
-            setNewSticker(true);
-        }
+        state.math.games.push({ date: keyOf(), game, ...detail });
         save();
-        return sticker;
     }
+    const learnEarned = (what, fn) => Promise.race([
+        cityBundle().then(m => { const e = fn(m.learning); renderCityStars(); return e; }),
+        new Promise(res => setTimeout(() => res(null), 4000))
+    ]).catch(e => { report(what, e); return null; });
+    const tallyOf = e => e && e.stars > 0 ? { stars: e.stars, total: e.starsToday } : null;
     let topit = null;
     const setCard = (el, n, cls = '') => { el.className = 'tcard ' + (n === null ? 'down' : cls); el.querySelector('.face').textContent = n === null ? '?' : n; el.dataset.n = n === null ? '' : n; };
     $('#playTopit').onclick = () => {
@@ -5658,14 +5684,15 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
     function finishTopit() {
-        const won = topit.jo > topit.frog, sticker = recordGame('topit', { jo: topit.jo, frog: topit.frog });
-        learnCall('top-it stars', l => l.recordGame('topit', state.math.topit.correct - topit.base.correct, state.math.topit.picks - topit.base.picks, 1));
-        celebrate({
+        const won = topit.jo > topit.frog;
+        recordGame('topit', { jo: topit.jo, frog: topit.frog });
+        const earned = learnEarned('top-it stars', l => l.recordGame('topit', state.math.topit.correct - topit.base.correct, state.math.topit.picks - topit.base.picks, 1));
+        earned.then(e => celebrate({
             art: won ? walkerArt('josephine-cheer') : 'frog-cheer', title: won ? 'You won Top-It! {+trophy:gold}' : 'Matcha Frog won this time!',
             text: `You have ${topit.jo} cards · Matcha Frog has ${topit.frog} cards`, button: 'games',
-            sticker, stickerText: '2 games today — a sticker for your book!', voice: null, lines: [won ? 'topit-win' : 'topit-lose'],
+            voice: null, lines: [won ? 'topit-win' : 'topit-lose'], tally: tallyOf(e),
             then: () => { renderGames(); go('games'); }
-        });
+        }));
     }
     const MG_ROUNDS = 8;
     const MG = {
@@ -5796,14 +5823,15 @@ document.addEventListener('DOMContentLoaded', () => {
         }, Math.max(1600, length * 1000 + 500));
     }
     function finishMiniGame() {
-        const game = mg.game, score = mg.score, friend = FRIENDS[MG[game].friend], sticker = recordGame(game, { score, of: MG_ROUNDS });
-        learnCall(`${game} stars`, l => l.recordGame(game, score, MG_ROUNDS, 1));
+        const game = mg.game, score = mg.score, friend = FRIENDS[MG[game].friend];
+        recordGame(game, { score, of: MG_ROUNDS });
+        const earned = learnEarned(`${game} stars`, l => l.recordGame(game, score, MG_ROUNDS, 1));
         mg = null;
-        celebrate({
+        earned.then(e => celebrate({
             art: friend.cheer, title: 'You did it! {+trophy:gold}', text: `${score} of ${MG_ROUNDS} right on the first try`, button: 'games',
-            sticker, stickerText: '2 games today — a sticker for your book!', voice: null, lines: ['game-done'],
+            voice: null, lines: ['game-done'], tally: tallyOf(e),
             then: () => { renderGames(); go('games'); }
-        });
+        }));
     }
     $('#playClock').onclick = () => startMiniGame('clock');
     $('#playMake10').onclick = () => startMiniGame('make10');
