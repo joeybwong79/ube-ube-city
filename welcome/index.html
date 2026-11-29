@@ -1352,7 +1352,7 @@ html.flow #land{display:none}
       else sentAgain(a, function () { tTries = 0; tClear(); api('/api/takeback/request', { email: st.email }); });
     }
     else if (act === 'tbkeep') { try { history.replaceState(null, '', '/welcome/'); } catch (e) {} go('land'); }
-    else if (act === 'yes') location.href = '/';
+    else if (act === 'yes') location.href = '/?accounts=on';   // the device the child plays on: accounts on, so the app asks who is playing and needs the account from now on
     else if (act === 'no') { one('#s-email').textContent = st.email || 'your email'; go('here'); }
     else if (act === 'signout') api('/api/signout').then(function () { go('land'); });
   });
