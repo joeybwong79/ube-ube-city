@@ -1308,6 +1308,14 @@ select.gu-vin{direction:rtl;cursor:pointer}
 .gu-kind.on{border-color:var(--jb-violet);background:var(--jb-violet-tint)}
 .gu-note{display:flex;gap:10px;align-items:flex-start;background:#fff;border-radius:16px;padding:12px 14px;font-size:14px;line-height:1.4}
 .gu-note svg{flex:none;margin-top:1px;width:20px;height:20px}
+
+.ac-steps{margin:20px 0 28px}
+.ac-steps p{display:flex;gap:12px;align-items:flex-start;margin:0;padding:7px 0;font:500 16.5px/1.4 var(--f-ui);color:var(--jb-ink)}
+.ac-steps i{flex:none;width:28px;height:28px;border-radius:50%;background:var(--jb-violet);color:#fff;font:600 14px/28px var(--f-ui);font-style:normal;text-align:center;margin-top:1px}
+.ac-steps b{font-weight:700}
+.ac-steps-h{font:800 20px/1.15 var(--f-display);color:var(--jb-violet-deep);margin:0 0 14px;text-wrap:balance}
+.ac-steps-line{height:1px;background:#F3ECF8;margin:7px 0 12px}
+.ac-steps .ac-steps-note{padding:0;font:400 15px/1.4 var(--f-ui);color:var(--jb-muted)}
 .gu-sheetwrap{position:absolute;inset:0;z-index:45}
 .gu-dim{position:absolute;inset:0;background:rgba(59,49,64,.32)}
 .gu-sheet{position:absolute;left:0;right:0;bottom:0;max-height:92%;overflow-y:auto;background:var(--jb-ivory);border-radius:28px 28px 0 0;padding:10px 16px calc(24px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(59,49,64,.18);animation:guUp .22s ease both}
@@ -1369,6 +1377,13 @@ button.gu-switch:before{content:"";position:absolute;inset:-8px -4px}
 .gw-dot.fut{height:2px;margin-top:9px;background:#CFC2DD;border-radius:2px}
 .gw-days .today .gw-dot{outline:2px solid var(--jb-pink);outline-offset:2px}
 .gw-foot{font:400 13.5px/1.4 var(--f-ui);color:var(--jb-muted);margin:14px 6px 0}
+.gw-priv{display:inline-block;padding:10px 0;margin:-10px 0;color:var(--jb-violet-deep);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+
+.gp-bar{justify-content:space-between}
+.gp-logo{display:flex;align-items:center;gap:10px;min-height:44px;font:800 20px/1 var(--f-display);color:var(--jb-violet-deep)}
+.gp-logo img{width:36px;height:36px;border-radius:11px;box-shadow:0 3px 8px rgba(91,63,140,.2)}
+.gp-tb{display:flex;gap:2px;margin-right:-12px}
+.gp-tb button{min-height:44px;padding:0 12px;border:0;background:none;font:600 16px/1 var(--f-ui);color:var(--jb-violet-deep)}
 .gw-sub .gw-title{text-align:center;font:800 24px/1.05 var(--f-display);color:var(--jb-ink)}
 .gw-rday{display:flex;align-items:center;gap:8px;padding:10px 14px;min-height:56px;border-top:1px solid #F3ECF8}
 .gw-rday:first-child{border-top:0}
@@ -1603,6 +1618,12 @@ select.gu-in{-webkit-appearance:none;appearance:none}
 #acct .ac-dev{width:46px;height:46px;border-radius:14px;background:var(--jb-violet-tint);flex:none;display:grid;place-items:center;color:var(--jb-violet-deep);font-size:22px}
 #acct .ac-dev.red{color:#C0445F;background:#FDEFF2}
 #acct .ac-sbtn.in{display:inline-flex;width:auto;margin:0;flex:none}
+#acct .gu-row.ac-me{flex-wrap:wrap}
+#acct .ac-rowbtns{flex-basis:100%;display:flex;gap:8px;padding-left:58px;margin-top:2px}
+#acct .ac-rowbtns .ac-sbtn.in{flex:1 1 auto;min-width:0;padding:10px 8px;white-space:nowrap}
+#acct .ac-sheetwrap{position:fixed}
+#acct .ac-steps-h{margin:0 0 14px}
+#acct .ac-sheetwrap .gu-shead div div{font-size:16px;line-height:1.4}
 #acct .ac-sbtn.sure{background:#C0445F;color:#fff;border-color:#C0445F}
 #acct .ac-sbtn.pale{opacity:.45}
 #acct .ac-ask{font:800 22px/1.15 var(--f-display);color:var(--jb-violet-deep);overflow-wrap:anywhere}
@@ -1899,7 +1920,7 @@ select.gu-in{-webkit-appearance:none;appearance:none}
 
 <script id="accountsGate">
 (function () {
-    var K_ON = 'acct:on', K_CHILD = 'acct:child', K_LINKED = 'acct:linked', K_CHILDREN = 'acct:children', K_OLD = 'acct:old';
+    var K_ON = 'acct:on', K_ROLE = 'acct:role', K_CHILD = 'acct:child', K_LINKED = 'acct:linked', K_CHILDREN = 'acct:children', K_OLD = 'acct:old';
     var P_SESSION = 'acct:session';
     var SIGN_IN_URL = '/welcome/#sign-in';
     var SAVE_KEYS = ['josephine-daily-v1', 'tessl-carnival:preferences', 'tessl-carnival:scores', 'tessl-carnival:stickers', 'tessl-carnival:wallets',
@@ -1940,8 +1961,29 @@ select.gu-in{-webkit-appearance:none;appearance:none}
         }
     }
     catch (e) { }
+    try {
+        var mr = /[?&]role=(parent|child)\b/.exec(location.search);
+        if (mr) {
+            if (mr[1] === 'parent')
+                put(K_ROLE, 'parent');
+            else
+                del(K_ROLE);
+            if (history.replaceState)
+                history.replaceState(null, '', location.pathname + location.search.replace(/([?&])role=(parent|child)&?/, '$1').replace(/[?&]$/, '') + location.hash);
+        }
+    }
+    catch (e) { }
     if (get(K_ON) !== '1')
         return;
+    var PARENT = get(K_ROLE) === 'parent';
+    window.__acctParent = PARENT;
+    try {
+        window.__logoSrc = (document.querySelector('#boot .bi') || {}).src || '';
+    }
+    catch (e) {
+        window.__logoSrc = '';
+    }
+    var signedIn = true;
     var FRIENDS10 = [['ube', 'Ube Ube'], ['hamster', 'Pudding Hamster'], ['bunny', 'Macaron Bunny'], ['chick', 'Egg-Tart Chick'], ['puppy', 'Mochi Puppy'],
         ['frog', 'Matcha Frog'], ['kitty', 'Hot Dog Kitty'], ['pengy', 'Pengy'], ['taiyaki', 'Taiyaki Goldfish'], ['bird', 'Boba Bird']];
     var GRADES = [[0, 'K', 'Kindergarten'], [1, '1st', '1st grade'], [2, '2nd', '2nd grade'], [3, '3rd', '3rd grade'], [4, '4th', '4th grade'], [5, '5th', '5th grade']];
@@ -2359,6 +2401,7 @@ select.gu-in{-webkit-appearance:none;appearance:none}
     function start() {
         return api('GET', '/api/account').then(function (a) {
             if (a.status === 401) {
+                signedIn = false;
                 var dirty = active && get(dirtyKey(active));
                 if (active && !dirty) {
                     clearLive();
@@ -2370,6 +2413,8 @@ select.gu-in{-webkit-appearance:none;appearance:none}
                 return domReady.then(function () { signedOut(); return new Promise(function () { }); });
             }
             var online = a.status === 200;
+            if (online && a.json && a.json.email)
+                acctEmail = a.json.email;
             var kids = online ? api('GET', '/api/children').then(function (r) { return r.status === 200 && r.json ? r.json.children : null; }) : Promise.resolve(null);
             return kids.then(function (children) {
                 online = online && !!children;
@@ -2377,6 +2422,11 @@ select.gu-in{-webkit-appearance:none;appearance:none}
                     put(K_CHILDREN, JSON.stringify(children));
                 else
                     children = cachedChildren();
+                if (PARENT) {
+                    if (!hasSave())
+                        put(K_LINKED, '1');
+                    return null;
+                }
                 if (!children || (!children.length && !online))
                     return null;
                 return domReady.then(function () {
@@ -2407,7 +2457,8 @@ select.gu-in{-webkit-appearance:none;appearance:none}
             });
         });
     }
-    start().then(function () { watchStorage(); if (active && get(dirtyKey(active)))
+    start().then(function () { if (PARENT)
+        return; watchStorage(); if (active && get(dirtyKey(active)))
         setTimeout(upload, 800); }, function (e) { try {
         console.error('accounts', e);
     }
@@ -2619,6 +2670,37 @@ select.gu-in{-webkit-appearance:none;appearance:none}
             });
         });
     }
+    function confirmSheet(title, text, yes) {
+        return new Promise(function (resolve) {
+            var w = document.createElement('div');
+            w.className = 'gu-sheetwrap ac-sheetwrap';
+            w.innerHTML = '<div class="gu-dim"></div><div class="gu-sheet" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><div class="gu-grab"></div>' +
+                '<div class="gu-shead"><div><h2>' + esc(title) + '</h2><div>' + esc(text) + '</div></div></div>' +
+                '<button type="button" class="ac-solid" data-s="yes">' + esc(yes) + '</button><button type="button" class="ac-sbtn" data-s="no">Cancel</button></div>';
+            root.appendChild(w);
+            w.addEventListener('click', function (e) {
+                e.stopPropagation();
+                var b = e.target.closest && e.target.closest('[data-s]');
+                if (b || (e.target.classList && e.target.classList.contains('gu-dim'))) {
+                    w.remove();
+                    resolve(!!b && b.dataset.s === 'yes');
+                }
+            });
+        });
+    }
+    function stepsHtml() {
+        var em = acctEmail ? '<b>' + esc(acctEmail) + '</b>' : 'your email';
+        return '<div class="gu-grp pad ac-steps"><h2 class="ac-steps-h">Now the phone or iPad your child plays on</h2>' +
+            '<p><i>1</i><span>Open <b>ubeubecity.com/welcome</b> on it and tap <b>Sign in</b> at the top.</span></p>' +
+            '<p><i>2</i><span>Type your email, ' + em + '.</span></p>' +
+            '<p><i>3</i><span>Type the code we email you. You can read it here on your own phone.</span></p>' +
+            '<div class="ac-steps-line"></div><p class="ac-steps-note">Or open our first email on that phone or iPad and tap the button in it.</p></div>';
+    }
+    function showAddDevice() {
+        page('Add a phone or iPad', stepsHtml());
+        onTap(function (act) { if (act === 'back')
+            showAccount(); });
+    }
     function showAccount(msg) {
         return loadAccount().then(function (a) {
             if (!a) {
@@ -2636,10 +2718,11 @@ select.gu-in{-webkit-appearance:none;appearance:none}
                     '<small>' + esc(gradeOf(c.grade)) + (c.id === active ? ' · playing now' : '') + '</small></span>' + GCHEV + '</button>';
             }).join('') + (kids.length < 10 ? '<button type="button" class="gu-row add" data-a="add">' + rowIcon('plus') + '<span class="t">Add a child</span></button>' : '') + '</div>' +
                 '<div class="ac-gl">Phones and iPads</div><div class="gu-grp">' + rows.map(function (r, i) {
-                var d = r.d;
-                return '<div class="gu-row">' + rowIcon(isPhoneKind(d.label) ? 'phone' : 'tablet') + '<span class="t">' + esc(r.name) + '<small>Used ' + r.used + '</small></span>' +
-                    '<button type="button" class="ac-sbtn in" data-a="out" data-i="' + i + '">Sign out</button></div>';
-            }).join('') + '</div>' +
+                var d = r.d, me = d.isThisDevice, out = '<button type="button" class="ac-sbtn in" data-a="out" data-i="' + i + '">Sign out</button>';
+                return '<div class="gu-row' + (me ? ' ac-me' : '') + '">' + rowIcon(isPhoneKind(d.label) ? 'phone' : 'tablet') + '<span class="t">' + esc(r.name) + '<small>' +
+                    (me ? (PARENT ? 'Yours' : 'For playing') + ' · used now' : 'Used ' + r.used) + '</small></span>' +
+                    (me ? '<span class="ac-rowbtns"><button type="button" class="ac-sbtn in" data-a="turn" data-i="' + i + '">' + (PARENT ? 'Use for playing' : 'Make it mine') + '</button>' + out + '</span>' : out) + '</div>';
+            }).join('') + '<button type="button" class="gu-row add" data-a="adddev">' + rowIcon('plus') + '<span class="t">Add a phone or iPad</span></button></div>' +
                 '<p class="ac-hint">Signing a device out takes the games off it. They stay in your account.</p>' +
                 '<div class="ac-gl">Your data</div><div class="gu-grp"><button type="button" class="gu-row" data-a="see">' + rowIcon('eye') + '<span class="t">See what we keep</span>' + GCHEV + '</button>' +
                 '<button type="button" class="gu-row danger" data-a="delall">' + rowIcon('trash', true) + '<span class="t">Delete everything<small>The account, every child and all progress</small></span>' + GCHEV + '</button></div>' +
@@ -2667,6 +2750,22 @@ select.gu-in{-webkit-appearance:none;appearance:none}
                         if (!ok)
                             return again();
                         return window.UbeAccounts.addChild().then(again);
+                    });
+                }
+                if (act === 'adddev')
+                    return showAddDevice(a);
+                if (act === 'turn') {
+                    var me = devs[+t.dataset.i], w = kindWord(me.label);
+                    return (PARENT ? confirmSheet('Use this ' + w + ' for playing?', 'It opens the game, and the grown-ups part goes behind the lock.', 'Use for playing')
+                        : confirmSheet('Make this ' + w + ' yours?', 'The game won\'t open on it; it shows your child\'s week instead.', 'Make it mine')).then(function (ok) {
+                        if (!ok)
+                            return;
+                        if (PARENT) {
+                            del(K_ROLE);
+                            location.replace(location.pathname);
+                            return;
+                        }
+                        (active && get(dirtyKey(active)) ? upload() : Promise.resolve()).then(function () { put(K_ROLE, 'parent'); location.replace(location.pathname); });
                     });
                 }
                 if (act === 'out') {
@@ -2934,6 +3033,11 @@ select.gu-in{-webkit-appearance:none;appearance:none}
         flush: function () { return active && get(dirtyKey(active)) ? upload() : Promise.resolve(); },
         week: function (id) { return api('GET', '/api/week?child=' + encodeURIComponent(id)); },
         childSave: function (id) { return api('GET', '/api/children/' + encodeURIComponent(id) + '/save'); },
+        parent: function () { return PARENT; },
+        signedIn: function () { return signedIn; },
+        email: function () { return acctEmail; },
+        stepsHtml: stepsHtml,
+        otherDevice: function () { return api('GET', '/api/devices').then(function (r) { return r.status === 200 && r.json && r.json.devices ? r.json.devices.some(function (d) { return !d.isThisDevice; }) : null; }); },
         saveCopy: null
     };
 })();
@@ -2954,7 +3058,7 @@ select.gu-in{-webkit-appearance:none;appearance:none}
     };
     window.addEventListener('error', function (e) { reportProblem('error: ' + e.message + ' @' + e.lineno + ':' + e.colno + ' ' + ((e.error && e.error.stack) || '').slice(0, 400)); });
     window.addEventListener('unhandledrejection', function (e) { var r = e.reason; reportProblem('promise: ' + ((r && (r.stack || r.message)) || r)); });
-    var BUILD = '20261129-175022';
+    var BUILD = '20261129-175300';
     reportProblem('opened build ' + BUILD + ' ' + navigator.userAgent + ' ' + innerWidth + 'x' + innerHeight);
     function checkForUpdate() {
         try {
@@ -4554,8 +4658,10 @@ const bootApp = () => {
     const cameFrom = {};
     let guFrom = null;
     const backTarget = id => (id === 'grownups' && guFrom === 'city') ? 'city' : (BACK_TO[id] || cameFrom[id] || 'city');
-    const syncBack = () => { $('#backBtn').hidden = current === 'city'; };
+    const syncBack = () => { $('#backBtn').hidden = current === 'city' || (!!window.__acctParent && !(current === 'grownups' && typeof guView === 'string' && guView !== 'week')); };
     function go(id) {
+        if (window.__acctParent && id !== 'grownups')
+            id = 'grownups';
         if (['read', 'stickers', 'games', 'stars'].includes(id) && !['read', 'shelf', 'stickers', 'games', 'mgame', 'topit', 'stars'].includes(current))
             cameFrom[id] = current === 'city' || current === 'things' ? current : 'home';
         if (current === 'brush' && id !== 'brush')
@@ -4594,7 +4700,7 @@ const bootApp = () => {
             return;
         }
         if (current === 'grownups' && typeof guView === 'string' && guView !== 'home') {
-            guShow(guView === 'own' ? 'routines' : guView === 'weekr' || guView === 'weekg' ? 'week' : 'home');
+            guShow(guView === 'own' ? 'routines' : guView === 'weekr' || guView === 'weekg' || window.__acctParent ? 'week' : 'home');
             return;
         }
         go(backTarget(current));
@@ -7705,7 +7811,7 @@ const bootApp = () => {
             $('#testingCard').hidden = !$('#testingCard').hidden;
         }
     });
-    const openGrownups = then => {
+    const openGrownups = (then, pass) => {
         afterGate = then || null;
         if (current !== 'grownups')
             guFrom = current;
@@ -7720,6 +7826,11 @@ const bootApp = () => {
         guTitleTaps = [];
         $('#grownups').classList.remove('gu-room');
         go('grownups');
+        if (pass) {
+            $('#gateIn').value = String(gateAnswer);
+            tryGate();
+            return;
+        }
         speak('This part is for grown-ups. Tap home to go back.', null, { lines: ['gate'] });
     };
     const tryGate = () => {
@@ -7902,6 +8013,8 @@ const bootApp = () => {
         ['day', 'routines', 'own', 'school', 'rewards', 'tv', 'doing', 'ipad', 'homescreen', 'week', 'weekr', 'weekg'].forEach(n => $('#gu' + n[0].toUpperCase() + n.slice(1)).classList.toggle('cur', view === n));
         guRender();
         g.scrollTop = 0;
+        if (window.__acctParent)
+            syncBack();
     }
     function guRender() {
         if (guView === 'home')
@@ -7935,7 +8048,9 @@ const bootApp = () => {
     const guReset = () => { guTownSeq++; clearTimeout(guTownTimer); guTownHits = []; $('#grownups').classList.remove('gu-scrolled'); guClearDisarm(); guView = 'home'; guTab = 'morning'; guWxEdit = false; guLoadPending = null; guTopic = null; guCloseSheet(); guHideToast(); $('#grownups').classList.remove('gu-sub', 'gu-wide'); document.querySelectorAll('.gu-view').forEach(v => v.classList.remove('cur')); };
     function renderGuHome() {
         const f = family(), key = keyOf(), override = state.settings.overrides[key] || 'auto';
-        $('#guHomeBox').innerHTML = guNav('Grown-ups room') + `
+        const signedOutRow = !window.UbeAccounts || !window.UbeAccounts.signedIn()
+            ? `<div class="gu-grp"><button class="gu-row" data-act="open-signin"><span class="gu-face gu-tvface" style="background:#F4EFF8;color:var(--jb-violet-deep)">${ico('user-round')}</span><span class="t">Sign in<small>Save progress to your account and get the weekly email</small></span>${GU_CHEV}</button></div>` : '';
+        $('#guHomeBox').innerHTML = guNav('Grown-ups room') + signedOutRow + `
       <div class="gu-lbl">Today</div>
       <div class="gu-grp pad"><div class="gu-t">Today is…</div>
         <div class="gu-seg" id="typeSeg"><button data-type="auto">Auto</button><button data-type="school">School day</button><button data-type="weekend">Day off</button></div>
@@ -7973,7 +8088,17 @@ const bootApp = () => {
         return `${gwShort(w.monday)}${a.getUTCMonth() === b.getUTCMonth() ? '' : ' ' + GW_MON[a.getUTCMonth()]} to ${gwShort(w.sunday)} ${GW_MON[b.getUTCMonth()]}`;
     };
     const gwPlural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-    const gwAcct = () => window.UbeAccounts && window.UbeAccounts.active && window.UbeAccounts.active() ? window.UbeAccounts : null;
+    const gwParent = () => !!window.__acctParent;
+    const gwAcct = () => window.UbeAccounts && window.UbeAccounts.active && (window.UbeAccounts.active() || gwParent()) ? window.UbeAccounts : null;
+    let gwOther = null;
+    const gwCheckOther = () => { if (gwParent() && window.UbeAccounts)
+        window.UbeAccounts.otherDevice().then(v => { if (v !== null && v !== gwOther) {
+            gwOther = v;
+            if (guView === 'week' && gwData && gwData !== 'failed')
+                guRender();
+        } }); };
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && current === 'grownups')
+        gwCheckOther(); });
     const gwTasks = (fam, routine, school, weekday) => (fam.routines[routine] || []).filter(e => daysMatch(e.days, school, weekday)).map(e => {
         if (e.id === 'tv' && !(fam.tv && fam.tv.on))
             return null;
@@ -8009,11 +8134,11 @@ const bootApp = () => {
     catch { } }); return o; };
     async function gwLoad(childId) {
         const L = (await cityBundle()).learning, A = gwAcct(), nowDay = L.dayOf(new Date());
-        const playing = !A || childId === A.active();
+        const P = gwParent(), playing = !A || (!P && childId === A.active());
         let week = null, kid = A ? (A.children().find(c => c.id === childId) || null) : null;
         if (A) {
             await A.flush();
-            const r = await A.week(childId);
+            const r = childId ? await A.week(childId) : { status: 0 };
             if (r.status === 200 && r.json && r.json.week) {
                 week = r.json.week;
                 kid = r.json.child || kid;
@@ -8028,6 +8153,10 @@ const bootApp = () => {
         else if (week) {
             const r = await A.childSave(childId);
             set = gwSetOf(r.status === 200 && r.json && r.json.save ? r.json.save : {});
+        }
+        else if (P && !childId) {
+            week = L.weekNumbers({ save: {}, monday: L.mondayOfDay(nowDay), today: nowDay });
+            set = gwSetOf({});
         }
         if (!week)
             return null;
@@ -8045,8 +8174,9 @@ const bootApp = () => {
                 guRender();
         } });
     }
-    const gwOpen = () => { const A = gwAcct(); gwFetch(gwChild && A && A.children().some(c => c.id === gwChild) ? gwChild : A ? A.active() : null); guShow('week'); };
-    const gwNav = (title, muted) => `<div class="gu-nav"><span class="gu-backroom" aria-hidden="true"></span><h1${muted ? ' style="font:600 20px/1.05 var(--f-ui);color:var(--jb-muted)"' : ''}>${guEsc(title)}</h1><span style="min-width:60px"></span></div>`;
+    const gwOpen = () => { const A = gwAcct(); gwFetch(gwChild && A && A.children().some(c => c.id === gwChild) ? gwChild : A ? (gwParent() ? (A.children()[0] || {}).id || null : A.active()) : null); guShow('week'); gwCheckOther(); };
+    const gwBar = () => `<div class="gu-nav gp-bar"><span class="gp-logo"><img src="${guEsc(window.__logoSrc || '')}" alt="">Ube Ube City</span><span class="gp-tb"><button type="button" data-act="parent-account">Account</button></span></div>`;
+    const gwNav = (title, muted) => gwParent() && title === 'Grown-ups' ? gwBar() : `<div class="gu-nav"><span class="gu-backroom" aria-hidden="true"></span><h1${muted ? ' style="font:600 20px/1.05 var(--f-ui);color:var(--jb-muted)"' : ''}>${guEsc(title)}</h1><span style="min-width:60px"></span></div>`;
     const gwWait = (id, title, muted) => {
         if (gwData && gwData !== 'failed')
             return false;
@@ -8069,14 +8199,15 @@ const bootApp = () => {
         const gamesSub = w.daysPlayed ? `Played on ${gwPlural(w.daysPlayed, 'day', 'days')}` : 'Not played yet this week';
         const MAP = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></svg>';
         const tag = d.playing ? 'button' : 'div';
-        $('#guWeek').innerHTML = gwNav('Grown-ups', true) + tiles + `<div class="gw-title">This week</div><div class="gw-dates">${gwDates(w, d.nowDay)}</div>
+        const steps = gwParent() && gwOther === false && window.UbeAccounts ? window.UbeAccounts.stepsHtml() : '';
+        $('#guWeek').innerHTML = gwNav('Grown-ups', true) + steps + tiles + `<div class="gw-title">This week</div><div class="gw-dates">${gwDates(w, d.nowDay)}</div>
       <div class="gu-grp gw-news"><span class="f"><img src="${artSrc(face)}" alt=""></span><b>${guEsc(w.news.text)}</b></div>
       <div class="gu-grp" style="margin-top:12px"><div class="gw-trio"><div><b>${lsStar()}${w.stars}</b>${w.stars === 1 ? 'star' : 'stars'}</div><div><b>${w.things}</b>${w.things === 1 ? 'thing learned' : 'things learned'}</div><div><b>${w.weeksInARow}</b>${w.weeksInARow === 1 ? 'week in a row' : 'weeks in a row'}</div></div></div>
       <div class="gu-lbl" style="margin-top:14px">The week</div>
       <div class="gu-grp gw-ln"><button class="gu-row" data-act="week-routines"><span class="ic">${ico('house')}</span><span class="t">Routines<small>${routSub}</small>${dots}</span>${GU_CHEV}</button>
         <${tag} class="gu-row"${d.playing ? ' data-act="open-doing"' : ''}><span class="ic">${lsStar()}</span><span class="t">Learning<small>${guEsc(learnSub)}</small></span>${d.playing ? GU_CHEV : ''}</${tag}>
         <button class="gu-row" data-act="week-games"><span class="ic">${MAP}</span><span class="t">Games<small>${gamesSub}</small></span>${GU_CHEV}</button></div>
-      <p class="gw-foot">This is also your weekly email, on Monday mornings.</p>`;
+      <p class="gw-foot">This is also your weekly email, on Monday mornings.${gwParent() ? ' <a class="gw-priv" href="privacy.html" target="_blank" rel="noopener">Privacy</a>' : ''}</p>`;
     }
     function renderGuWeekR() {
         if (gwWait('#guWeekr', 'Routines'))
@@ -8716,7 +8847,17 @@ const bootApp = () => {
         const entry = () => guSheetFor && f.routines[guSheetFor.r].find(x => x.id === guSheetFor.id);
         switch (a) {
             case 'back':
-                guShow(guView === 'own' ? 'routines' : guView === 'weekr' || guView === 'weekg' ? 'week' : 'home');
+                guShow(guView === 'own' ? 'routines' : guView === 'weekr' || guView === 'weekg' || window.__acctParent ? 'week' : 'home');
+                break;
+            case 'open-signin':
+                try {
+                    sessionStorage.setItem('ube:roomPass', '1');
+                }
+                catch { }
+                location.href = '/welcome/?from=room#sign-in';
+                break;
+            case 'parent-account':
+                window.UbeAccounts && window.UbeAccounts.openAccount();
                 break;
             case 'open-week':
                 gwOpen();
@@ -9382,11 +9523,22 @@ const bootApp = () => {
             catch { }
         }
     }
-    guard('city', () => go('city'));
+    const openParentPage = () => {
+        $('#gate').hidden = true;
+        $('#settings').hidden = false;
+        $('#testingCard').hidden = true;
+        $('#grownups').classList.add('gu-room');
+        document.body.classList.add('parentdev');
+        go('grownups');
+        guReset();
+        gwOpen();
+    };
+    guard('city', () => window.__acctParent ? openParentPage() : go('city'));
     if (window.__bootDone)
         __bootDone();
-    guard('checkReminders', checkReminders);
-    if (window.GAME_CODE)
+    if (!window.__acctParent)
+        guard('checkReminders', checkReminders);
+    if (window.GAME_CODE && !window.__acctParent)
         setTimeout(() => warmGames.start(['city', 'kitchen', 'vet']), 3000);
     if (window.reportProblem)
         reportProblem('ready in ' + Math.round(performance.now()) + ' ms');
@@ -9394,6 +9546,19 @@ const bootApp = () => {
         window.UbeAccounts.saveCopy = progressSaveFile;
     if (window.__acctAfterBoot)
         __acctAfterBoot({ openGrownups });
+    if (!window.__acctParent && /[?&]room=1\b/.test(location.search)) {
+        try {
+            history.replaceState(null, '', location.pathname + location.search.replace(/([?&])room=1&?/, '$1').replace(/[?&]$/, '') + location.hash);
+        }
+        catch { }
+        let pass = false;
+        try {
+            pass = sessionStorage.getItem('ube:roomPass') === 'back';
+            sessionStorage.removeItem('ube:roomPass');
+        }
+        catch { }
+        openGrownups(null, pass);
+    }
 };
 document.addEventListener('DOMContentLoaded', () => { if (window.__acctHold)
     window.__acctHold.then(bootApp);

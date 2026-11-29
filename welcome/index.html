@@ -72,6 +72,10 @@ h2 em,h1 em{font-style:normal;color:var(--violet-deep)}
 .bar{display:flex;align-items:center;justify-content:space-between;padding:14px 0 0}
 .logo{display:flex;align-items:center;gap:10px;min-height:44px;font:800 22px/1 var(--fd);color:var(--violet-ink);text-decoration:none}
 .logo img{width:40px;height:40px;border-radius:12px;box-shadow:0 3px 8px rgba(91,63,140,.2)}
+.bar-r{display:flex;align-items:center;gap:16px}
+.bar .logo,.bar-in,.bar .quiet{white-space:nowrap}
+@media(max-width:420px){.bar .logo{font-size:18px;gap:8px}.bar .logo img{width:34px;height:34px}.bar .quiet{padding:0 12px;gap:4px}}
+.bar-in{font:600 16px/1 var(--fu);color:var(--violet-ink);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
 .quiet{font-weight:600;color:var(--violet-ink);text-decoration:none;background:#fff;border-radius:999px;padding:0 18px;min-height:44px;display:inline-flex;align-items:center;gap:6px;box-shadow:0 4px 12px rgba(59,49,64,.08)}
 
 /* 1. hero */
@@ -535,7 +539,10 @@ html.flow #land{display:none}
   <div class="wrap">
     <div class="bar">
       <a class="logo" href="#"><img src="img/icon.png" width="120" height="120" alt="">Ube Ube City</a>
-      <a class="quiet" href="#em1">Sign up <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <div class="bar-r">
+        <a class="bar-in" href="#sign-in" data-act="signin">Sign in</a>
+        <a class="quiet" href="#em1">Sign up <svg class="ico" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </div>
     </div>
     <div class="hero-g">
       <div>
@@ -956,7 +963,6 @@ html.flow #land{display:none}
  <div class="wrap">
   <div class="bar">
     <a class="logo" href="/welcome/"><img src="img/icon.png" width="120" height="120" alt="">Ube Ube City</a>
-    <button type="button" class="quiet" id="pill" data-act="signout" hidden>Sign out</button>
   </div>
 
   <section class="fscr" id="s-in" hidden aria-label="Sign in">
@@ -1009,17 +1015,6 @@ html.flow #land{display:none}
       <button type="button" class="btn two" data-act="no">No, this one is mine</button>
     </div>
     <p class="small cen" style="margin-top:18px">"Yes" keeps this phone or iPad signed in, so your child can just play.</p>
-  </section>
-
-  <section class="fscr" id="s-here" hidden aria-label="Now the phone or iPad your child plays on">
-    <h2 tabindex="-1" data-focus>Now the phone or iPad your child plays on</h2>
-    <div class="wcard steps" style="margin-top:14px">
-      <p><span>Open <b>ubeubecity.com</b> on it.</span></p>
-      <p><span>Tap <b>Sign in</b> and type <b id="s-email">your email</b>.</span></p>
-      <p><span>Type the code we email you. You can read it here on your own phone.</span></p>
-    </div>
-    <p class="small" style="margin-top:16px">Or open our first email on that phone or iPad and tap the button in it.</p>
-    <div class="wcard" style="margin-top:20px"><h3 class="ct">Your child's week</h3><p class="cp">It shows here once your child has played. The first weekly email comes after the first week.</p></div>
   </section>
 
   <section class="fscr" id="s-old" hidden aria-label="That link has been used, or is too old">
@@ -1091,6 +1086,9 @@ html.flow #land{display:none}
   var WAIT = 'Please wait a minute, then try again.';
   var OOPS = 'Something went wrong. Please try again.';
   var st = { email: '' };
+  var fromRoom = /[?&]from=room\b/.test(location.search);   // 1o: opened from the app's grown-ups room, so Back returns there
+  /* The room set 'ube:roomPass' = '1' when it sent us here. Back turns it into 'back' (the app then skips its lock once); leaving or backgrounding the page clears it first. */
+  if (fromRoom) document.addEventListener('visibilitychange', function () { try { if (document.hidden && sessionStorage.getItem('ube:roomPass') === '1') sessionStorage.removeItem('ube:roomPass'); } catch (e) {} });
   try { st.email = sessionStorage.getItem('ube-email') || ''; } catch (e) {}
   function keep(v) { st.email = v; try { sessionStorage.setItem('ube-email', v); } catch (e) {} }
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -1101,11 +1099,10 @@ html.flow #land{display:none}
   }
 
   /* Which screen shows: the landing page, or one of the sign-in screens (the landing page is hidden then). */
-  var screens = all('.fscr'), pill = one('#pill');
+  var screens = all('.fscr');
   function go(name) {
     root.classList.toggle('flow', name !== 'land');
     screens.forEach(function (x) { x.hidden = x.id !== 's-' + name; });
-    pill.hidden = name !== 'here';
     window.scrollTo(0, 0);
     var f = one('#s-' + name + ' [data-focus]');
     if (f) f.focus();
@@ -1328,7 +1325,7 @@ html.flow #land{display:none}
     e.preventDefault();
     if (act === 'signin') { inEmail.value = st.email; inErr.hidden = true; go('in'); }
     else if (act === 'signup') { go('land'); one('#em1').scrollIntoView(); one('#em1').focus(); }
-    else if (act === 'back') go('land');
+    else if (act === 'back') { if (fromRoom) { try { if (sessionStorage.getItem('ube:roomPass') === '1') sessionStorage.setItem('ube:roomPass', 'back'); } catch (e) {} location.href = '/?room=1'; } else go('land'); }   // 1o: from the app's grown-ups room, Back returns to the room
     else if (act === 'again') sentAgain(a, function () { api('/api/signup', { email: st.email }); });
     else if (act === 'other') restore(a.closest('form'));
     else if (act === 'codeagain') {
@@ -1352,9 +1349,8 @@ html.flow #land{display:none}
       else sentAgain(a, function () { tTries = 0; tClear(); api('/api/takeback/request', { email: st.email }); });
     }
     else if (act === 'tbkeep') { try { history.replaceState(null, '', '/welcome/'); } catch (e) {} go('land'); }
-    else if (act === 'yes') location.href = '/?accounts=on';   // the device the child plays on: accounts on, so the app asks who is playing and needs the account from now on
-    else if (act === 'no') { one('#s-email').textContent = st.email || 'your email'; go('here'); }
-    else if (act === 'signout') api('/api/signout').then(function () { go('land'); });
+    else if (act === 'yes') location.href = '/?accounts=on&role=child';   // the device the child plays on: accounts on, so the app asks who is playing and needs the account from now on (1g)
+    else if (act === 'no') location.href = '/?accounts=on&role=parent';   // a parent device (1n): the app opens on the parent's page, and never on the game
   });
 
   /* Arriving from an email: the token is used only by this POST. */
