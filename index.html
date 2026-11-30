@@ -3058,7 +3058,7 @@ select.gu-in{-webkit-appearance:none;appearance:none}
     };
     window.addEventListener('error', function (e) { reportProblem('error: ' + e.message + ' @' + e.lineno + ':' + e.colno + ' ' + ((e.error && e.error.stack) || '').slice(0, 400)); });
     window.addEventListener('unhandledrejection', function (e) { var r = e.reason; reportProblem('promise: ' + ((r && (r.stack || r.message)) || r)); });
-    var BUILD = '20261130-055148';
+    var BUILD = '20261130-055413';
     reportProblem('opened build ' + BUILD + ' ' + navigator.userAgent + ' ' + innerWidth + 'x' + innerHeight);
     function checkForUpdate() {
         try {
@@ -6000,6 +6000,7 @@ const bootApp = () => {
         const worst = codes.reduce((a, c) => Math.max(a, c), 0);
         return { kinds, sky: skyFromCode(worst), low: Math.round(Math.min(...temps)), high: Math.round(Math.max(...temps)) };
     }
+    const wxViaServer = () => location.protocol === 'http:' || location.protocol === 'https:';
     async function loadForecast(key) {
         const city = wxCity();
         if (!city)
@@ -6010,7 +6011,9 @@ const bootApp = () => {
         const cached = state.weather;
         if (cached && cached.date === key && cached.at === at)
             return cached.advice;
-        const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code&temperature_unit=fahrenheit&timezone=auto&forecast_days=1`;
+        const url = wxViaServer()
+            ? `/api/weather?lat=${lat}&lon=${lon}`
+            : `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code&temperature_unit=fahrenheit&timezone=auto&forecast_days=1`;
         const reply = await fetch(url, { signal: AbortSignal.timeout ? AbortSignal.timeout(6000) : undefined });
         if (!reply.ok)
             throw new Error('weather ' + reply.status);
@@ -8540,7 +8543,9 @@ const bootApp = () => {
         n.textContent = t || ''; };
     const guTownLabel = r => [r.name, r.country].filter(Boolean).join(', ');
     async function guGeoFetch(name, count) {
-        const reply = await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}&count=${count}&language=en`);
+        const reply = await fetch(wxViaServer()
+            ? `/api/places?name=${encodeURIComponent(name)}&count=${Math.min(10, count)}`
+            : `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}&count=${count}&language=en`);
         return ((await reply.json()).results || []).filter(r => /^PPL/.test(r.feature_code || ''));
     }
     async function guTownSearch(text) {
