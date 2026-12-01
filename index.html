@@ -1999,6 +1999,12 @@ select.gu-in{-webkit-appearance:none;appearance:none}
                 if (!open)
                     return;
                 try {
+                    var gw = /[?&]open=(hospital|vet|kitchen|visits|things)\b/.exec(location.search);
+                    if (gw)
+                        put('acct:want', gw[1] + '|' + Date.now());
+                }
+                catch (e) { }
+                try {
                     location.replace('/welcome/');
                 }
                 catch (e) {
@@ -3088,7 +3094,7 @@ select.gu-in{-webkit-appearance:none;appearance:none}
     };
     window.addEventListener('error', function (e) { reportProblem('error: ' + e.message + ' @' + e.lineno + ':' + e.colno + ' ' + ((e.error && e.error.stack) || '').slice(0, 400)); });
     window.addEventListener('unhandledrejection', function (e) { var r = e.reason; reportProblem('promise: ' + ((r && (r.stack || r.message)) || r)); });
-    var BUILD = '20261201-060325';
+    var BUILD = '20261201-062617';
     reportProblem('opened build ' + BUILD + ' ' + navigator.userAgent + ' ' + innerWidth + 'x' + innerHeight);
     function checkForUpdate() {
         try {
@@ -7618,7 +7624,14 @@ const bootApp = () => {
     $('#playVet').onclick = () => openVet(false);
     $('#seeVisits').onclick = () => openVet(true);
     setTimeout(() => {
-        const want = (/[?&]open=(hospital|vet|kitchen|visits|things)\b/.exec(location.search) || [])[1];
+        let want = (/[?&]open=(hospital|vet|kitchen|visits|things)\b/.exec(location.search) || [])[1];
+        try {
+            const kept = (localStorage.getItem('acct:want') || '').split('|');
+            localStorage.removeItem('acct:want');
+            if (!want && !window.__acctParent && /^(hospital|vet|kitchen|visits|things)$/.test(kept[0]) && Date.now() - Number(kept[1]) < 864e5)
+                want = kept[0];
+        }
+        catch { }
         if (want === 'things') {
             if (!kitchen.host)
                 openThings();
