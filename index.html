@@ -2350,7 +2350,7 @@ select.gu-in{-webkit-appearance:none;appearance:none}
         var d = deviceWord();
         draw('city', '<div class="ac-in"><div class="ac-card"><img class="f" src="' + art('ube') + '" alt=""><h2>Ask a grown\u2011up to sign in</h2>' +
             '<p>This ' + d + ' was signed out. Your game is safe: it comes back when a grown-up signs in.</p>' +
-            '<button type="button" class="ac-solid" data-a="in">I am a grown-up</button></div></div>');
+            '<button type="button" class="ac-solid" data-a="in">I am a grown-up</button><p class="ac-hint" style="text-align:center">What we keep and why: ' + PRIVACY + '</p></div></div>');
         root.onclick = function (e) { var b = e.target.closest && e.target.closest('button'); if (b && b.dataset.a === 'in')
             location.href = SIGN_IN_URL; };
     }
@@ -2547,6 +2547,7 @@ select.gu-in{-webkit-appearance:none;appearance:none}
                 '<p class="ac-hint ac-bad" id="acMsg" role="alert" hidden></p>' +
                 '<p class="ac-hint" style="text-align:center">It works for 15 minutes. <a href="#" data-a="again" id="acAgain">Send a new code</a></p></div>' +
                 '<button type="button" class="ac-sbtn" data-a="cancel">Cancel</button>' +
+                '<p class="ac-hint" style="text-align:center">What we keep and why: ' + PRIVACY + '</p>' +
                 '<p class="ac-hint" style="text-align:center">Asked once. For the next 10 minutes other changes here need no new code.</p>');
             var inp = root.querySelector('#acCode'), boxes = root.querySelectorAll('#acBoxes i'), msg = root.querySelector('#acMsg'), wrap = root.querySelector('#acBoxes');
             var paint = function () {
@@ -3051,7 +3052,7 @@ select.gu-in{-webkit-appearance:none;appearance:none}
     };
     window.addEventListener('error', function (e) { reportProblem('error: ' + e.message + ' @' + e.lineno + ':' + e.colno + ' ' + ((e.error && e.error.stack) || '').slice(0, 400)); });
     window.addEventListener('unhandledrejection', function (e) { var r = e.reason; reportProblem('promise: ' + ((r && (r.stack || r.message)) || r)); });
-    var BUILD = '20261201-054225';
+    var BUILD = '20261201-054457';
     reportProblem('opened build ' + BUILD + ' ' + navigator.userAgent + ' ' + innerWidth + 'x' + innerHeight);
     function checkForUpdate() {
         try {
