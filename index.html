@@ -1946,12 +1946,35 @@ select.gu-in{-webkit-appearance:none;appearance:none}
         removeRaw.call(ls, k);
     }
     catch (e) { } };
+    var K_OPEN = 'acct:open', wasOpen = get(K_OPEN) === '1', doorOpen = null;
+    try {
+        if (/^https?:$/.test(location.protocol) && window.fetch) {
+            doorOpen = new Promise(function (resolve) {
+                var done = false, say = function (v) { if (!done) {
+                    done = true;
+                    resolve(v);
+                } };
+                setTimeout(function () { say(wasOpen); }, 2500);
+                fetch('/api/config', { credentials: 'omit' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+                    if (j && typeof j.open === 'boolean') {
+                        put(K_OPEN, j.open ? '1' : '0');
+                        say(j.open);
+                    }
+                    else
+                        say(wasOpen);
+                }, function () { say(wasOpen); });
+            });
+        }
+    }
+    catch (e) {
+        doorOpen = null;
+    }
     try {
         var m = /[?&]accounts=(on|off)\b/.exec(location.search);
         if (m) {
             if (m[1] === 'on')
                 put(K_ON, '1');
-            else
+            else if (!wasOpen)
                 del(K_ON);
             if (history.replaceState)
                 history.replaceState(null, '', location.pathname + location.search.replace(/([?&])accounts=(on|off)&?/, '$1').replace(/[?&]$/, '') + location.hash);
@@ -1970,8 +1993,21 @@ select.gu-in{-webkit-appearance:none;appearance:none}
         }
     }
     catch (e) { }
-    if (get(K_ON) !== '1')
+    if (get(K_ON) !== '1') {
+        if (doorOpen)
+            window.__acctHold = doorOpen.then(function (open) {
+                if (!open)
+                    return;
+                try {
+                    location.replace('/welcome/');
+                }
+                catch (e) {
+                    location.href = '/welcome/';
+                }
+                return new Promise(function () { });
+            });
         return;
+    }
     var PARENT = get(K_ROLE) === 'parent';
     window.__acctParent = PARENT;
     try {
@@ -3052,7 +3088,7 @@ select.gu-in{-webkit-appearance:none;appearance:none}
     };
     window.addEventListener('error', function (e) { reportProblem('error: ' + e.message + ' @' + e.lineno + ':' + e.colno + ' ' + ((e.error && e.error.stack) || '').slice(0, 400)); });
     window.addEventListener('unhandledrejection', function (e) { var r = e.reason; reportProblem('promise: ' + ((r && (r.stack || r.message)) || r)); });
-    var BUILD = '20261201-054945';
+    var BUILD = '20261201-055300';
     reportProblem('opened build ' + BUILD + ' ' + navigator.userAgent + ' ' + innerWidth + 'x' + innerHeight);
     function checkForUpdate() {
         try {
