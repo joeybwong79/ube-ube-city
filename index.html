@@ -469,6 +469,37 @@ th:first-child,td:first-child{text-align:left}
 .wx-tip.yes{border-color:var(--jb-mint);background:#f1f8e9}
 .wx-tip.no{border-color:#e7b3c9;background:#fff5f9}
 .wx-loading{font-size:16px;color:var(--plum-soft)}
+
+.stage-left.jw{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;row-gap:12px;align-items:center;justify-items:center}
+.stage-left.jw .host-ring{width:min(100%,var(--jw-h,334px))}
+.stage-left.jw .say-bubble{grid-column:1 / -1}
+.jw-stars{scroll-margin-bottom:20px}
+
+#step.jw-side.on{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom));gap:8px}
+#step.jw-side .topbar{min-height:56px;gap:12px}
+#step.jw-side .topbar .say-bubble{flex:1;min-width:0;max-width:none;width:auto;padding:6px 8px 6px 16px;border-radius:20px}
+#step.jw-side .topbar .say-bubble .say{font-size:19px;line-height:1.15}
+#step.jw-side .topbar .say-hear{width:44px;height:44px}
+#step.jw-side .stage{gap:20px}
+#step.jw-side .stage-left.jw{grid-template-columns:minmax(0,1fr) auto;align-content:stretch;align-items:center}
+#step.jw-side .stage-left.jw .host-ring{width:min(100%,var(--jw-h,334px),70vh)}
+#step.jw-side #stepTitle{font-size:34px}
+#step.jw-side .card{gap:8px;padding:14px 22px}
+#step.jw-side .wx-now{padding:6px 12px}
+.jw-card{background:#fff;border:2px solid #bcd6f0;border-radius:24px;box-shadow:var(--jb-shadow);padding:8px;line-height:0;flex-shrink:0}
+.jw-card[hidden]{display:none}
+.jw-card canvas{display:block}
+.jw-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;max-width:420px;margin:6px auto 0}
+.jw-tiles[hidden],.jw-stars[hidden]{display:none}
+.jw-tiles .wear-item{min-height:120px;justify-content:center;gap:6px;padding:10px;font:700 18px/1.1 var(--f-display);color:var(--jb-ink);border-radius:22px}
+.jw-tiles .wear-item .ico.pic{width:56px;height:56px}
+.jw-tiles .wear-item[aria-pressed="true"]{border-color:var(--pink);background:var(--pink-soft)}
+.jw-stars{display:flex;align-items:center;gap:12px;box-sizing:border-box;width:100%;max-width:420px;margin:10px auto 0;padding:8px 16px 8px 8px;background:#fff;border:3px solid #E7D5F2;border-radius:999px;animation:tallyin .3s ease-out both}
+.jw-stars img{width:52px;height:52px;flex:none}
+.jw-words{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.jw-words b{font:800 19px/1.15 var(--f-display);color:var(--jb-violet-deep)}
+.jw-words span{font:600 14px/1.2 var(--f-ui);color:var(--jb-muted)}
+.jw-stars strong{font:800 32px/1 var(--f-display);color:var(--jb-violet-deep);flex:none}
 .wx-pick{width:100%;text-align:center}
 .wx-pick p{margin:0 0 8px;font-size:19px;font-weight:bold}
 .wx-choices{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
@@ -1687,6 +1718,7 @@ select.gu-in{-webkit-appearance:none;appearance:none}
     <div class="stage">
       <div class="stage-left">
         <div class="host-ring"><img class="host" id="stepArt" alt=""><video class="step-video" id="stepVideo" muted loop playsinline autoplay preload="auto" hidden aria-label="Your friend showing how to do this step"></video></div>
+        <div class="jw-card" id="jwCard" hidden><canvas id="jwThermo" role="img" aria-label="A thermometer. The red line shows today’s low. A dashed line marks 50."></canvas></div>
         <div class="say-bubble"><p class="say" id="stepSay"></p><button class="say-hear" id="stepHear" aria-label="Hear it"></button></div>
       </div>
       <div class="card" id="stepCard">
@@ -1699,6 +1731,8 @@ select.gu-in{-webkit-appearance:none;appearance:none}
           <div class="wx-now" id="wxNow" hidden></div>
           <div class="wx-temps" id="wxTemps" hidden></div>
           <p class="wx-loading" id="wxLoading" hidden><i data-ico="cloud-sun" data-fill="gold,#fff"></i>Checking the weather…</p>
+          <div class="jw-tiles" id="jwTiles" hidden></div>
+          <div class="jw-stars" id="jwStars" hidden><img data-art="star-ube" alt=""><div class="jw-words"><b></b><span></span></div><strong></strong></div>
           <div class="wx-outfit" id="wxOutfit"></div>
           <div class="wx-tips" id="wxTips" hidden></div>
           <div class="wx-pick" id="wxPick" hidden>
@@ -3094,7 +3128,7 @@ select.gu-in{-webkit-appearance:none;appearance:none}
     };
     window.addEventListener('error', function (e) { reportProblem('error: ' + e.message + ' @' + e.lineno + ':' + e.colno + ' ' + ((e.error && e.error.stack) || '').slice(0, 400)); });
     window.addEventListener('unhandledrejection', function (e) { var r = e.reason; reportProblem('promise: ' + ((r && (r.stack || r.message)) || r)); });
-    var BUILD = '20261202-074652';
+    var BUILD = '20261202-074932';
     reportProblem('opened build ' + BUILD + ' ' + navigator.userAgent + ' ' + innerWidth + 'x' + innerHeight);
     function checkForUpdate() {
         try {
@@ -3608,7 +3642,7 @@ const bootApp = () => {
     const SAVE_SHAPE = sv.obj({
         days: sv.map(sv.obj({
             morning: sv.arr(sv.str(40), 80), evening: sv.arr(sv.str(40), 80),
-            alerts: sv.arr(sv.str(10), 8), words: sv.obj({ morning: sv.str(8), evening: sv.str(8) }), wxPick: sv.str(10),
+            alerts: sv.arr(sv.str(10), 8), words: sv.obj({ morning: sv.str(8), evening: sv.str(8) }), wxPick: sv.str(10), jacket: sv.num,
             hello: sv.obj({ morning: sv.bool, evening: sv.bool }), story: sv.str(40), storyPick: sv.str(40), songPlayed: sv.bool, nightSongPlayed: sv.bool
         }), SV_DATE),
         archive: sv.obj({ until: sv.str(10), days: sv.num, mornings: sv.num, evenings: sv.num, run: sv.num, words: sv.arr(sv.arr(sv.str(10), 3)), games: sv.map(sv.num) }),
@@ -5961,7 +5995,12 @@ const bootApp = () => {
                 v.play().catch(() => { }); });
     });
     function sayKey(step) { return step.own ? 'say-own' : step.weekendSay ? `say-${step.id}-weekend` : `say-${step.id}`; }
+    let jw = null;
     function speakStep(step) {
+        if (jw && !jw.done && jw.line) {
+            speak(jw.say, null, { lines: [jw.line] });
+            return;
+        }
         const key = sayKey(step);
         if (step.type === 'tv') {
             speakTv();
@@ -6030,7 +6069,7 @@ const bootApp = () => {
         else if (rain >= 50 || codes.some(c => (c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95))
             kinds.push('rain');
         const worst = codes.reduce((a, c) => Math.max(a, c), 0);
-        return { kinds, sky: skyFromCode(worst), low: Math.round(Math.min(...temps)), high: Math.round(Math.max(...temps)) };
+        return { kinds, sky: skyFromCode(worst), feelsLow: low, low: Math.round(Math.min(...temps)), high: Math.round(Math.max(...temps)) };
     }
     const wxViaServer = () => location.protocol === 'http:' || location.protocol === 'https:';
     async function loadForecast(key) {
@@ -6115,6 +6154,7 @@ const bootApp = () => {
     }
     function showWeather(step) {
         const key = active.key, panel = $('#weatherPanel');
+        endJacket();
         panel.hidden = !step.weather;
         if (!step.weather)
             return;
@@ -6142,10 +6182,12 @@ const bootApp = () => {
                 dressVideoFor(kinds);
             }
         };
-        loadForecast(key).then(advice => {
+        Promise.all([loadForecast(key), cityBundle().then(m => m.learning, () => null)]).then(([advice, L]) => {
             if (current !== 'step' || active.step !== step)
                 return;
             $('#wxLoading').hidden = true;
+            if (L && askJacket(L, advice, step))
+                return;
             $('#wxNow').hidden = false;
             $('#wxNow').innerHTML = `<span class="wx-icon" aria-hidden="true"></span><span></span>`;
             $('#wxNow').children[0].innerHTML = wxPicture(advice.sky);
@@ -6175,6 +6217,185 @@ const bootApp = () => {
             const sky = b.dataset.wx === 'warm' ? 'sunny' : b.dataset.wx === 'cold' ? 'cloudy' : b.dataset.wx;
             speak(null, null, { lines: [SKY[sky].line, OUTFITS[kinds[0]].line, ...(EXTRAS[kinds[1]] ? [EXTRAS[kinds[1]].line] : [])] });
         });
+    }
+    const JACKET_FORCE = /[?&]jacket=on\b/.test(location.search);
+    const JACKET_ASK = { text: 'Is it colder than 50 today?', line: 'jacket-ask' };
+    function jwPaint(t = 9) {
+        if (!jw)
+            return;
+        const cv = $('#jwThermo'), g = cv.getContext('2d'), w = parseFloat(cv.style.width), h = parseFloat(cv.style.height), dpr = cv.width / w;
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        g.clearRect(0, 0, w, h);
+        try {
+            jw.L.paintJacket(g, jw.low, w, h, t, jw.point);
+        }
+        catch (e) {
+            report('jacket thermometer', e);
+        }
+    }
+    function jwSize() {
+        if (!jw)
+            return;
+        jwPlace();
+        let H = innerWidth < 700 ? 318 : 340;
+        if (jwSide()) {
+            const cv0 = $('#jwThermo');
+            cv0.style.height = '60px';
+            cv0.style.width = '30px';
+            H = Math.max(190, $('#step .stage').clientHeight - 20);
+        }
+        const W = Math.round(H * jw.L.jacketAspect(jw.low)), cv = $('#jwThermo'), dpr = Math.min(3, window.devicePixelRatio || 1);
+        cv.style.width = W + 'px';
+        cv.style.height = H + 'px';
+        cv.width = Math.round(W * dpr);
+        cv.height = Math.round(H * dpr);
+        $('.stage-left').style.setProperty('--jw-h', (H + 16) + 'px');
+        jwPaint();
+    }
+    const jwSide = () => !!jw && innerWidth >= 700 && innerHeight < 500;
+    function jwPlace() {
+        const bubble = $('.say-bubble'), up = jwSide(), bar = $('#step .topbar');
+        $('#step').classList.toggle('jw-side', up);
+        if (up && bubble.parentNode !== bar)
+            bar.insertBefore(bubble, $('#stepDots'));
+        else if (!up && bubble.parentNode === bar)
+            $('.stage-left').append(bubble);
+    }
+    addEventListener('resize', () => { if (jw)
+        jwSize(); });
+    function jwLoop() {
+        if (!jw || jw.raf || !jw.point || jw.done)
+            return;
+        const run = now => { jw.raf = 0; if (!jw || !jw.point || jw.done || current !== 'step')
+            return; jwPaint(now / 1000); jw.raf = requestAnimationFrame(run); };
+        jw.raf = requestAnimationFrame(run);
+    }
+    function jwSay(text, line, delay = 0) {
+        jw.say = text;
+        jw.line = line;
+        $('#stepSay').textContent = text;
+        const at = jw, go = () => { if (jw === at && current === 'step')
+            speak(text, null, { lines: [line] }); };
+        delay ? setTimeout(go, delay) : go();
+    }
+    function endJacket() {
+        if (jw && jw.raf)
+            cancelAnimationFrame(jw.raf);
+        jw = null;
+        $('.stage-left').classList.remove('jw');
+        jwPlace();
+        $('#jwCard').hidden = true;
+        $('#jwTiles').hidden = true;
+        $('#jwTiles').replaceChildren();
+        $('#jwStars').hidden = true;
+    }
+    function askJacket(L, advice, step) {
+        const key = active.key, n = new Date();
+        let asked = false;
+        try {
+            asked = JACKET_FORCE || (key === keyOf(n) && L.jacketAsked({
+                day: key, nowMin: n.getHours() * 60 + n.getMinutes(), leaveMin: leaveTime() && dayType(key) === 'school' ? minutesOf(leaveTime()) : null,
+                low: advice.low, feelsLow: advice.feelsLow, answered: !!peekRecord(key).jacket
+            }));
+        }
+        catch (e) {
+            report('jacket weather', e);
+        }
+        if (!asked)
+            return false;
+        jw = { L, low: advice.low, advice, step, tries: 0, done: false, say: '', line: '', point: false, raf: 0 };
+        const skyInfo = SKY[advice.sky] || SKY.sunny;
+        $('#wxNow').hidden = false;
+        $('#wxNow').innerHTML = `<span class="wx-icon" aria-hidden="true"></span><span></span>`;
+        $('#wxNow').children[0].innerHTML = wxPicture(advice.sky);
+        $('#wxNow').children[1].innerHTML = `${skyInfo.text}<small></small>`;
+        $('#wxNow').querySelector('small').textContent = wxCity().name || '';
+        paintTemps(null);
+        $('#wxTips').replaceChildren();
+        $('#wxOutfit').replaceChildren();
+        $('#stepDone').hidden = true;
+        const film = $('#stepVideo');
+        film.dataset.want = '';
+        film.hidden = true;
+        film.pause();
+        $('#stepArt').hidden = false;
+        $('.stage-left').classList.add('jw');
+        $('#jwCard').hidden = false;
+        document.fonts.load('700 20px "Baloo 2"').catch(() => { }).then(() => jwPaint());
+        jwSize();
+        const tiles = $('#jwTiles');
+        tiles.hidden = false;
+        [['coat', 'warm jacket', true], ['shirt', 't-shirt', false]].forEach(([pic, label, jacket]) => {
+            const b = document.createElement('button');
+            b.className = 'wear-item';
+            b.setAttribute('aria-pressed', 'false');
+            b.innerHTML = '<span class="pic" aria-hidden="true"></span><span></span>';
+            b.children[0].innerHTML = pics(pic, 56);
+            b.children[1].textContent = label;
+            b.onclick = () => pickJacket(b, jacket);
+            tiles.append(b);
+        });
+        jwSay(JACKET_ASK.text, JACKET_ASK.line, Math.max(300, stepVoiceEndsAt - performance.now() + 300));
+        return true;
+    }
+    function pickJacket(tile, jacket) {
+        if (!jw || jw.done)
+            return;
+        wakeAudio();
+        tune(SOUNDS.tap);
+        jw.tries++;
+        if (jacket !== jw.L.jacketIsRight(jw.low)) {
+            const help = jw.L.jacketHelp(jw.tries, jw.low);
+            jw.point = help.point;
+            jwSay(help.text, help.line);
+            jwLoop();
+            return;
+        }
+        jw.done = true;
+        jw.point = false;
+        tile.setAttribute('aria-pressed', 'true');
+        jwPaint();
+        const at = jw, { L, advice, step, tries } = jw, key = active.key;
+        dayRecord(key).jacket = tries;
+        save();
+        let result = null;
+        try {
+            result = L.recordJacket(tries);
+            renderCityStars();
+        }
+        catch (e) {
+            report('jacket stars', e);
+        }
+        setTimeout(() => {
+            if (jw !== at || current !== 'step' || active.step !== step)
+                return;
+            $('#stepSay').textContent = step.say || '';
+            $('#jwTiles').hidden = true;
+            $('#wxNow').children[1].innerHTML = `${(SKY[advice.sky] || SKY.sunny).text} · ${richHtml(OUTFITS[advice.kinds[0]].feel)}<small></small>`;
+            $('#wxNow').querySelector('small').textContent = wxCity().name || '';
+            paintTemps(advice);
+            paintWeatherTips(advice.kinds);
+            dressVideoFor(advice.kinds);
+            rich($('#stepDone'), 'I did it! {+star:gold}');
+            $('#stepDone').hidden = false;
+            if (result && result.stars > 0) {
+                const box = $('#jwStars');
+                box.querySelector('b').textContent = result.words;
+                box.querySelector('b').hidden = !result.words;
+                box.querySelector('span').textContent = `${result.total} ${result.total === 1 ? "star" : "stars"} today`;
+                box.querySelector('strong').textContent = '+' + result.stars;
+                box.hidden = false;
+                box.style.animation = 'none';
+                void box.offsetWidth;
+                box.style.animation = '';
+                if (innerWidth < 700)
+                    requestAnimationFrame(() => { try {
+                        box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    }
+                    catch (e) { } });
+            }
+            sayWeather(advice.kinds, step, advice.sky);
+        }, 900);
     }
     let reading = null;
     const storyById = id => STORIES.find(s => s.id === id);
@@ -9414,7 +9635,7 @@ else
 <script>__boot(0.35)</script>
 <script>
 
-window.PACKS={"base":"packs/","files":["2a95ac86bf69bbf65c22.bin","0a874d6b45b11e594faf.bin","0006d2a0a423339baf98.bin","5d13c20f6ad40a19183c.bin","293997f9482130dba3cb.bin","166f90f8c249382fbcd2.bin","a8133768ae32cf980620.bin","1c0ddfae84106922a50f.bin","937343fad5cab40f432f.bin","bab738700eb5072f97af.bin","cf515804294036311a29.bin","2e2b8eebd39a0db13479.bin","8ec9d0536eb92ee1c8a7.bin","026ad1fc1da2403da64a.bin","456dba27e7bea197aa9a.bin","f1680522dcff1c129701.bin","9ac5c2aeae579c8decd8.bin","ec1623626bccb71f71d7.bin","5ad7ee0868787cebc4a3.bin","c3c2020066f5c16e3e3a.bin","9c5a779646afdfe89e6d.bin","49a64675d571fbc3c077.bin","ffae6c8bbef52a04ee0a.bin","d1251c766a2a117235bd.bin","0792148fd7e189d2e7f7.bin","33cf8829c657de26dc90.bin","181cf4201d16fe1c0c59.bin","53e7e3f30a829c979475.bin","a18e69a52ad2caf6145e.bin","b81516b66ad147e9b2fe.bin","3af7463ebac67b5463a8.bin","6bc19db5e1b88856563c.bin","5727aed7245daf11833b.bin","c863e737f82c17ce154c.bin","9282c90dd3d03e4dd036.bin","83da8eae51572543d105.bin","34b362e4ceaa8b261a87.bin","88bca8ed07f624f590e2.bin","3fccb003824b5e271b23.bin","a4dd4b26eed125164a8a.bin","4ffc450f0c81f3ca864a.bin","8781dc1a3606aa15a67d.bin","63dc1b9929d1f6f02ade.bin","c125b35b06428e4d21d1.bin","6377bd30d1069e0312cd.bin","817676199c7634ceb15c.bin","e72dcbc40b555457e10d.bin","35c8d23fb57093e2d2f8.bin","5e3de3e3f5e10c1d7f8d.bin","c2ccb6379f439816b5e8.bin","351b4e33705ded3535ed.bin","d814c8815d1596b37c1a.bin","fd1e249127c80d1a85b5.bin","39f66152a2d78e8ab9e0.bin","2a0d9400994610a10ee7.bin","6f11688f4515e7705d78.bin","9bb0ebd7de518cb26e03.bin","a838ec418d9fea00d2b6.bin","294fa835cecd865a106d.bin","be9fa1b9946ebd755158.bin","3c86f72d375412c0ae85.bin","2bf1992aba3ad0fb1917.bin","8f667dd06bfe430d0465.bin","70ceaaa637a088578724.bin","feb8ca12e3134e60a2d9.bin","d727f30ed1a253515224.bin","3d58061d2162b73ceef8.bin","e14f4cce2bb47fb3e80a.bin","37c5ac7e3004ef34ebfc.bin","5ed8eb6035f0604d826e.bin","bc4b578b2b2e9f9597ec.bin","29d04b8a894ecdb3af71.bin","276ae3f1876ce4be7986.bin","4740c57a0a746459063c.bin","625eef4de13c05af2378.bin","0fc73352ef59a3e1cbe1.bin","a02718717360524df4d5.bin","bf995c2903d0394cb9bb.bin","0ab079728932abd7f5ca.bin","7802244fe527013e25d9.bin","27006c405e35cbe09d6c.bin","d997b127d7e6540b59d1.bin","cf53a6c508b06335130c.bin","860d8b721e7e936ea2f4.bin"]};
+window.PACKS={"base":"packs/","files":["2a95ac86bf69bbf65c22.bin","0a874d6b45b11e594faf.bin","0006d2a0a423339baf98.bin","5d13c20f6ad40a19183c.bin","293997f9482130dba3cb.bin","166f90f8c249382fbcd2.bin","a8133768ae32cf980620.bin","1c0ddfae84106922a50f.bin","937343fad5cab40f432f.bin","bab738700eb5072f97af.bin","cf515804294036311a29.bin","2e2b8eebd39a0db13479.bin","8ec9d0536eb92ee1c8a7.bin","026ad1fc1da2403da64a.bin","456dba27e7bea197aa9a.bin","f1680522dcff1c129701.bin","9ac5c2aeae579c8decd8.bin","ec1623626bccb71f71d7.bin","5ad7ee0868787cebc4a3.bin","c3c2020066f5c16e3e3a.bin","9c5a779646afdfe89e6d.bin","49a64675d571fbc3c077.bin","ffae6c8bbef52a04ee0a.bin","d1251c766a2a117235bd.bin","0792148fd7e189d2e7f7.bin","33cf8829c657de26dc90.bin","181cf4201d16fe1c0c59.bin","53e7e3f30a829c979475.bin","a18e69a52ad2caf6145e.bin","b81516b66ad147e9b2fe.bin","3af7463ebac67b5463a8.bin","6bc19db5e1b88856563c.bin","5727aed7245daf11833b.bin","c863e737f82c17ce154c.bin","9282c90dd3d03e4dd036.bin","83da8eae51572543d105.bin","34b362e4ceaa8b261a87.bin","88bca8ed07f624f590e2.bin","3fccb003824b5e271b23.bin","a4dd4b26eed125164a8a.bin","4ffc450f0c81f3ca864a.bin","8781dc1a3606aa15a67d.bin","63dc1b9929d1f6f02ade.bin","c125b35b06428e4d21d1.bin","6377bd30d1069e0312cd.bin","817676199c7634ceb15c.bin","e72dcbc40b555457e10d.bin","35c8d23fb57093e2d2f8.bin","5e3de3e3f5e10c1d7f8d.bin","c2ccb6379f439816b5e8.bin","351b4e33705ded3535ed.bin","d814c8815d1596b37c1a.bin","fd1e249127c80d1a85b5.bin","39f66152a2d78e8ab9e0.bin","2a0d9400994610a10ee7.bin","6f11688f4515e7705d78.bin","9bb0ebd7de518cb26e03.bin","a838ec418d9fea00d2b6.bin","294fa835cecd865a106d.bin","be9fa1b9946ebd755158.bin","3c86f72d375412c0ae85.bin","2bf1992aba3ad0fb1917.bin","8f667dd06bfe430d0465.bin","70ceaaa637a088578724.bin","feb8ca12e3134e60a2d9.bin","d727f30ed1a253515224.bin","3d58061d2162b73ceef8.bin","e14f4cce2bb47fb3e80a.bin","37c5ac7e3004ef34ebfc.bin","5ed8eb6035f0604d826e.bin","bc4b578b2b2e9f9597ec.bin","29d04b8a894ecdb3af71.bin","276ae3f1876ce4be7986.bin","4740c57a0a746459063c.bin","625eef4de13c05af2378.bin","0fc73352ef59a3e1cbe1.bin","a02718717360524df4d5.bin","bf995c2903d0394cb9bb.bin","0ab079728932abd7f5ca.bin","7802244fe527013e25d9.bin","27006c405e35cbe09d6c.bin","2b6bc4a70e12aab7c089.bin","1691aaab21b7fe93c6b2.bin","42081489a2d7fe1af50f.bin"]};
 </script>
 <script>
 window.ART={};
@@ -9483,7 +9704,7 @@ window.WORD_SECONDS={"es-apple":0.75,"es-banana":0.71,"es-bird":0.6,"es-blue":0.
 window.STEP_VIDEOS={"bed":[70,0,59689],"breakfast":[71,0,178208],"brush":[72,0,65247],"brush-ja":[73,0,163750],"cel-homework":[74,0,138399],"dress-cold":[75,0,87682],"dress-rain":[76,0,128858],"dress-snow":[77,0,119462],"dress-sunny":[78,0,97204],"homework":[79,0,77382],"shower":[80,0,84887]};
 </script>
 <script>
-window.GAME_CODE={"kitchen":[81,0,3221737],"vet":[82,0,2603641],"city":[83,0,704723]};
+window.GAME_CODE={"kitchen":[81,0,3222676],"vet":[82,0,2603679],"city":[83,0,725809]};
 </script>
 
 <script type="text/plain" id="kitchenCode">/*KITCHEN_CODE*/</script>
