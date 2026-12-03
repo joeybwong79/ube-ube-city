@@ -143,7 +143,6 @@ img{display:block;max-width:100%;user-select:none;-webkit-user-drag:none}
 @keyframes tap-in{to{opacity:1}}
 
 
-.bubble{position:relative;background:#fff;border:3px solid #f2a2c5;border-radius:20px;padding:9px 13px;font-size:16px;font-weight:bold;color:var(--plum-soft);box-shadow:0 4px 0 #f3cfe0}
 .streak .hear-dot{display:inline-grid;place-items:center;width:30px;height:30px;margin-left:6px;border-radius:50%;background:#fff0ba;border:2px solid #dfbd64;font-size:15px;vertical-align:middle}
 
 :root{
@@ -160,6 +159,15 @@ img{display:block;max-width:100%;user-select:none;-webkit-user-drag:none}
   --talk-colour-pengy:#6BA3CB; --talk-colour-bird:#9C86D6; --talk-colour-kitty:#D05F89; --talk-colour-taiyaki:#E58F4A; --talk-colour-hamster:#C98A24;
   --talk-canvas-tall:600; --talk-scene-w:800; --talk-scene-h:500; --talk-u:1;
   --talk-face-ube-x:0.411; --talk-face-ube-y:0.433; --talk-face-ube-r:0.307;
+  --talk-face-bunny-x:0.474; --talk-face-bunny-y:0.64; --talk-face-bunny-r:0.311;
+  --talk-face-puppy-x:0.495; --talk-face-puppy-y:0.514; --talk-face-puppy-r:0.291;
+  --talk-face-chick-x:0.493; --talk-face-chick-y:0.472; --talk-face-chick-r:0.294;
+  --talk-face-hamster-x:0.502; --talk-face-hamster-y:0.43; --talk-face-hamster-r:0.385;
+  --talk-face-taiyaki-x:0.256; --talk-face-taiyaki-y:0.495; --talk-face-taiyaki-r:0.262;
+  --talk-face-frog-x:0.499; --talk-face-frog-y:0.35; --talk-face-frog-r:0.413;
+  --talk-face-bird-x:0.489; --talk-face-bird-y:0.484; --talk-face-bird-r:0.282;
+  --talk-face-kitty-x:0.52; --talk-face-kitty-y:0.308; --talk-face-kitty-r:0.28;
+  --talk-face-pengy-x:0.509; --talk-face-pengy-y:0.404; --talk-face-pengy-r:0.275;
 }
 .talk-card{--talk-r:var(--talk-face-r-wide);--talk-lift:var(--talk-face-lift-wide);--talk-min:var(--talk-h-wide);--talk-colour:var(--talk-colour-ube);
   --talk-size:max(calc(var(--talk-units-least) * var(--talk-u)),var(--talk-pt));
@@ -169,9 +177,18 @@ img{display:block;max-width:100%;user-select:none;-webkit-user-drag:none}
   box-shadow:inset 0 0 0 calc(var(--talk-rim) * var(--talk-u)) var(--talk-colour),0 calc(var(--talk-shadow-dy) * var(--talk-u)) calc(var(--talk-shadow-blur) * var(--talk-u)) var(--talk-shadow-colour);
   font-family:var(--f-ui);font-weight:var(--talk-words-weight);color:var(--talk-ink)}
 .talk-card.small{--talk-size:var(--talk-pt-least)}
-.talk-card.row{flex:1 1 0;width:auto;max-width:none;min-width:0;margin:0}
+.talk-card.row{flex:1 1 0;width:auto;max-width:560px;min-width:0;margin:0}
 @media (orientation:portrait){.talk-card{--talk-r:var(--talk-face-r-tall);--talk-lift:var(--talk-face-lift-tall);--talk-min:var(--talk-h-tall)}}
 .talk-card[data-who="ube"]{--talk-colour:var(--talk-colour-ube);--talk-fx:var(--talk-face-ube-x);--talk-fy:var(--talk-face-ube-y);--talk-fr:var(--talk-face-ube-r)}
+.talk-card[data-who="bunny"]{--talk-colour:var(--talk-colour-bunny);--talk-fx:var(--talk-face-bunny-x);--talk-fy:var(--talk-face-bunny-y);--talk-fr:var(--talk-face-bunny-r)}
+.talk-card[data-who="puppy"]{--talk-colour:var(--talk-colour-puppy);--talk-fx:var(--talk-face-puppy-x);--talk-fy:var(--talk-face-puppy-y);--talk-fr:var(--talk-face-puppy-r)}
+.talk-card[data-who="chick"]{--talk-colour:var(--talk-colour-chick);--talk-fx:var(--talk-face-chick-x);--talk-fy:var(--talk-face-chick-y);--talk-fr:var(--talk-face-chick-r)}
+.talk-card[data-who="hamster"]{--talk-colour:var(--talk-colour-hamster);--talk-fx:var(--talk-face-hamster-x);--talk-fy:var(--talk-face-hamster-y);--talk-fr:var(--talk-face-hamster-r)}
+.talk-card[data-who="taiyaki"]{--talk-colour:var(--talk-colour-taiyaki);--talk-fx:var(--talk-face-taiyaki-x);--talk-fy:var(--talk-face-taiyaki-y);--talk-fr:var(--talk-face-taiyaki-r)}
+.talk-card[data-who="frog"]{--talk-colour:var(--talk-colour-frog);--talk-fx:var(--talk-face-frog-x);--talk-fy:var(--talk-face-frog-y);--talk-fr:var(--talk-face-frog-r)}
+.talk-card[data-who="bird"]{--talk-colour:var(--talk-colour-bird);--talk-fx:var(--talk-face-bird-x);--talk-fy:var(--talk-face-bird-y);--talk-fr:var(--talk-face-bird-r)}
+.talk-card[data-who="kitty"]{--talk-colour:var(--talk-colour-kitty);--talk-fx:var(--talk-face-kitty-x);--talk-fy:var(--talk-face-kitty-y);--talk-fr:var(--talk-face-kitty-r)}
+.talk-card[data-who="pengy"]{--talk-colour:var(--talk-colour-pengy);--talk-fx:var(--talk-face-pengy-x);--talk-fy:var(--talk-face-pengy-y);--talk-fr:var(--talk-face-pengy-r)}
 .talk-card.pop{transform-origin:calc(calc(var(--talk-pad-x) * var(--talk-u)) + calc(var(--talk-r) * var(--talk-u))) 50%;animation:talkpop .25s cubic-bezier(.34,1.56,.64,1) both}
 @keyframes talkpop{from{transform:scale(.02)}}
 .talk-words{margin:0;font-size:var(--talk-size);line-height:var(--talk-line);min-width:0}
@@ -203,6 +220,13 @@ img{display:block;max-width:100%;user-select:none;-webkit-user-drag:none}
   #home.talk-stack .steps{grid-row:4}
 }
 @media (max-width:699px){#home.talk-stack .talk-card{margin-bottom:12px}}
+
+.screen.talk-stack:not(#home)>.talk-card{margin-bottom:12px}
+#step .topbar.talk-row{flex-wrap:wrap;row-gap:12px}
+#step .topbar.talk-row .step-dots{order:2;flex:0 0 100%;justify-content:center}
+#step .topbar.talk-row #stepPill{display:none}
+#city .talk-card{pointer-events:auto;z-index:6}
+#city.talk-stack>.talk-card{position:absolute;left:max(16px,env(safe-area-inset-left));right:max(16px,env(safe-area-inset-right));width:auto;max-width:560px;margin:0 auto}
 
 .streak{display:flex;align-items:center;gap:10px;background:var(--paper);border:3px solid var(--line);border-radius:22px;padding:8px 12px;flex-shrink:0;width:100%;text-align:left;margin-top:8px}
 .streak-count{text-align:center;min-width:74px}
@@ -325,10 +349,9 @@ img{display:block;max-width:100%;user-select:none;-webkit-user-drag:none}
 
 
 .coach{display:flex;align-items:center;gap:8px;margin:8px 0 4px;flex-shrink:0}
+@media (max-width:699px){.coach{display:none}}   
 .coach img{width:84px;height:84px;object-fit:contain;flex-shrink:0;animation:bob 2s ease-in-out infinite}
 .coach .coach-video{width:104px;height:104px;border-radius:50%;object-fit:cover;flex-shrink:0;border:3px solid #fff;box-shadow:0 0 0 3px var(--line),0 4px 0 #f3cfe0;background:#fbe3ea}
-.coach .bubble{flex:1;font-size:18px}
-.coach .bubble:before{content:"";position:absolute;left:-13px;top:50%;margin-top:-7px;border:7px solid transparent;border-right-color:#f2a2c5}
 .mouth-card{background:var(--paper);border:3px solid var(--line);border-radius:28px;padding:6px 12px 12px;text-align:center;box-shadow:0 6px 0 #f3d3e1;flex-shrink:0}
 .mouth{width:100%;max-width:300px;height:auto;margin:0 auto;display:block;overflow:visible}
 .tooth{fill:var(--paper);stroke:#c9a3bb;stroke-width:2;transition:fill .3s}
@@ -545,14 +568,10 @@ th:first-child,td:first-child{text-align:left}
 
 .stage-left.jw{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:16px;row-gap:12px;align-items:center;justify-items:center}
 .stage-left.jw .host-ring{width:min(100%,var(--jw-h,334px))}
-.stage-left.jw .say-bubble{grid-column:1 / -1}
 .jw-stars{scroll-margin-bottom:20px}
 
 #step.jw-side.on{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom));gap:8px}
 #step.jw-side .topbar{min-height:56px;gap:12px}
-#step.jw-side .topbar .say-bubble{flex:1;min-width:0;max-width:none;width:auto;padding:6px 8px 6px 16px;border-radius:20px}
-#step.jw-side .topbar .say-bubble .say{font-size:19px;line-height:1.15}
-#step.jw-side .topbar .say-hear{width:44px;height:44px}
 #step.jw-side .stage{gap:20px}
 #step.jw-side .stage-left.jw{grid-template-columns:minmax(0,1fr) auto;align-content:stretch;align-items:center}
 #step.jw-side .stage-left.jw .host-ring{width:min(100%,var(--jw-h,334px),70vh)}
@@ -795,13 +814,9 @@ select{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 10px;border:2
 #step #stepPill{font-family:var(--f-ui);min-width:0;overflow:hidden;text-overflow:ellipsis}   
 .step-dots{flex-shrink:0}
 .stage-left{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%}
-.host-ring{position:relative;width:min(64vw,250px);aspect-ratio:1;border-radius:50%;background:var(--jb-pink-tint);display:grid;place-items:center;overflow:hidden;flex-shrink:0}
+.host-ring{position:relative;width:min(64vw,250px,max(150px,calc(100svh - 560px)));aspect-ratio:1;border-radius:50%;background:var(--jb-pink-tint);display:grid;place-items:center;overflow:hidden;flex-shrink:0}
 .stage .host-ring .host{width:78%;height:78%;object-fit:contain}
 .stage .host-ring .step-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0;border-radius:50%;box-shadow:none;background:transparent}
-.say-bubble{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid var(--jb-line-p);border-radius:24px;padding:12px 14px 12px 18px;box-shadow:var(--jb-shadow);max-width:440px;width:100%}
-.say-bubble .say{flex:1;margin:0;font:700 21px/1.25 var(--f-display);color:var(--jb-ink);text-align:left;text-wrap:pretty}
-.say-hear{flex-shrink:0;width:56px;height:56px;border-radius:50%;background:var(--jb-pink-tint);border:0;color:var(--jb-pink);display:grid;place-items:center}
-.say-hear svg{width:24px;height:24px}
 #step .card{background:#fff;border:0;border-radius:32px;box-shadow:var(--jb-shadow);padding:20px 22px;text-align:left}
 #step #stepTitle{font:800 36px/1 var(--f-display);color:var(--jb-violet);letter-spacing:-.02em;margin:0 0 12px}
 #step .with{display:none}
@@ -818,7 +833,6 @@ select{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 10px;border:2
   #step .stage{flex:1;min-height:0;display:grid;grid-template-columns:5fr 7fr;gap:28px;align-items:stretch;padding:0;text-align:left}
   .stage-left{justify-content:center;gap:22px}
   .host-ring{width:min(100%,400px,50vh)}
-  .say-bubble{padding:16px 16px 16px 24px}.say-bubble .say{font-size:26px}
   #step .card{display:flex;flex-direction:column;gap:14px;padding:30px 34px;min-height:0;overflow-y:auto}
   #step #stepTitle{font-size:52px;margin:0}
   .step-checks{flex:1;justify-content:center;margin:0}
@@ -831,7 +845,6 @@ select{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 10px;border:2
   #step .stage{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
   .stage-left{flex-direction:row;justify-content:center}
   .host-ring{width:min(36vw,260px)}
-  .say-bubble{flex:1}
 }
 
 #read,#shelf{font-family:var(--f-display);color:var(--jb-ink)}
@@ -901,10 +914,7 @@ select{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 10px;border:2
 }
 
 #topit{font-family:var(--f-display);color:var(--jb-ink)}
-.topit-head{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:10px}
-#topit .topit-say{margin:0;min-height:0;font:800 22px/1.1 var(--f-display);color:var(--jb-violet)}
 #topit #topitDeck{font:600 15px var(--f-ui);color:var(--jb-muted);background:#fff;border:0}
-#topit .say-hear{width:48px;height:48px;background:#fff;box-shadow:var(--jb-pill);color:var(--jb-violet)}
 #topit .player b{font:700 20px var(--f-display);color:var(--jb-ink)}
 #topit .pile{background:var(--jb-pink);color:#fff;font:700 22px var(--f-ui);padding:6px 18px}
 #topit .pile:before{content:none}
@@ -921,8 +931,6 @@ select{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 10px;border:2
 #topit #topitFlip{background:var(--jb-pink);box-shadow:0 8px 0 var(--jb-pink-deep);font-family:var(--f-display);font-weight:800}
 @media (min-width:700px){
   #topit.on{padding:24px 32px 26px;gap:14px;overflow:hidden}
-  #topit .topit-say{font-size:40px}
-  #topit .say-hear{width:56px;height:56px}
   #topit #topitDeck{font-size:18px;padding:14px 20px}
   #topit .topit-table{flex:1;min-height:0;grid-template-columns:minmax(150px,230px) auto auto auto minmax(150px,230px);justify-content:center;gap:28px;margin:0}
   #topit .topit-table>:nth-child(2){justify-self:end}#topit .topit-table>:nth-child(4){justify-self:start}
@@ -946,9 +954,6 @@ select{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 10px;border:2
   #topit .tcard{width:min(320px,38vw);height:min(440px,38vh);font-size:170px}
 }
 @media (max-width:699px){
-  #topit .topit-head{gap:6px}
-  #topit .topit-say{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #topit .say-hear{width:44px;height:44px;flex:none}
   #topit #topitDeck{font-size:13px;padding:6px 10px;flex:none}
   #topit .tcard{height:min(260px,32vh);font-size:92px}
 }
@@ -993,8 +998,6 @@ select{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 10px;border:2
 @media (min-width:700px) and (max-height:760px){.yay-box{width:220px;height:220px}.yay.done h2{font-size:60px}.yay.done .yay-friends img{height:100px}.yay.done{padding-top:36px;gap:18px}}
 
 #mgame{font-family:var(--f-display);color:var(--jb-ink)}
-#mgame .topit-say{margin:0;font:800 20px/1.15 var(--f-display);color:var(--jb-violet);text-align:center;text-wrap:balance}
-#mgame .say-hear{width:44px;height:44px;flex:none;background:#fff;box-shadow:var(--jb-pill);color:var(--jb-violet)}
 #mgame #mgCount{font:600 13px var(--f-ui);color:var(--jb-muted);background:#fff;border:0;padding:6px 10px;flex:none}
 .mg-stage{flex:1;min-height:0;display:flex;flex-direction:column;gap:14px;padding:8px 0}
 .mg-left{position:relative;display:flex;justify-content:center}
@@ -1030,8 +1033,6 @@ select{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 10px;border:2
 .mg-sum b{color:var(--jb-pink)}.mg-sum u{text-decoration:none;color:var(--jb-blue)}
 @media (min-width:700px){
   #mgame.on{padding:24px 32px 26px;gap:14px;overflow:hidden}
-  #mgame .topit-say{font-size:40px}
-  #mgame .say-hear{width:56px;height:56px}
   #mgame #mgCount{font-size:18px;padding:14px 20px}
   .mg-stage{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:stretch;padding:6px 0 0}
   .mg-board{border-radius:36px;padding:28px;height:100%;align-content:center}
@@ -1062,8 +1063,6 @@ select{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 10px;border:2
   #brush .coach{grid-column:1;grid-row:2;flex-direction:column;justify-content:center;gap:14px;margin:0;min-height:0}
   #brush .coach img,#brush .coach .coach-video{width:min(100%,380px,52vh);height:auto;aspect-ratio:1}
   #brush .coach .coach-video{border-width:5px}
-  #brush .coach .bubble{flex:none;width:100%;max-width:420px;text-align:center;font-size:24px;padding:12px 16px}
-  #brush .coach .bubble:before{left:50%;top:-13px;margin:0 0 0 -7px;border-right-color:transparent;border-bottom-color:#f2a2c5}
   #brush .streak{grid-column:1;grid-row:3;margin:0}
   #brush .mouth-card{grid-column:2;grid-row:2/span 2;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;padding:14px 20px 18px;min-height:0}
   #brush .zone-name{font-size:28px;margin:0}
@@ -1081,8 +1080,6 @@ select{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 10px;border:2
   #brush.on{grid-template-columns:1fr;grid-template-rows:auto auto minmax(0,1fr) auto}
   #brush .coach{grid-row:2;flex-direction:row}
   #brush .coach img,#brush .coach .coach-video{width:min(26vw,210px)}
-  #brush .coach .bubble{flex:1;text-align:left}
-  #brush .coach .bubble:before{left:-13px;top:50%;margin:-7px 0 0;border-bottom-color:transparent;border-right-color:#f2a2c5}
   #brush .mouth-card{grid-column:1;grid-row:3;justify-content:space-evenly}
   #brush .mouth{max-height:21vh}
   #brush .zone-timer{width:min(220px,17vh);height:min(220px,17vh)}
@@ -1099,7 +1096,6 @@ select{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 10px;border:2
 #kitchenWait{color:var(--jb-violet-deep);font:700 28px/1.3 'Baloo 2',system-ui,sans-serif;text-align:center;padding:24px}#kitchenWait img{display:block;width:140px;height:140px;object-fit:contain;margin:0 auto 10px}
 #kitchenWait .bb{width:220px;height:12px;margin:20px auto 0;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 1px #E6DAF5;overflow:hidden}
 #kitchenWait .bf{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--jb-cotton),var(--jb-violet));transition:width .35s ease-out}
-.topit-say{text-align:center;font-size:24px;font-weight:bold;color:#713e79;margin:10px 0;min-height:1.4em;text-wrap:balance}
 .topit-table{display:grid;grid-template-columns:1fr auto auto auto 1fr;align-items:center;justify-items:center;gap:10px;margin:6px 0}
 .player{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:17px;color:#713e79}.player img{width:88px;height:88px;object-fit:contain}
 .pile{background:var(--gold);color:#6d4a10;border-radius:999px;padding:4px 14px;font-weight:bold;font-size:20px;min-width:44px;text-align:center}
@@ -1124,7 +1120,7 @@ select{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 10px;border:2
 }
 @media (min-width:700px){
   .tcard{width:180px;height:230px;font-size:92px}.player img{width:130px;height:130px}.player{font-size:20px}
-  .numline span{font-size:18px}.topit-say{font-size:30px}
+  .numline span{font-size:18px}
   .game-list{grid-template-columns:1fr 1fr}
 }
 @media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
@@ -1164,8 +1160,6 @@ select{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 10px;border:2
 #cityJo.flip img{transform:scaleX(-1)}
 #cityJo.walk.flip img{animation-name:cityhopflip}
 @keyframes cityhopflip{0%,100%{transform:scaleX(-1) translateY(0) rotate(3deg)}50%{transform:scaleX(-1) translateY(-8%) rotate(-3deg)}}
-.city-say{position:absolute;left:50%;bottom:104%;transform:translateX(-50%);background:#fff;color:var(--ink,var(--jb-ink));border-radius:16px;padding:.35em .75em;font-size:clamp(12px,1.2vw,16px);font-weight:700;white-space:nowrap;box-shadow:0 3px 10px rgba(120,60,120,.2);opacity:0;transition:opacity .25s}
-.city-say.on{opacity:1}
 .city-hud{position:absolute;left:max(14px,env(safe-area-inset-left));right:max(14px,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top));display:flex;gap:10px;align-items:center;pointer-events:none}
 .city-hud .chip{background:rgba(255,255,255,.92);border-radius:999px;padding:.45em 1.05em;font-weight:700;color:var(--jb-violet-deep,#7C63A8);box-shadow:0 4px 14px rgba(120,60,120,.15);font-size:17px}
 
@@ -1267,11 +1261,6 @@ select{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 10px;border:2
 .things-title{background:#fff;border-radius:22px;box-shadow:0 3px 0 var(--th-line),0 10px 22px rgba(111,90,160,.16);text-align:center;white-space:nowrap;padding:7px 22px 8px}
 .things-title small{display:block;font:600 13px/1.15 var(--f-ui);color:var(--th-action)}
 .things-title b{display:block;font:800 22px/1.1 var(--f-display);color:var(--th-title)}
-.things-hello{display:flex;align-items:flex-end;gap:12px;padding:0 4px;flex:none}
-.things-hello img{height:104px;width:auto}
-.things-bubble{position:relative;flex:1;margin-bottom:14px;background:#fff;border-radius:22px;box-shadow:0 3px 0 var(--th-line),0 10px 22px rgba(111,90,160,.16);font:700 17px/1.22 var(--f-display);color:#4a3f5c;padding:10px 15px 9px}
-.things-bubble small{display:block;font:600 12.5px/1.2 var(--f-ui);color:var(--th-soft);margin-top:2px}
-.things-bubble:after{content:'';position:absolute;left:-7px;top:22px;width:16px;height:16px;background:#fff;transform:rotate(45deg);border-radius:4px;box-shadow:-3px 3px 0 var(--th-line)}
 .things-chapters{display:grid;gap:11px;flex:1 0 auto;grid-auto-rows:1fr}
 .th-card{position:relative;display:grid;grid-template-columns:104px 1fr;grid-template-rows:auto auto 1fr auto;gap:2px 12px;padding:9px 12px 9px 10px;overflow:hidden;align-content:center;text-align:left;border:0;border-radius:24px;background:#fff;box-shadow:0 3px 0 var(--th-line),0 10px 22px rgba(111,90,160,.16);color:#4a3f5c}
 .th-card:before{content:'';position:absolute;left:0;top:0;bottom:0;width:9px;background:var(--c)}
@@ -1294,10 +1283,9 @@ select{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 10px;border:2
   .things-chapters{grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(190px,auto);align-content:start}
   .th-card small,.th-card>b{padding-right:34px}
 }
-@media (max-height:500px){#things{padding-bottom:16px}#thingsJar{position:absolute;left:auto;bottom:auto;top:calc(8px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right))}.things-hello img{height:76px}.things-bubble{margin-bottom:8px}.th-card{grid-template-columns:78px 1fr;gap:2px 8px}.th-card>img{width:74px;margin-left:4px}.th-card>b{font-size:17px}.th-card small{font-size:12.5px}.th-count{font-size:12.5px}.th-thumbs img{width:40px;height:40px}.th-thumbs.face img{width:28px;height:28px}}
+@media (max-height:500px){#things{padding-bottom:16px}#thingsJar{position:absolute;left:auto;bottom:auto;top:calc(8px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right))}.th-card{grid-template-columns:78px 1fr;gap:2px 8px}.th-card>img{width:74px;margin-left:4px}.th-card>b{font-size:17px}.th-card small{font-size:12.5px}.th-count{font-size:12.5px}.th-thumbs img{width:40px;height:40px}.th-thumbs.face img{width:28px;height:28px}}
 
 @media (orientation:landscape) and (max-height:500px){
- .things-hello{display:none}
  .things-chapters{grid-template-columns:repeat(3,1fr);grid-auto-rows:auto;align-content:stretch;flex:1 1 auto;min-height:0}
  .th-card{grid-template-columns:1fr;grid-template-rows:repeat(4,auto);justify-items:center;align-content:center;text-align:center;gap:2px 0;padding:12px 12px 12px 19px}
  .th-card>img{grid-row:auto;grid-column:1;width:auto;height:100px;margin:0 0 6px}
@@ -1326,7 +1314,7 @@ select{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 10px;border:2
 .city-tag,.city-badge{translate:var(--tx,0) var(--ty,0);font-family:var(--f-display);white-space:nowrap}
 
 #city{--city-cream:#fffdf8;--city-line:#b0707c;--city-ink:#8a4f5c}
-#city .city-tag,#city .city-hud .chip,#city .city-setup,#city .city-say,#city .city-hud .lock-btn{background:var(--city-cream);color:var(--city-ink);border:2px solid var(--city-line);box-shadow:none}
+#city .city-tag,#city .city-hud .chip,#city .city-setup,#city .city-hud .lock-btn{background:var(--city-cream);color:var(--city-ink);border:2px solid var(--city-line);box-shadow:none}
 #city #cityCard{background:var(--city-cream);border:2.5px solid var(--city-line);box-shadow:0 10px 28px rgba(150,80,100,.2)}
 #city #cityCard h2,#city #cityCard p{color:var(--city-ink)}
 #cityInto{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .35s}
@@ -1770,14 +1758,13 @@ select.gu-in{-webkit-appearance:none;appearance:none}
     <button class="city-setup" id="citySetup" type="button" hidden></button>
     <button class="city-jar" id="cityJar" aria-label="My jar"><img data-art="city-jar" alt=""><span id="cityJarText">$0</span></button>
     <button class="city-stars" id="cityStars" aria-label="My stars"><img data-art="star-ube" alt=""><span id="cityStarsText">0</span></button>
-    <div id="cityCard"><img alt=""><div><h2></h2><p></p></div><button class="big-btn go"></button></div>
+    <div id="cityCard"><img alt=""><div><h2></h2></div><button class="big-btn go"></button></div>
     <div id="cityInto"></div>
   </section>
 
   
   <section class="screen" id="home">
-    <header class="topbar"><div class="today-block"><b id="dayName"></b><span id="datePill"></span></div><span class="spacer"></span><span class="pill test-pill" id="testPill" hidden>Testing</span><span class="home-dots" id="homeDots"></span><span class="pill" id="typePill"></span><button class="song-btn" id="songBtn" aria-label="Play the Ube Ube song" hidden></button><button class="lock-btn" id="lockBtn" aria-label="Grown-ups"></button>
-      <div class="talk-card" id="talkCard" role="button" tabindex="0" aria-label="Hear it again" hidden><span class="talk-face"><span class="talk-ring"></span><span class="talk-pic"><img alt=""></span></span><span class="talk-name"></span><p class="talk-words" id="talkWords" aria-live="polite"></p><span class="talk-ear" aria-hidden="true"></span></div></header>
+    <header class="topbar"><div class="today-block"><b id="dayName"></b><span id="datePill"></span></div><span class="spacer"></span><span class="pill test-pill" id="testPill" hidden>Testing</span><span class="home-dots" id="homeDots"></span><span class="pill" id="typePill"></span><button class="song-btn" id="songBtn" aria-label="Play the Ube Ube song" hidden></button><button class="lock-btn" id="lockBtn" aria-label="Grown-ups"></button></header>
     <div class="home-left">
     <div class="alert-bar" id="alertBar" hidden role="status"></div>
     <button class="clock" id="clock" aria-label="What time is it? Tap to hear.">
@@ -1807,7 +1794,6 @@ select.gu-in{-webkit-appearance:none;appearance:none}
       <div class="stage-left">
         <div class="host-ring"><img class="host" id="stepArt" alt=""><video class="step-video" id="stepVideo" muted loop playsinline autoplay preload="auto" hidden aria-label="Your friend showing how to do this step"></video></div>
         <div class="jw-card" id="jwCard" hidden role="img" aria-label="A thermometer. The red line shows today’s low. A dashed line marks 50."><canvas id="jwThermo" aria-hidden="true"></canvas></div>
-        <div class="say-bubble"><p class="say" id="stepSay"></p><button class="say-hear" id="stepHear" aria-label="Hear it"></button></div>
       </div>
       <div class="card" id="stepCard">
         <h1 id="stepTitle"></h1>
@@ -1850,7 +1836,7 @@ select.gu-in{-webkit-appearance:none;appearance:none}
   
   <section class="screen" id="brush">
     <header class="topbar"></header>
-    <div class="coach"><img data-art="bunny" id="coachArt" alt="Macaron Bunny"><video class="coach-video" id="coachVideo" muted loop playsinline autoplay preload="auto" hidden aria-label="Macaron Bunny brushing her teeth"></video><div class="bubble" id="coachText" aria-live="polite"></div></div>
+    <div class="coach"><img data-art="bunny" id="coachArt" alt="Macaron Bunny"><video class="coach-video" id="coachVideo" muted loop playsinline autoplay preload="auto" hidden aria-label="Macaron Bunny brushing her teeth"></video></div>
     <div class="mouth-card paused" id="mouthCard">
       <p class="zone-name" id="zoneName"></p>
       <svg class="mouth" id="mouth" viewBox="0 0 320 210" role="img" aria-label="Teeth map"></svg>
@@ -1905,7 +1891,6 @@ select.gu-in{-webkit-appearance:none;appearance:none}
   
   <section class="screen" id="things" aria-label="My things">
     <header class="topbar"><div class="things-title"><small>Ube Ube City</small><b>My things</b></div></header>
-    <div class="things-hello"><img data-walker="girl" alt=""><div class="things-bubble">All the things you made, won and healed.<small>One book for the whole city.</small></div></div>
     <div class="things-chapters" id="thingsChapters"></div>
     <button class="city-jar" id="thingsJar" aria-label="My jar"><img data-art="city-jar" alt=""><span id="thingsJarText">$0</span></button>
     <button class="city-stars" id="thingsStars" aria-label="My stars"><img data-art="star-ube" alt=""><span id="thingsStarsText">0</span></button>
@@ -1943,14 +1928,14 @@ select.gu-in{-webkit-appearance:none;appearance:none}
     </div>
   </section>
   <section class="screen" id="mgame">
-    <header class="topbar"><div class="topit-head"><p class="topit-say" id="mgSay" aria-live="polite"></p><button class="say-hear" id="mgHear" aria-label="Hear it"></button></div><span class="pill" id="mgCount"></span></header>
+    <header class="topbar"><span class="pill" id="mgCount"></span></header>
     <div class="mg-stage">
       <div class="mg-left"><div class="mg-board" id="mgBoard"></div><img class="mg-friend" id="mgFriend" alt=""></div>
       <div class="mg-right"><div class="mg-choices" id="mgChoices"></div><p class="mg-hint" id="mgHint" hidden></p></div>
     </div>
   </section>
   <section class="screen" id="topit">
-    <header class="topbar"><div class="topit-head"><p class="topit-say" id="topitSay" aria-live="polite"></p><button class="say-hear" id="topitHear" aria-label="Hear it"></button></div><span class="pill" id="topitDeck">20 cards</span></header>
+    <header class="topbar"><span class="pill" id="topitDeck">20 cards</span></header>
     <div class="topit-table">
       <div class="player"><img data-walker="girl" alt="A girl in a pink dress with a backpack"><b>Me</b><span class="pile" id="pileJo">0</span></div>
       <button class="tcard down" id="cardJo" aria-label="My card"><span class="face">?</span></button>
@@ -2025,6 +2010,8 @@ select.gu-in{-webkit-appearance:none;appearance:none}
     </div>
     <div class="yay-friends" id="yayFriends" hidden aria-hidden="true"></div>
   </div>
+  
+  <div class="talk-card" id="talkCard" role="button" tabindex="0" aria-label="Hear it again" hidden><span class="talk-face"><span class="talk-ring"></span><span class="talk-pic"><img alt=""></span></span><span class="talk-name"></span><p class="talk-words" id="talkWords" aria-live="polite"></p><span class="talk-ear" aria-hidden="true"></span></div>
 </main>
 
 <script id="accountsGate">
@@ -3206,7 +3193,7 @@ select.gu-in{-webkit-appearance:none;appearance:none}
     };
     window.addEventListener('error', function (e) { reportProblem('error: ' + e.message + ' @' + e.lineno + ':' + e.colno + ' ' + ((e.error && e.error.stack) || '').slice(0, 400)); });
     window.addEventListener('unhandledrejection', function (e) { var r = e.reason; reportProblem('promise: ' + ((r && (r.stack || r.message)) || r)); });
-    var BUILD = '20261203-005057';
+    var BUILD = '20261203-010254';
     reportProblem('opened build ' + BUILD + ' ' + navigator.userAgent + ' ' + innerWidth + 'x' + innerHeight);
     function checkForUpdate() {
         try {
@@ -3310,21 +3297,21 @@ const COUNT_LANGUAGES = (() => {
         return o ? [tw + ones[o - 1], `${ts}-${say[o - 1]}`] : [tens[t][2] || tw, tens[t][3] || ts];
     });
     return [
-        { name: 'Spanish', code: 'es', voiceNote: 'AI voice (1–15) · Apple voice (16–30)', lang: 'es-ES', match: /^es[-_]/i, hello: '¡Hola!',
+        { name: 'Spanish', code: 'es', voiceNote: 'AI voice (1–15) · Apple voice (16–30)', lang: 'es-ES', match: /^es[-_]/i,
             numbers: ['uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce', 'trece', 'catorce', 'quince',
                 'dieciséis', 'diecisiete', 'dieciocho', 'diecinueve', 'veinte', 'veintiuno', 'veintidós', 'veintitrés', 'veinticuatro',
                 'veinticinco', 'veintiséis', 'veintisiete', 'veintiocho', 'veintinueve', 'treinta'].map(w => [w]) },
-        { name: 'Danish', code: 'da', voiceNote: 'AI voice (1–15, except 4) · Apple voice (4, 16–30)', lang: 'da-DK', match: /^da[-_]/i, hello: 'Hej!',
+        { name: 'Danish', code: 'da', voiceNote: 'AI voice (1–15, except 4) · Apple voice (4, 16–30)', lang: 'da-DK', match: /^da[-_]/i,
             numbers: ['en', 'to', 'tre', 'fire', 'fem', 'seks', 'syv', 'otte', 'ni', 'ti', 'elleve', 'tolv', 'tretten', 'fjorten', 'femten',
                 'seksten', 'sytten', 'atten', 'nitten', 'tyve', 'enogtyve', 'toogtyve', 'treogtyve', 'fireogtyve', 'femogtyve',
                 'seksogtyve', 'syvogtyve', 'otteogtyve', 'niogtyve', 'tredive'].map(w => [w]) },
-        { name: 'Japanese', code: 'ja', voiceNote: 'AI voice (1–15) · Apple voice (16–30)', lang: 'ja-JP', match: /^ja[-_]/i, hello: 'こんにちは! (konnichiwa)',
+        { name: 'Japanese', code: 'ja', voiceNote: 'AI voice (1–15) · Apple voice (16–30)', lang: 'ja-JP', match: /^ja[-_]/i,
             numbers: upTo30(jaOnes, jaSay, { 1: ['じゅう', 'jū'], 2: ['にじゅう', 'ni-jū'], 3: ['さんじゅう', 'san-jū'] }) },
-        { name: 'Cantonese', code: 'yue', voiceNote: 'Apple Cantonese voice', lang: 'zh-HK', match: /^(zh[-_](HK|Hant[-_]HK)|yue)/i, hello: '你好! (nei hou)',
+        { name: 'Cantonese', code: 'yue', voiceNote: 'Apple Cantonese voice', lang: 'zh-HK', match: /^(zh[-_](HK|Hant[-_]HK)|yue)/i,
             numbers: upTo30(yueOnes, yueSay, { 1: ['十', 'sap'], 2: ['廿', 'yaa', '二十', 'yi-sap'], 3: ['三十', 'saam-sap'] }) }
     ];
 })();
-const NO_TONGUE = { name: '', code: '', lang: 'en-US', match: /^en[-_]/i, hello: '', numbers: Array.from({ length: 30 }, () => ['']) };
+const NO_TONGUE = { name: '', code: '', lang: 'en-US', match: /^en[-_]/i, numbers: Array.from({ length: 30 }, () => ['']) };
 const ZONES = [
     { name: 'Top teeth', cheer: 'Top teeth first! Little circles!' },
     { name: 'Top teeth · other side', cheer: 'Now the other top side. Go go go!' },
@@ -4763,8 +4750,8 @@ const bootApp = () => {
         return k;
     };
     const haveLines = keys => !!audio && keys.length > 0 && keys.every(k => window.VOICE_CLIPS && VOICE_CLIPS[k]);
-    function speak(text, clipKey, { force = false, lines = [], delay, who } = {}) {
-        const heard = state.settings.voiceOn || force;
+    function speak(text, clipKey, { force = false, quiet = false, lines = [], delay, who } = {}) {
+        const heard = !quiet && (state.settings.voiceOn || force);
         if (heard)
             stopVoice();
         const said = lines;
@@ -4789,9 +4776,23 @@ const bootApp = () => {
         u.pitch = 1;
         talk(u);
     }
-    const TALK_SCREENS = ['home'];
-    const TALK_WHO = { ube: { name: 'Ube Ube', art: 'ube' } };
-    const tc = { el: $('#talkCard'), text: '', lines: [], who: '', words: [], clip: null, pace: 0, mode: '', session: -1, raf: 0, swap: 0, shown: false };
+    const TALK_NONE = ['read', 'shelf'];
+    const TALK_WHO = Object.fromEntries(['ube', 'bunny', 'puppy', 'chick', 'hamster', 'taiyaki', 'frog', 'bird', 'kitty', 'pengy'].map(k => [k, { name: FRIENDS[k].name, art: FRIENDS[k].art }]));
+    function talkSpeaker() {
+        const pick = k => TALK_WHO[k] ? k : 'ube';
+        if (current === 'step')
+            return pick(active && active.step && active.step.host);
+        if (current === 'brush')
+            return 'bunny';
+        if (current === 'mgame')
+            return pick(mg && MG[mg.game].friend);
+        if (current === 'games')
+            return pick(CITY.games.host);
+        if (current === 'things')
+            return pick(CITY.stickers.host);
+        return 'ube';
+    }
+    const tc = { el: $('#talkCard'), host: null, again: null, text: '', lines: [], who: '', words: [], clip: null, pace: 0, mode: '', session: -1, raf: 0, swap: 0, shown: false };
     const talkNum = (name, el = tc.el) => parseFloat(getComputedStyle(el).getPropertyValue('--talk-' + name));
     function talkScale() {
         const w = innerWidth, h = innerHeight, u = h >= w ? w / talkNum('canvas-tall', document.documentElement) : Math.min(w / talkNum('scene-w', document.documentElement), h / talkNum('scene-h', document.documentElement));
@@ -4800,28 +4801,79 @@ const bootApp = () => {
     }
     const talkLen = name => talkNum(name) * talkScale();
     $('#talkCard .talk-ear').innerHTML = ICON.sound;
+    const TALK_SPOT = {
+        city: { bar: '.city-hud', before: '#cityLock' }, home: { bar: '.topbar', before: '.spacer', room: 'spacer' }, step: { bar: '.topbar', before: '.bar-spacer, #stepPill' },
+        brush: { bar: '.topbar' }, things: { bar: '.topbar', row: false }, stars: { bar: '.topbar', row: false }, games: { bar: '.topbar' }, stickers: { bar: '.topbar' },
+        mgame: { bar: '.topbar', before: '.pill' }, topit: { bar: '.topbar', before: '.pill' }, grownups: { bar: '.topbar' }
+    };
+    function talkUnplace(keepMap = false) {
+        const h = tc.host;
+        if (!h)
+            return;
+        tc.el.classList.remove('row');
+        h.bar.classList.remove('talk-row');
+        h.scr.classList.remove('talk-stack');
+        tc.el.style.removeProperty('margin-top');
+        tc.el.style.removeProperty('top');
+        if (h.scr.id === 'city' && !keepMap) {
+            $('#cityView').style.removeProperty('top');
+            cityAfterCard();
+        }
+        tc.host = null;
+    }
     function talkPlace() {
         talkScale();
-        const card = tc.el, home = $('#home'), bar = $('#home .topbar'), spacer = bar.querySelector('.spacer');
+        talkUnplace(true);
+        const card = tc.el, scr = $('#' + current), spot = TALK_SPOT[current] || { bar: '.topbar' }, bar = scr && scr.querySelector(spot.bar);
         card.hidden = true;
-        card.classList.remove('row');
-        bar.classList.remove('talk-row');
-        home.classList.remove('talk-stack');
-        card.style.removeProperty('margin-top');
-        const row = spacer.getBoundingClientRect().width >= talkNum('row-least');
-        if (row) {
-            bar.insertBefore(card, spacer);
+        if (!bar) {
+            card.hidden = false;
+            return;
+        }
+        tc.host = { scr, bar };
+        const next = spot.before && [...bar.querySelectorAll(spot.before)].find(e => e.offsetParent !== null);
+        const spacerRoom = spot.room === 'spacer' && next ? next.getBoundingClientRect().width : 0;
+        let row = false;
+        if (spot.row !== false) {
+            bar.insertBefore(card, next || null);
             card.classList.add('row');
             bar.classList.add('talk-row');
+            card.hidden = false;
+            row = (spot.room === 'spacer' ? spacerRoom : card.getBoundingClientRect().width) >= talkNum('row-least');
+            if (!row) {
+                card.hidden = true;
+                card.classList.remove('row');
+                bar.classList.remove('talk-row');
+            }
         }
-        else {
-            bar.after(card);
-            home.classList.add('talk-stack');
-        }
-        card.hidden = false;
         if (!row) {
-            const under = matchMedia('(orientation:portrait)').matches ? $('#backBtn').getBoundingClientRect().bottom + 8 : bar.getBoundingClientRect().bottom + 12;
-            card.style.marginTop = (under - card.getBoundingClientRect().top) + 'px';
+            bar.after(card);
+            scr.classList.add('talk-stack');
+            card.hidden = false;
+            if (current === 'city') {
+                const setup = $('#citySetup'), setupBottom = !setup.hidden && getComputedStyle(setup).top !== 'auto' ? setup.getBoundingClientRect().bottom : 0;
+                card.style.top = Math.max(bar.getBoundingClientRect().bottom, setupBottom) + 12 + 'px';
+            }
+            else {
+                const under = matchMedia('(orientation:portrait)').matches ? $('#backBtn').getBoundingClientRect().bottom + 8 : bar.getBoundingClientRect().bottom + 12;
+                card.style.marginTop = Math.max(0, under - card.getBoundingClientRect().top) + 'px';
+            }
+        }
+        if (current === 'step') {
+            const dots = $('#stepDots');
+            if (row) {
+                const c = card.getBoundingClientRect(), b = bar.getBoundingClientRect(), pl = parseFloat(getComputedStyle(bar).paddingLeft) || 0;
+                Object.assign(dots.style, { flex: '0 0 auto', width: c.width + 'px', marginLeft: (c.left - b.left - pl) + 'px' });
+            }
+            else
+                ['flex', 'width', 'marginLeft'].forEach(k => dots.style[k] = '');
+        }
+        if (current === 'city') {
+            const top = Math.round(card.getBoundingClientRect().bottom + 8) + 'px', view = $('#cityView');
+            if (view.style.top !== top) {
+                view.style.top = top;
+                cityAfterCard();
+            }
         }
     }
     function talkSpace() {
@@ -4854,13 +4906,16 @@ const bootApp = () => {
         }));
         tc.words.length = parts.length;
     }
-    function talkLine(text, lines, who = 'ube', recorded = false) {
-        if (!text || !TALK_SCREENS.includes(current))
+    function talkLine(text, lines, who, recorded = false) {
+        if (!text || TALK_NONE.includes(current))
             return;
+        who = TALK_WHO[who] ? who : talkSpeaker();
         const card = tc.el, first = !tc.shown, turn = !first && tc.who !== who;
         text = String(text).replace(/\s+/g, ' ').trim();
-        Object.assign(tc, { text, lines, who, session: speechSession, clip: null, mode: recorded ? 'clip' : 'pace', pace: performance.now() });
+        Object.assign(tc, { text, lines, who, again: null, session: speechSession, clip: null, mode: recorded ? 'clip' : 'pace', pace: performance.now() });
         clearTimeout(tc.swap);
+        if (first)
+            $('#talkWords').getAnimations().forEach(a => a.cancel());
         if (first || turn) {
             if (turn)
                 talkFlip();
@@ -4876,7 +4931,7 @@ const bootApp = () => {
         else {
             const half = talkNum('flip') * 500, words = $('#talkWords');
             words.animate([{ opacity: 1 }, { opacity: 0 }], { duration: half, fill: 'forwards' });
-            tc.swap = setTimeout(() => { put(); words.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: half }); }, half);
+            tc.swap = setTimeout(() => { words.getAnimations().forEach(a => a.cancel()); put(); words.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: half }); }, half);
         }
         if (!tc.raf)
             tc.raf = requestAnimationFrame(talkFrame);
@@ -4926,14 +4981,15 @@ const bootApp = () => {
         tc.words.length = 0;
         tc.el.hidden = true;
         tc.el.classList.remove('row', 'small', 'pop', 'ready');
-        const bar = $('#home .topbar');
-        bar.classList.remove('talk-row');
-        $('#home').classList.remove('talk-stack');
-        if (tc.el.parentNode !== bar)
-            bar.append(tc.el);
+        talkUnplace();
+        if (tc.el.parentNode !== $('main.app'))
+            $('main.app').append(tc.el);
     }
     tc.el.onclick = () => { if (!tc.text || voiceBusy())
-        return; wakeAudio(); speak(tc.text, null, { force: true, lines: tc.lines, who: tc.who }); };
+        return; wakeAudio(); if (tc.again)
+        tc.again();
+    else
+        speak(tc.text, null, { force: true, lines: tc.lines, who: tc.who }); };
     tc.el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
         tc.el.click();
@@ -4961,7 +5017,8 @@ const bootApp = () => {
         u.lang = voice ? voice.lang : tongue.lang;
         u.rate = 1.1;
         u.pitch = 1;
-        talkLine(text, [], 'ube', false);
+        talkLine(text, [], null, false);
+        tc.again = () => sayIn(tongue, text, { force: true });
         talk(u);
         return true;
     }
@@ -5078,18 +5135,6 @@ const bootApp = () => {
             out.unshift(n);
         return out;
     }
-    function citySay(el, text, ms = 2600) {
-        let s = el.querySelector('.city-say');
-        if (!s) {
-            s = document.createElement('div');
-            s.className = 'city-say';
-            el.prepend(s);
-        }
-        s.textContent = text;
-        s.classList.add('on');
-        clearTimeout(s.t);
-        s.t = setTimeout(() => s.classList.remove('on'), ms);
-    }
     let newSticker = false;
     function setNewSticker(on) { newSticker = on; if (CITY.stickers.tagEl)
         CITY.stickers.tagEl.classList.toggle('has-new', on); }
@@ -5130,7 +5175,7 @@ const bootApp = () => {
         const ube = friend('ube', [430, 690], 66, .3);
         ube.style.pointerEvents = 'auto';
         ube.style.cursor = 'pointer';
-        ube.onclick = e => { e.stopPropagation(); wakeAudio(); tune(SOUNDS.tap); citySay(ube, 'Hi! Where shall we go?'); };
+        ube.onclick = e => { e.stopPropagation(); wakeAudio(); tune(SOUNDS.tap); speak('Hi! Where shall we go?', null, { quiet: true, who: 'ube' }); };
         city.jo = add(`<div class="city-who" id="cityJo" style="${cityPct(...CITY_NODES[city.at])};height:${112 / CITY_H * 100}%"><img alt="${WALKER_ALT[family().child.walker]}"></div>`);
         city.jo.querySelector('img').src = artSrc(walkerArt('girl'));
         cityDepth(CITY_NODES[city.at][1]);
@@ -5157,25 +5202,29 @@ const bootApp = () => {
         w.style.height = CITY_H * city.scale + 'px';
         cityFollow(CITY_NODES[city.at], false);
     }
-    const cityClamp = () => { city.cam.x = Math.min(0, Math.max(innerWidth - CITY_W * city.scale, city.cam.x)); city.cam.y = Math.min(0, Math.max(innerHeight - CITY_H * city.scale, city.cam.y)); };
+    const cityWin = () => { const v = $('#cityView'); return { top: v.offsetTop, h: v.clientHeight || innerHeight }; };
+    const cityClamp = () => { city.cam.x = Math.min(0, Math.max(innerWidth - CITY_W * city.scale, city.cam.x)); city.cam.y = Math.min(0, Math.max(cityWin().h - CITY_H * city.scale, city.cam.y)); };
+    function cityAfterCard() { if (city.built) {
+        cityFollow(CITY_NODES[city.at], false);
+    } }
     function cityApply(smooth) { const w = $('#cityWorld'); w.style.transition = smooth ? 'transform .9s ease' : 'none'; w.style.transform = `translate(${city.cam.x}px,${city.cam.y}px)`; cityLabels(smooth); }
     function cityLabels(smooth) {
         const world = $('#cityWorld'), chip = $('.city-hud .chip');
         if (!world || !chip || !city.built)
             return;
-        const vw = innerWidth, vh = innerHeight, m = 8, cr = chip.getBoundingClientRect(), sc = city.scale;
+        const vw = innerWidth, vh = innerHeight, m = 8, cr = chip.getBoundingClientRect(), sc = city.scale, top0 = cityWin().top;
         const lk = $('#cityLock'), lr = lk && lk.getBoundingClientRect();
         const placed = lr && lr.width ? [{ l: lr.left - 6, t: lr.top - 6, r: lr.right + 6, b: lr.bottom + 6 }] : [];
         for (const el of [...Object.values(CITY).map(p => p.tagEl), city.badge]) {
             if (!el || el.hidden || !el.offsetWidth)
                 continue;
             const w = el.offsetWidth, h = el.offsetHeight;
-            const cx = city.cam.x + parseFloat(el.style.left) / 100 * CITY_W * sc, cy = city.cam.y + parseFloat(el.style.top) / 100 * CITY_H * sc;
+            const cx = city.cam.x + parseFloat(el.style.left) / 100 * CITY_W * sc, cy = top0 + city.cam.y + parseFloat(el.style.top) / 100 * CITY_H * sc;
             let l = cx - w / 2, t = cy - h / 2;
             const l0 = l, t0 = t, seen = l < vw && l + w > 0 && t < vh && t + h > 0;
             if (seen) {
                 l = Math.max(m, Math.min(vw - m - w, l));
-                t = Math.max(m, Math.min(vh - m - h, t));
+                t = Math.max(top0 + m, Math.min(vh - m - h, t));
                 if (l < cr.right + 6 && l + w > cr.left - 6 && t < cr.bottom + 6 && t + h > cr.top - 6)
                     l = Math.min(cr.right + 6, vw - m - w);
                 for (let pass = 0; pass < 3; pass++) {
@@ -5198,7 +5247,7 @@ const bootApp = () => {
             el.style.setProperty('--ty', (t - t0) + 'px');
         }
     }
-    function cityFollow([x, y], smooth = true) { city.cam.x = innerWidth / 2 - x * city.scale; city.cam.y = innerHeight * .55 - y * city.scale; cityClamp(); cityApply(smooth); }
+    function cityFollow([x, y], smooth = true) { city.cam.x = innerWidth / 2 - x * city.scale; city.cam.y = cityWin().h * .55 - y * city.scale; cityClamp(); cityApply(smooth); }
     function cityCard(p) {
         const c = $('#cityCard');
         if (!p) {
@@ -5207,7 +5256,6 @@ const bootApp = () => {
         }
         c.querySelector('img').src = artSrc(p.host);
         c.querySelector('h2').textContent = p.name;
-        c.querySelector('p').textContent = p.line;
         const b = c.querySelector('button');
         b.hidden = false;
         b.innerHTML = '<span>Go in!</span>' + ICON.right;
@@ -5233,8 +5281,7 @@ const bootApp = () => {
                 jo.classList.remove('walk', 'flip');
                 city.at = p.door;
                 p.spot.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06,.94)' }, { transform: 'scale(.97,1.04)' }, { transform: 'scale(1)' }], { duration: 500 });
-                citySay(jo, 'Here!');
-                speak(`${p.name}. ${p.line}`);
+                speak(`${p.name}. ${p.line}`, null, { who: p.host });
                 cityCard(p);
                 return;
             }
@@ -5340,16 +5387,18 @@ const bootApp = () => {
             const jar = $(j), pill = $(p);
             if (!jar || !pill || pill.hidden || !jar.offsetWidth)
                 return;
-            const fixed = getComputedStyle(jar).position === 'fixed', wide = (fixed || !pill.offsetParent ? innerWidth : pill.offsetParent.clientWidth);
+            const fixed = getComputedStyle(jar).position === 'fixed';
             pill.style.position = fixed ? 'fixed' : 'absolute';
             pill.style.bottom = 'auto';
-            pill.style.top = (jar.offsetTop + (jar.offsetHeight - pill.offsetHeight) / 2) + 'px';
-            if (jar.offsetLeft + jar.offsetWidth + 8 + pill.offsetWidth <= wide - 8) {
-                pill.style.left = (jar.offsetLeft + jar.offsetWidth + 8) + 'px';
+            const host = fixed || !pill.offsetParent ? { left: 0, top: 0, width: innerWidth } : (r => ({ left: r.left, top: r.top, width: r.width }))(pill.offsetParent.getBoundingClientRect());
+            const jr = jar.getBoundingClientRect();
+            pill.style.top = (jr.top + (jr.height - pill.offsetHeight) / 2 - host.top) + 'px';
+            if (jr.right + 12 + pill.offsetWidth <= host.left + host.width - 8) {
+                pill.style.left = (jr.right + 12 - host.left) + 'px';
                 pill.style.right = 'auto';
             }
             else {
-                pill.style.right = (wide - jar.offsetLeft + 8) + 'px';
+                pill.style.right = (host.left + host.width - jr.left + 12) + 'px';
                 pill.style.left = 'auto';
             }
         });
@@ -5478,7 +5527,7 @@ const bootApp = () => {
         requestAnimationFrame(cityLayout);
     }
     let thingsChapter = false;
-    function openThings() { wakeAudio(); go('things'); }
+    function openThings() { wakeAudio(); go('things'); placeStarPills(); speak('All the things you made, won and healed. One book for the whole city.', null, { quiet: true }); }
     const savedJson = key => { try {
         return JSON.parse(localStorage.getItem(key) || '{}') || {};
     }
@@ -5753,8 +5802,11 @@ const bootApp = () => {
             source.connect(audio.destination);
             source.start();
         });
-        talkLine(text, [], 'ube', false);
-        return (window.WORD_SECONDS && WORD_SECONDS[id]) || 1.2;
+        const seconds = (window.WORD_SECONDS && WORD_SECONDS[id]) || 1.2;
+        talkLine(text, [], null, false);
+        tc.again = () => playWord(lang, key, text);
+        voiceUntil = performance.now() + (seconds + .3) * 1000;
+        return seconds;
     }
     function sayWord(word, lang) {
         const tongue = COUNT_LANGUAGES.find(t => t.code === lang);
@@ -6100,7 +6152,6 @@ const bootApp = () => {
         showChecks(step, key);
         $('#stepCard').classList.toggle('bare', !stepChecklist(step, key) && !step.weather && !['tv', 'spanish'].includes(step.type));
         $('#stepWith').textContent = `with ${friend.name}`;
-        $('#stepSay').textContent = step.say || '';
         $('#tvPanel').hidden = step.type !== 'tv';
         rich($('#stepDone'), 'I did it! {+star:gold}');
         $('#stepDone').hidden = false;
@@ -6234,11 +6285,6 @@ const bootApp = () => {
         speak(step.say, step.own ? 'step-own' : 'step-' + step.id, { lines: [key] });
         stepVoiceEndsAt = performance.now() + ((clipSeconds(key) || 3) * 1000);
     }
-    $('#stepHear').onclick = () => { speakStep(active.step); if (active.step.weather) {
-        const kinds = [...$('#wxTips').querySelectorAll('.wx-tip')].map(r => Object.keys(WX_TIPS).find(k => WX_TIPS[k].text === r.children[1].textContent)).filter(Boolean);
-        if (kinds.length)
-            sayWeather(kinds, active.step, state.weather && state.weather.date === active.key ? state.weather.advice.sky : null);
-    } };
     $('#stepDone').onclick = () => {
         if (active.step.type === 'tv') {
             if (tv.phase === 'idle') {
@@ -6253,25 +6299,25 @@ const bootApp = () => {
         completeStep(active);
     };
     const SKY = {
-        sunny: { text: 'Sunny', line: 'sky-sunny' },
-        partly: { text: 'A little cloudy', line: 'sky-partly' },
-        cloudy: { text: 'Cloudy', line: 'sky-cloudy' },
-        fog: { text: 'Foggy', line: 'sky-fog' },
-        rain: { text: 'Rainy', line: 'sky-rain' },
-        snow: { text: 'Snowy', line: 'sky-snow' },
-        storm: { text: 'Stormy', line: 'sky-storm' }
+        sunny: { text: 'Sunny', line: 'sky-sunny', say: 'It’s sunny today!' },
+        partly: { text: 'A little cloudy', line: 'sky-partly', say: 'It’s a little cloudy today!' },
+        cloudy: { text: 'Cloudy', line: 'sky-cloudy', say: 'It’s cloudy today!' },
+        fog: { text: 'Foggy', line: 'sky-fog', say: 'It’s foggy today!' },
+        rain: { text: 'Rainy', line: 'sky-rain', say: 'It’s rainy today!' },
+        snow: { text: 'Snowy', line: 'sky-snow', say: 'It’s snowy today!' },
+        storm: { text: 'Stormy', line: 'sky-storm', say: 'It’s stormy today!' }
     };
     const WX_PIC = { sunny: ['sun', 'gold'], partly: ['cloud-sun', 'gold,blue-soft'], cloudy: ['cloud', 'blue-soft'], fog: ['cloud-fog', 'blue-soft'], rain: ['cloud-rain', 'blue-soft'], snow: ['snowflake', '', 'blue'], storm: ['cloud-lightning', 'blue-soft'] };
     const wxPicture = sky => { const [name, fill, stroke] = WX_PIC[sky] || WX_PIC.sunny; return ico(name, { fill, stroke, pic: true }); };
     const OUTFITS = {
-        cold: { feel: 'Cold', line: 'outfit-cold', wear: [['coat', 'warm jacket'], ['long-sleeve', 'long sleeves'], ['pants', 'long pants']] },
-        chilly: { feel: 'Chilly', line: 'outfit-chilly', wear: [['coat', 'light jacket'], ['long-sleeve', 'long sleeves'], ['pants', 'pants']] },
-        warm: { feel: 'Warm', line: 'outfit-warm', wear: [['shirt', 't-shirt'], ['dress', 'dress or shorts'], ['coat-off', 'no jacket']] },
-        hot: { feel: 'Hot', line: 'outfit-hot', wear: [['shirt', 'light t-shirt'], ['shorts', 'shorts'], ['droplet', 'water bottle']] }
+        cold: { feel: 'Cold', line: 'outfit-cold', say: 'It’s cold! Wear long sleeves, long pants, and your warm jacket.', wear: [['coat', 'warm jacket'], ['long-sleeve', 'long sleeves'], ['pants', 'long pants']] },
+        chilly: { feel: 'Chilly', line: 'outfit-chilly', say: 'It’s a little chilly. Wear long sleeves and pants, and bring a light jacket.', wear: [['coat', 'light jacket'], ['long-sleeve', 'long sleeves'], ['pants', 'pants']] },
+        warm: { feel: 'Warm', line: 'outfit-warm', say: 'It’s nice and warm! A t-shirt with shorts or a dress is perfect. No jacket today!', wear: [['shirt', 't-shirt'], ['dress', 'dress or shorts'], ['coat-off', 'no jacket']] },
+        hot: { feel: 'Hot', line: 'outfit-hot', say: 'It’s hot! Wear a light t-shirt and shorts, and drink lots of water.', wear: [['shirt', 'light t-shirt'], ['shorts', 'shorts'], ['droplet', 'water bottle']] }
     };
     const EXTRAS = {
-        rain: { line: 'wx-rain', wear: [['umbrella', 'raincoat'], ['boot', 'rain boots']] },
-        snow: { line: 'wx-snow', wear: [['mitten', 'mittens'], ['boot', 'boots']] }
+        rain: { line: 'wx-rain', say: 'It might rain. Bring your umbrella or raincoat!', wear: [['umbrella', 'raincoat'], ['boot', 'rain boots']] },
+        snow: { line: 'wx-snow', say: 'It might snow! Wear your boots and mittens.', wear: [['mitten', 'mittens'], ['boot', 'boots']] }
     };
     const WX_TIPS = {
         cold: { pic: 'coat', text: 'Wear your warm jacket!', mark: '{check::mint}', tone: 'yes' },
@@ -6372,10 +6418,12 @@ const bootApp = () => {
     }
     let stepVoiceEndsAt = 0;
     function sayWeather(kinds, step, sky) {
-        const lines = [...(sky && SKY[sky] ? [SKY[sky].line] : []), OUTFITS[kinds[0]].line, ...(EXTRAS[kinds[1]] ? [EXTRAS[kinds[1]].line] : [])];
-        if (!state.settings.voiceOn || !haveLines(lines) || current !== 'step' || active.step !== step)
-            return;
-        playLines(lines, { delay: Math.max(.2, (stepVoiceEndsAt - performance.now()) / 1000 + .3) });
+        const said = [...(sky && SKY[sky] ? [SKY[sky]] : []), OUTFITS[kinds[0]], ...(EXTRAS[kinds[1]] ? [EXTRAS[kinds[1]]] : [])];
+        sayAfterStep(said.map(s => s.say).join(' '), said.map(s => s.line), step);
+    }
+    function sayAfterStep(text, lines, step) {
+        setTimeout(() => { if (current === 'step' && active.step === step)
+            speak(text, null, { lines }); }, Math.max(0, stepVoiceEndsAt - performance.now() + 300));
     }
     function showWeather(step) {
         const key = active.key, panel = $('#weatherPanel');
@@ -6428,8 +6476,8 @@ const bootApp = () => {
                 return;
             const pick = peekRecord(key).wxPick;
             usePick(pick);
-            if (!pick && state.settings.voiceOn && haveLines(['wx-look']))
-                playLines(['wx-look'], { delay: Math.max(.2, (stepVoiceEndsAt - performance.now()) / 1000 + .3) });
+            if (!pick)
+                sayAfterStep('Look out the window! What’s the weather like today?', ['wx-look'], step);
         });
         $('#wxPick').querySelectorAll('button').forEach(b => b.onclick = () => {
             wakeAudio();
@@ -6440,7 +6488,8 @@ const bootApp = () => {
             stepVoiceEndsAt = 0;
             const kinds = b.dataset.wx === 'snow' ? ['cold', 'snow'] : b.dataset.wx === 'rain' ? ['chilly', 'rain'] : [b.dataset.wx];
             const sky = b.dataset.wx === 'warm' ? 'sunny' : b.dataset.wx === 'cold' ? 'cloudy' : b.dataset.wx;
-            speak(null, null, { lines: [SKY[sky].line, OUTFITS[kinds[0]].line, ...(EXTRAS[kinds[1]] ? [EXTRAS[kinds[1]].line] : [])] });
+            const said = [SKY[sky], OUTFITS[kinds[0]], ...(EXTRAS[kinds[1]] ? [EXTRAS[kinds[1]]] : [])];
+            speak(said.map(s => s.say).join(' '), null, { lines: said.map(s => s.line) });
         });
     }
     const JACKET_FORCE = /[?&]jacket=on\b/.test(location.search);
@@ -6479,12 +6528,7 @@ const bootApp = () => {
     }
     const jwSide = () => !!jw && innerWidth >= 700 && innerHeight < 500;
     function jwPlace() {
-        const bubble = $('.say-bubble'), up = jwSide(), bar = $('#step .topbar');
-        $('#step').classList.toggle('jw-side', up);
-        if (up && bubble.parentNode !== bar)
-            bar.insertBefore(bubble, $('#stepDots'));
-        else if (!up && bubble.parentNode === bar)
-            $('.stage-left').append(bubble);
+        $('#step').classList.toggle('jw-side', jwSide());
     }
     addEventListener('resize', () => { if (jw)
         jwSize(); });
@@ -6498,7 +6542,6 @@ const bootApp = () => {
     function jwSay(text, line, delay = 0) {
         jw.say = text;
         jw.line = line;
-        $('#stepSay').textContent = text;
         const at = jw, go = () => { if (jw === at && current === 'step')
             speak(text, null, { lines: [line] }); };
         delay ? setTimeout(go, delay) : go();
@@ -6594,7 +6637,6 @@ const bootApp = () => {
         setTimeout(() => {
             if (jw !== at || current !== 'step' || active.step !== step)
                 return;
-            $('#stepSay').textContent = step.say || '';
             $('#jwTiles').hidden = true;
             $('#wxNow').children[1].innerHTML = `${(SKY[advice.sky] || SKY.sunny).text} · ${richHtml(OUTFITS[advice.kinds[0]].feel)}<small></small>`;
             $('#wxNow').querySelector('small').textContent = wxCity().name || '';
@@ -6998,7 +7040,6 @@ const bootApp = () => {
         if (!active || active.step.type !== 'tv')
             return;
         const day = tvDay(), avail = tvAvailable(day), idle = tv.phase === 'idle', over = tv.phase === 'ended';
-        $('#stepSay').textContent = tv.phase === 'run' ? TV_LINES.enjoy : over ? TV_LINES.over : avail ? `You earned ${avail} minute${avail === 1 ? '' : 's'} of TV! Tap Start when the TV is on.` : TV_LINES.none;
         $('#tvHave').hidden = !idle;
         $('#tvFrom').hidden = !idle;
         $('#tvCountBox').hidden = idle;
@@ -7140,6 +7181,15 @@ const bootApp = () => {
         lastToothProgress = progress;
     }
     const brushElapsed = () => brush.running ? brush.base + (Date.now() - brush.startedAt) / 1000 : brush.base;
+    function brushWord(tongue, n, word, force = false) {
+        if (!playCount(tongue, n, { force }))
+            return false;
+        talkLine(word, [], 'bunny', false);
+        voiceUntil = performance.now() + 900;
+        tc.again = () => brushWord(tongue, n, word, true) || sayIn(tongue, word, { force: true });
+        return true;
+    }
+    const coachShown = () => !!$('.coach').offsetParent;
     function paintBrush() {
         const total = family().brushSeconds, zoneLen = total / 4;
         const e = Math.min(total, brushElapsed()), finished = e >= total;
@@ -7181,7 +7231,7 @@ const bootApp = () => {
         else
             $('#ringFlag').innerHTML = '';
         const coachClip = !finished && hasVideo('brush-' + tongue.code) ? 'brush-' + tongue.code : 'brush';
-        if ($('#coachVideo').dataset.want !== coachClip && current === 'brush')
+        if ($('#coachVideo').dataset.want !== coachClip && current === 'brush' && coachShown())
             playVideoIn($('#coachVideo'), $('#coachArt'), coachClip);
         const zoneIcon = ['arrow-up', 'arrow-up', 'arrow-down', 'arrow-down'][Math.min(zone, 3)];
         rich($('#zoneName'), finished ? '{sparkles:gold}All clean!' : `Part ${zone + 1} of 4 · {${zoneIcon}}${ZONES[zone].name}`);
@@ -7189,18 +7239,15 @@ const bootApp = () => {
         if (brush.running) {
             if (popped > brush.lastPopped)
                 tune(SOUNDS.boom);
-            if (zone !== brush.lastZone && zone < 4) {
-                if (brush.lastZone !== -1)
-                    tune(SOUNDS.zone);
-                $('#coachText').textContent = `${ZONES[zone].name}! ${tongue.hello}`;
-            }
-            else if (zone < 4 && inZone > zoneLen / 2 && inZone < zoneLen / 2 + .3)
-                $('#coachText').textContent = 'Keep going!';
+            if (zone !== brush.lastZone && zone < 4 && brush.lastZone !== -1)
+                tune(SOUNDS.zone);
             const counting = zone < 4 && countUp !== brush.lastCount;
-            if (counting && !playCount(tongue, countUp) && !sayIn(tongue, word) && zoneLeft <= 3)
-                tune([[880, 0, .07]]);
-            if (counting && zoneLeft <= 3) {
-                $('#coachText').textContent = zone < 3 ? `Switch in ${zoneLeft}…` : `Almost done! ${zoneLeft}…`;
+            if (counting) {
+                if (!brushWord(tongue, countUp, word) && !sayIn(tongue, word)) {
+                    talkLine(word, [], 'bunny', false);
+                    if (zoneLeft <= 3)
+                        tune([[880, 0, .07]]);
+                }
             }
             brush.lastCount = countUp;
         }
@@ -7282,7 +7329,6 @@ const bootApp = () => {
         $('#brushGo').textContent = 'pause';
         $('#brushGo').classList.remove('go');
         const startZone = Math.min(3, Math.floor(brush.base / (family().brushSeconds / 4)));
-        $('#coachText').textContent = `${ZONES[startZone].name}! ${brushTongues()[startZone].hello}`;
         brush.timer = setInterval(paintBrush, 100);
         holdScreen(true);
         paintBrush();
@@ -7295,7 +7341,6 @@ const bootApp = () => {
         clearInterval(brush.timer);
         rich($('#brushGo'), '{play}keep brushing');
         $('#brushGo').classList.add('go');
-        rich($('#coachText'), 'Paused. Tap {play}keep brushing!');
         holdScreen(false);
         paintBrush();
     }
@@ -7307,7 +7352,6 @@ const bootApp = () => {
         rich($('#brushGo'), '{play}start brushing');
         $('#brushGo').hidden = false;
         $('#brushGo').classList.add('go');
-        $('#coachText').textContent = 'Sugar bugs! Brush them away!';
         paintBrush();
     }
     function finishBrush() {
@@ -7315,7 +7359,6 @@ const bootApp = () => {
         clearInterval(brush.timer);
         holdScreen(false);
         $('#brushGo').hidden = true;
-        rich($('#coachText'), 'Sparkly teeth! {+sparkles:gold}{+heart:cotton}');
         mouth.querySelectorAll('.tooth').forEach(t => sparkleAt({ getAttribute: a => a === 'cx' ? +t.getAttribute('x') + 11 : +t.getAttribute('y') + 10 }));
         setTimeout(() => completeStep(active), 900);
     }
@@ -7329,7 +7372,8 @@ const bootApp = () => {
         }
         paintStreak();
         go('brush');
-        playVideoIn($('#coachVideo'), $('#coachArt'), 'brush');
+        if (coachShown())
+            playVideoIn($('#coachVideo'), $('#coachArt'), 'brush');
         wakeAudio();
         loadCountAudio();
         if (resume) {
@@ -7570,7 +7614,6 @@ const bootApp = () => {
         $('#numline').hidden = true;
         $('#topitFlip').hidden = true;
         $('#topitDeck').textContent = `${topit.deck.length} cards left`;
-        $('#topitSay').textContent = 'Which is bigger?';
         speak(`You have ${jo}. Matcha Frog has ${frog}. Which number is bigger?`, null, { lines: [numLine(jo), numLine(frog), 'topit-which'] });
     };
     ['cardJo', 'cardFrog'].forEach(id => $('#' + id).onclick = () => {
@@ -7592,7 +7635,6 @@ const bootApp = () => {
             setCard($('#cardJo'), jo, winner === 'jo' ? 'won' : 'lost');
             setCard($('#cardFrog'), frog, winner === 'frog' ? 'won' : 'lost');
             $('#numline').hidden = true;
-            $('#topitSay').textContent = `Yes! ${bigger} is bigger.`;
             speak(`Yes! That one is bigger! ${winner === 'jo' ? 'You take' : 'Matcha Frog takes'} both cards!`, null, { lines: ['topit-right', winner === 'jo' ? 'topit-jo-takes' : 'topit-frog-takes'] });
             save();
             if (topit.deck.length) {
@@ -7622,7 +7664,6 @@ const bootApp = () => {
                     sp.className = 'frog mark';
                 box.append(sp);
             }
-            $('#topitSay').textContent = 'Look at the number line. Tap the bigger one!';
             speak(`Let’s look at the number line together. ${smaller}. ${bigger}. Now tap the bigger one!`, null, { lines: ['topit-look', numLine(smaller), numLine(bigger), 'topit-again'] });
         }
     });
@@ -7693,7 +7734,6 @@ const bootApp = () => {
         mg.wrong = false;
         mg.locked = false;
         $('#mgCount').textContent = `${mg.round + 1} of ${MG_ROUNDS}`;
-        $('#mgSay').textContent = def.ask;
         $('#mgHint').hidden = true;
         mgPaintBoard();
         const box = $('#mgChoices');
@@ -7751,7 +7791,6 @@ const bootApp = () => {
             text = `Yes! ${q.have} and ${q.answer} make 10!`;
             lines = ['game-yes', `m10-${q.have}`];
         }
-        $('#mgSay').textContent = text;
         const length = (state.settings.voiceOn && haveLines(lines)) ? lines.reduce((t, k) => t + clipSeconds(k) + .25, 0) : 1.4;
         speak(text, null, { lines });
         const token = mg.token;
@@ -8275,8 +8314,6 @@ const bootApp = () => {
             }
         }, 60);
     }
-    $('#mgHear').onclick = () => { wakeAudio(); if (mg && !mg.locked)
-        speak(MG[mg.game].ask, null, { lines: [MG[mg.game].askLine] }); };
     const KITCHEN_SKILL_MAX = 60, KITCHEN_SKILL_RECENT = 10, KITCHEN_OUTCOME = { own: 'o', aided: 'a', helped: 'h' };
     function recordKitchenSkill(r) {
         if (!r || typeof r.skill !== 'string' || !r.skill)
@@ -8311,11 +8348,6 @@ const bootApp = () => {
             loadSong().then(() => playSong());
         }
     };
-    $('#stepHear').innerHTML = ICON.sound;
-    $('#topitHear').innerHTML = ICON.sound;
-    $('#mgHear').innerHTML = ICON.sound;
-    $('#topitHear').onclick = () => { wakeAudio(); if (topit && topit.cards)
-        speak(`You have ${topit.cards.jo}. Matcha Frog has ${topit.cards.frog}. Which number is bigger?`, null, { lines: [`num-${topit.cards.jo}`, `num-${topit.cards.frog}`, 'topit-which'] }); };
     $('#readPrev').innerHTML = ICON.left;
     document.querySelectorAll('#home .hear-dot').forEach(el => el.innerHTML = ICON.sound);
     const wireLock = btn => {
