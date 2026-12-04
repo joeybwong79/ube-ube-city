@@ -1582,17 +1582,6 @@ button.gu-switch:before{content:"";position:absolute;inset:-8px -4px}
 .gu-hi img{width:92px;height:92px;object-fit:contain;flex:none}
 .gu-hi div{background:#fff;border-radius:18px 18px 18px 4px;padding:10px 14px;font-size:15px;line-height:1.35;box-shadow:0 6px 18px rgba(59,49,64,.06);margin-bottom:30px}
 .gu-big{font:800 30px/1.08 var(--f-display);margin:4px 0 14px;color:var(--jb-ink)}
-
-.gu-who{position:relative;height:132px;background:#fff;border:2px solid var(--jb-line-v);border-radius:18px;display:flex;align-items:flex-end;justify-content:center;padding:0;overflow:hidden;color:inherit}
-.gu-who::before{content:"";position:absolute;left:50%;bottom:8px;width:96px;height:96px;margin-left:-48px;border-radius:50%;background:var(--tint)}
-.gu-who img{position:relative;height:112px;width:auto;margin-bottom:6px}
-.gu-who[aria-pressed=true]{border:3px solid var(--jb-violet)}
-.gu-who .tick{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;background:var(--jb-violet);display:none;place-items:center}
-.gu-who[aria-pressed=true] .tick{display:grid}
-.gu-whos{display:flex;gap:8px;flex:none}
-.gu-whoh{position:relative;width:48px;height:48px;border-radius:50%;border:2px solid var(--jb-line-v);background:var(--tint);padding:0;overflow:hidden}
-.gu-whoh[aria-pressed=true]{border:3px solid var(--jb-violet)}
-.gu-whoh img{width:100%;height:100%;object-fit:cover;object-position:50% 8%;transform:scale(1.5);transform-origin:50% 12%}
 .gu-pair{display:flex;gap:10px}.gu-pair>*{flex:1;min-width:0}
 button.gu-in{text-align:left;font-family:inherit}
 select.gu-in{-webkit-appearance:none;appearance:none}
@@ -2124,7 +2113,7 @@ select.gu-in{-webkit-appearance:none;appearance:none}
         window.__logoSrc = '';
     }
     var signedIn = true;
-    var FRIENDS10 = [['ube', 'Ube Ube'], ['hamster', 'Pudding Hamster'], ['bunny', 'Macaron Bunny'], ['chick', 'Egg-Tart Chick'], ['puppy', 'Mochi Puppy'],
+    var FRIENDS10 = [['girl', 'Girl'], ['boy', 'Boy'], ['ube', 'Ube Ube'], ['hamster', 'Pudding Hamster'], ['bunny', 'Macaron Bunny'], ['chick', 'Egg-Tart Chick'], ['puppy', 'Mochi Puppy'],
         ['frog', 'Matcha Frog'], ['kitty', 'Hot Dog Kitty'], ['pengy', 'Pengy'], ['taiyaki', 'Taiyaki Goldfish'], ['bird', 'Boba Bird']];
     var GRADES = [[0, 'K', 'Kindergarten'], [1, '1st', '1st grade'], [2, '2nd', '2nd grade'], [3, '3rd', '3rd grade'], [4, '4th', '4th grade'], [5, '5th', '5th grade']];
     var nameOf = function (c) { for (var i = 0; i < FRIENDS10.length; i++)
@@ -3195,7 +3184,7 @@ select.gu-in{-webkit-appearance:none;appearance:none}
     };
     window.addEventListener('error', function (e) { reportProblem('error: ' + e.message + ' @' + e.lineno + ':' + e.colno + ' ' + ((e.error && e.error.stack) || '').slice(0, 400)); });
     window.addEventListener('unhandledrejection', function (e) { var r = e.reason; reportProblem('promise: ' + ((r && (r.stack || r.message)) || r)); });
-    var BUILD = '20261204-035338';
+    var BUILD = '20261204-035632';
     reportProblem('opened build ' + BUILD + ' ' + navigator.userAgent + ' ' + innerWidth + 'x' + innerHeight);
     function checkForUpdate() {
         try {
@@ -3232,7 +3221,7 @@ const STEP_LIBRARY = {
 };
 const EMPTY_FAMILY = {
     v: 1,
-    child: { grade: null, walker: null },
+    child: { grade: null },
     schoolDays: [1, 2, 3, 4, 5],
     leaveTime: null,
     bedtime: { school: '20:30', weekend: '21:00' },
@@ -3930,8 +3919,6 @@ const bootApp = () => {
                 fam.weather = set.weatherCity;
         }
         ['brushSeconds', 'brushChosen', 'leaveTime', 'weatherCity'].forEach(k => { delete set[k]; });
-        if (fam.child.walker !== 'boy' && fam.child.walker !== 'girl')
-            fam.child.walker = fam.setupDone === true && !(have && have.child && have.child.walker === null) ? 'girl' : null;
         fam.ownSteps ||= {};
         fam.routines ||= base.routines;
         fam.specials ||= base.specials;
@@ -3947,8 +3934,22 @@ const bootApp = () => {
             fam.setupDone = true;
         return fam;
     };
+    const accountGrade = () => {
+        try {
+            const A = window.UbeAccounts, id = A && A.active(), c = id && (A.children() || []).filter(x => x.id === id)[0];
+            return c && Number.isInteger(c.grade) && c.grade >= 0 && c.grade <= 5 ? c.grade : null;
+        }
+        catch (e) {
+            return null;
+        }
+    };
     const hadFamily = !!(state.family && state.family.v);
     state.family = buildFamily();
+    {
+        const g = accountGrade();
+        if (g !== null)
+            state.family.child.grade = g;
+    }
     {
         const clean = cleanSave(state);
         if (clean)
@@ -4186,24 +4187,32 @@ const bootApp = () => {
     const stepIdle = (step, done) => step.type === 'tv' && !done.has(step.id) && !tvAvailable();
     const brushed = key => { const r = peekRecord(key); return { am: r.morning.includes('brush-am'), pm: r.evening.includes('brush-pm') }; };
     const artSrc = name => (window.ART && ART[name === 'girl-cheer' ? walkerArt(name) : name]) || '';
-    const walkerArt = name => {
-        if (state.family && !state.family.child.walker)
-            return name === 'girl' ? 'ube' : name === 'girl-cheer' ? 'ube-cheer' : name;
-        const boy = name === 'girl' ? 'boy' : name === 'girl-cheer' ? 'boy-cheer' : null;
-        return boy && state.family && state.family.child.walker === 'boy' && window.ART && ART[boy] ? boy : name;
+    const WALKER_KINDS = { girl: { art: 'girl', cheer: 'girl-cheer', alt: 'A girl in a pink dress with a backpack' }, boy: { art: 'boy', cheer: 'boy-cheer', alt: 'A boy in a blue shirt with a backpack' } };
+    const walkerKind = k => WALKER_KINDS[k] || (Object.prototype.hasOwnProperty.call(FRIENDS, k) ? { art: FRIENDS[k].art, cheer: FRIENDS[k].cheer, alt: k === 'ube' ? 'Ube Ube, a purple cat in an ice cream cone' : FRIENDS[k].name + ', a friend from Ube Ube City' } : null);
+    const playingCharacter = () => {
+        try {
+            const A = window.UbeAccounts, id = A && A.active(), c = id && (A.children() || []).filter(x => x.id === id)[0];
+            return c && walkerKind(c.character) ? c.character : 'ube';
+        }
+        catch (e) {
+            return 'ube';
+        }
     };
+    const walkerArt = name => { const k = walkerKind(playingCharacter()); return name === 'girl' ? k.art : name === 'girl-cheer' ? k.cheer : name; };
+    const walkerAlt = () => walkerKind(playingCharacter()).alt;
     document.querySelectorAll('[data-art]').forEach(el => el.src = artSrc(el.dataset.art));
-    const WALKER_ALT = { null: 'Ube Ube, a purple cat in an ice cream cone', girl: 'A girl in a pink dress with a backpack', boy: 'A boy in a blue shirt with a backpack' };
     function applyWalker() {
-        document.querySelectorAll('[data-walker]').forEach(el => { el.src = artSrc(walkerArt(el.dataset.walker)); el.alt = el.alt ? WALKER_ALT[family().child.walker] : ''; });
+        cityStepOff();
+        cityWalkerSize();
+        document.querySelectorAll('[data-walker]').forEach(el => { el.src = artSrc(walkerArt(el.dataset.walker)); el.alt = el.alt ? walkerAlt() : ''; });
         if (city.jo) {
             const i = city.jo.querySelector('img');
             i.src = artSrc(walkerArt('girl'));
-            i.alt = WALKER_ALT[family().child.walker];
+            i.alt = walkerAlt();
         }
     }
     document.querySelectorAll('[data-walker]').forEach(el => { el.src = artSrc(walkerArt(el.dataset.walker)); if (el.alt)
-        el.alt = WALKER_ALT[family().child.walker]; });
+        el.alt = walkerAlt(); });
     const artFor = step => step.art || FRIENDS[step.host].art;
     globalThis.__ubeSound ||= { q: [], note(k, d) { if (this.q.length < 60)
             this.q.push(['note', k, d]); }, reg(l, g) { this.q.push(['reg', l, g]); } };
@@ -5109,7 +5118,7 @@ const bootApp = () => {
         ['low4', 'low3'], ['low3', 'low2'], ['low2', 'low1'], ['low1', 'smallLow'], ['smallLow', 'smallTop'], ['smallTop', 'left2'], ['left2', 'bobaDoor'],
         ['left2', 'left1'], ['left1', 'top1'], ['right3', 'stones1'], ['stones1', 'stones'], ['stones', 'vetDoor']];
     CITY_SEGS.forEach(([a, b]) => { (CITY_NEAR[a] ||= []).push(b); (CITY_NEAR[b] ||= []).push(a); });
-    const city = { built: false, at: 'bowDoor', pos: CITY_NODES.bowDoor.slice(), walking: false, scale: 1, cam: { x: 0, y: 0 }, moved: false, jo: null, target: null, leg: null, steer: null, ring: null, friends: [], lastHop: null };
+    const city = { built: false, at: 'bowDoor', pos: CITY_NODES.bowDoor.slice(), walking: false, walkH: 112, scale: 1, cam: { x: 0, y: 0 }, moved: false, jo: null, target: null, leg: null, steer: null, ring: null, friends: [], lastHop: null };
     const CITY_DOME = [636, 306, 158, 140];
     const cityDepth = y => city.jo.classList.toggle('behind', y < CITY_DOME[1] + CITY_DOME[3]);
     const cityPct = (x, y) => `left:${x / CITY_W * 100}%;top:${y / CITY_H * 100}%`;
@@ -5213,7 +5222,7 @@ const bootApp = () => {
                 tagEl.classList.toggle('has-new', newSticker);
         }
         city.badge = add(`<div class="city-badge" style="${cityPct(1325, 190)}" hidden></div>`);
-        const friend = (art, [x, y], h, delay) => { const f = add(`<div class="city-who idle" style="${cityPct(x, y)};height:${h / CITY_H * 100}%"><img alt="" style="animation-delay:${delay}s"></div>`); f.querySelector('img').src = artSrc(art); city.friends.push({ el: f, x, y }); return f; };
+        const friend = (art, [x, y], h, delay) => { const f = add(`<div class="city-who idle" style="${cityPct(x, y)};height:${h / CITY_H * 100}%"><img alt="" style="animation-delay:${delay}s"></div>`); f.querySelector('img').src = artSrc(art); city.friends.push({ el: f, x, y, id: art, h }); return f; };
         friend('hamster', [580, 365], 66, 0);
         friend('bunny', [800, 300], 62, .4);
         friend('taiyaki', [1050, 335], 56, .8);
@@ -5224,8 +5233,10 @@ const bootApp = () => {
         ube.style.pointerEvents = 'auto';
         ube.style.cursor = 'pointer';
         ube.onclick = e => { e.stopPropagation(); wakeAudio(); tune(SOUNDS.tap); speak('Hi! Where shall we go?', null, { quiet: true, who: 'ube' }); };
-        city.jo = add(`<div class="city-who" id="cityJo" style="${cityPct(...city.pos)};height:${112 / CITY_H * 100}%"><img alt="${WALKER_ALT[family().child.walker]}"></div>`);
+        city.jo = add(`<div class="city-who" id="cityJo" style="${cityPct(...city.pos)};height:${cityWalkerH() / CITY_H * 100}%"><img alt="${walkerAlt()}"></div>`);
+        city.walkH = cityWalkerH();
         city.jo.querySelector('img').src = artSrc(walkerArt('girl'));
+        cityStepOff();
         cityDepth(city.pos[1]);
         const view = $('#cityView');
         let drag = null;
@@ -5341,7 +5352,7 @@ const bootApp = () => {
         const card = $('#cityCard');
         if (card && card.classList.contains('on')) {
             const vt = $('#cityView').getBoundingClientRect().top, cardTop = $('#city').getBoundingClientRect().top + card.offsetTop;
-            city.cam.y = (cardTop - vt) / 2 - (y - 56) * city.scale;
+            city.cam.y = (cardTop - vt) / 2 - (y - city.walkH / 2) * city.scale;
         }
         cityClamp();
         cityApply(smooth);
@@ -5394,10 +5405,28 @@ const bootApp = () => {
         r.el.remove();
         city.ring = null;
     } }
+    const WALKER_NO_FRIEND_H = { kitty: 80.6, pengy: 72.8, bird: 72.8 };
+    function cityWalkerH() {
+        const c = playingCharacter();
+        if (c === 'girl' || c === 'boy')
+            return 112;
+        if (WALKER_NO_FRIEND_H[c])
+            return WALKER_NO_FRIEND_H[c];
+        const fr = city.friends.filter(x => x.id === c)[0];
+        return fr ? fr.h * 1.3 : 112;
+    }
+    function cityWalkerSize() { city.walkH = cityWalkerH(); if (city.jo)
+        city.jo.style.height = city.walkH / CITY_H * 100 + '%'; }
+    function cityStepOff() { const me = playingCharacter(); for (const fr of city.friends) {
+        fr.off = fr.id === me;
+        fr.el.style.display = fr.off ? 'none' : '';
+    } }
     function cityHop() {
         let best = null;
         const wj = (city.jo.offsetWidth / city.scale) || 70;
         for (const f of city.friends) {
+            if (f.off)
+                continue;
             const d = cityGap(city.pos[0], city.pos[1], f, wj);
             if (d <= 60 && f !== city.lastHop && (!best || d < best.d))
                 best = { f, d };
@@ -5426,13 +5455,13 @@ const bootApp = () => {
     }
     function cityGap(x, y, f, wj) {
         const fw = f.el.offsetWidth / city.scale, fh = f.el.offsetHeight / city.scale;
-        const gx = Math.max(0, Math.abs(x - f.x) - (wj + fw) / 2), gy = Math.max(0, Math.abs((y - 56) - (f.y - fh / 2)) - (112 + fh) / 2);
+        const gx = Math.max(0, Math.abs(x - f.x) - (wj + fw) / 2), gy = Math.max(0, Math.abs((y - city.walkH / 2) - (f.y - fh / 2)) - (city.walkH + fh) / 2);
         return Math.hypot(gx, gy);
     }
     function cityTrim(route) {
         if (route.length < 2)
             return route;
-        const wj = (city.jo.offsetWidth / city.scale) || 70, clear = ([x, y]) => city.friends.every(f => cityGap(x, y, f, wj) >= 8);
+        const wj = (city.jo.offsetWidth / city.scale) || 70, clear = ([x, y]) => city.friends.every(f => f.off || cityGap(x, y, f, wj) >= 8);
         if (clear(route[route.length - 1]))
             return route;
         const lens = [];
@@ -5779,6 +5808,14 @@ const bootApp = () => {
     }
     function renderCity() {
         buildCity();
+        {
+            const g = accountGrade();
+            if (g !== null && family().child.grade !== g) {
+                family().child.grade = g;
+                save();
+            }
+        }
+        applyWalker();
         if (CITY.home.tagEl && CITY.home.tagEl.textContent !== CITY.home.name) {
             CITY.home.tagEl.textContent = CITY.home.name;
             CITY.home.spot.setAttribute('aria-label', CITY.home.name);
@@ -8890,7 +8927,7 @@ const bootApp = () => {
       <div class="gu-grp">${window.UbeAccounts ? `<button class="gu-row" data-act="open-week"><span class="gu-face gu-tvface" style="background:#F4EFF8;color:var(--jb-violet-deep)">${ico('house')}</span><span class="t">This week<small>How the week went, and the weekly email</small></span>${GU_CHEV}</button>` : ''}<button class="gu-row" data-act="open-doing"><span class="gu-face gu-tvface" style="background:#E2F1FA;color:#4f88b2;border-color:#DCEAF5">${ico('chart-line')}</span><span class="t">Learning<small>${guEsc(guWeekLine())}</small></span>${GU_CHEV}</button></div>
       <div class="gu-lbl">Your child</div>
       <div class="gu-grp">
-        <button class="gu-row" data-act="open-day">${guFace('ube', 'pink')}<span class="t">About your child<small>Grade, character, school days, bedtime</small></span>${GU_CHEV}</button>
+        <button class="gu-row" data-act="open-day">${guFace('ube', 'pink')}<span class="t">About your child<small>School days, bedtime</small></span>${GU_CHEV}</button>
         <button class="gu-row" data-act="open-routines">${guFace('bunny')}<span class="t">Routines<small>${f.routines.morning.filter(e => stepFrom(e.id, false)).length} morning steps · ${f.routines.evening.filter(e => stepFrom(e.id, false)).length} evening steps</small></span>${GU_CHEV}</button>
         <button class="gu-row" data-act="open-school">${guFace('ube', 'blue')}<span class="t">School week<small>${guEsc(f.specials.map(sp => specialFrom(sp).name).join(', ') || 'No specials yet')}</small></span>${GU_CHEV}</button>
         <button class="gu-row" data-act="open-tv"><span class="gu-face gu-tvface">${ico('tv', { fill: 'lilac' })}</span><span class="t">TV time<small>${f.tv.on ? `${tvWorthText(f.tv.perStar)} for each star` : 'Off'}</small></span>${GU_CHEV}</button>
@@ -9256,8 +9293,6 @@ const bootApp = () => {
         const wxHtml = wxFieldHtml(true);
         $('#guDay').innerHTML = guNav('About your child') + `
       <div class="gu-grp">
-        <label class="gu-row"><span class="t">Grade<small>where the games’ learning starts</small></span><select class="gu-vin" id="guGrade" aria-label="Grade"><option value="">Not set</option>${GU_GRADES.map(g => `<option value="${g[0]}"${f.child.grade === g[0] ? ' selected' : ''}>${g[1]}</option>`).join('')}</select></label>
-        ${guWhoShown() ? `<div class="gu-row"><span class="t">Walks the city<small>${f.child.walker ? 'who walks around and says hello' : 'Not picked yet'}</small></span><span class="gu-whos">${guWhoHeads(f.child.walker)}</span></div>` : ''}
       </div>
       <div class="gu-lbl">School days</div>
       <div class="gu-grp">
@@ -9421,7 +9456,7 @@ const bootApp = () => {
         }, failed, { timeout: 20000, maximumAge: 600000 });
     }
     function guCommit(msg, mutate, gave = 0) {
-        const f = family(), snap = JSON.stringify({ routines: f.routines, ownSteps: f.ownSteps, specials: f.specials, languages: f.languages, tv: f.tv, walker: f.child.walker, gave });
+        const f = family(), snap = JSON.stringify({ routines: f.routines, ownSteps: f.ownSteps, specials: f.specials, languages: f.languages, tv: f.tv, gave });
         mutate();
         save();
         guUndoSnap = snap;
@@ -9446,10 +9481,6 @@ const bootApp = () => {
         family().specials = s.specials;
         family().languages = s.languages;
         family().tv = s.tv;
-        if ('walker' in s) {
-            family().child.walker = s.walker;
-            applyWalker();
-        }
         if (s.gave)
             tvGive(-s.gave);
         save();
@@ -9775,13 +9806,6 @@ const bootApp = () => {
                 save();
                 renderGuDay();
                 break;
-            case 'walker': {
-                const w = v === 'boy' ? 'boy' : 'girl';
-                if (w !== f.child.walker)
-                    guCommit('Changed who walks the city', () => { f.child.walker = w; });
-                applyWalker();
-                break;
-            }
             case 'brush':
                 f.brushSeconds = +el.dataset.sec;
                 save();
@@ -9934,10 +9958,6 @@ const bootApp = () => {
     });
     guRoot.addEventListener('change', e => {
         const f = family();
-        if (e.target.id === 'guGrade') {
-            f.child.grade = e.target.value === '' ? null : +e.target.value;
-            save();
-        }
     });
     $('#guSheet').addEventListener('change', e => {
         if (e.target.id !== 'guSName')
@@ -9965,15 +9985,11 @@ const bootApp = () => {
             ownNameCount('guSpBringCount', e.target.value.length);
         }
     });
-    let suDraft = null, suOpen = null, suStage = 'form', suWhoNag = false;
+    let suDraft = null, suOpen = null, suStage = 'form';
     const suTimes = {
         leave: { ...GU_TIMES.leave, get: () => suDraft.leaveTime, set: v => { suDraft.leaveTime = v; } },
         bed: { ...GU_TIMES.bedSchool, label: 'Bedtime', get: () => suDraft.bed, set: v => { suDraft.bed = v; } }
     };
-    const guWhoShown = () => true;
-    const WHO_TINT = { girl: '#FDF0F4', boy: '#E2F1FA' };
-    const guWhoTiles = cur => ['girl', 'boy'].map(w => `<button type="button" class="gu-who" data-act="%s" data-v="${w}" aria-pressed="${cur === w}" style="--tint:${WHO_TINT[w]}"><img src="${artSrc(w === 'boy' && window.ART && ART.boy ? 'boy' : 'girl')}" alt="${WALKER_ALT[w]}"><span class="tick"><svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.3l2.4 2.4 4.6-5"/></svg></span></button>`).join('');
-    const guWhoHeads = cur => ['girl', 'boy'].map(w => `<button type="button" class="gu-whoh" data-act="walker" data-v="${w}" aria-pressed="${cur === w}" style="--tint:${WHO_TINT[w]}"><img src="${artSrc(w === 'boy' && window.ART && ART.boy ? 'boy' : 'girl')}" alt="${WALKER_ALT[w]}"></button>`).join('');
     function renderSetup() {
         const d = suDraft;
         const tbtn = k => { const c = suTimes[k], cur = c.get(); return `<div class="gu-field"><span class="gl">${c.label}</span><button class="gu-in" data-act="su-time" data-k="${k}" aria-expanded="${suOpen === k}">${cur ? guClock(cur) : 'Not set'}</button></div>`; };
@@ -9996,8 +10012,6 @@ const bootApp = () => {
       <div class="gu-skip"><button data-act="su-notnow">Not now</button></div>
       <div class="gu-hi"><img src="${artSrc('ube-cheer')}" alt="Ube Ube waving"><div>Hi! A few quick questions and your child’s day is ready.</div></div>
       <h1 class="gu-big">About your child</h1>
-      <div class="gu-field"><label for="suGrade">Grade</label><select class="gu-in" id="suGrade"><option value="">Not set</option>${GU_GRADES.map(g => `<option value="${g[0]}"${d.grade === g[0] ? ' selected' : ''}>${g[1]}</option>`).join('')}</select></div>
-      ${guWhoShown() ? `<div class="gu-field" id="suWho"><span class="gl">Who walks the city?</span><div class="gu-pair">${guWhoTiles(d.walker).replace(/data-act="%s"/g, 'data-act="su-who"')}</div><p class="gu-hint"${suWhoNag ? ' style="color:var(--jb-pink-deep);font-weight:700"' : ''}>${suWhoNag ? 'Pick who walks the city first.' : 'Walks around the city and says hello at home. Change it any time.'}</p></div>` : ''}
       <div class="gu-field"><span class="gl">School days</span><div class="gu-grp pad">${guPickDots(new Set(d.schoolDays), 'su-sd')}</div></div>
       <div class="gu-pair">${tbtn('leave')}${tbtn('bed')}</div>
       ${stepper}
@@ -10009,8 +10023,7 @@ const bootApp = () => {
     </div>`;
     }
     function openSetup() {
-        suDraft = { grade: null, schoolDays: [1, 2, 3, 4, 5], leaveTime: null, bed: EMPTY_FAMILY.bedtime.school, walker: family().child.walker, weather: null };
-        suWhoNag = false;
+        suDraft = { schoolDays: [1, 2, 3, 4, 5], leaveTime: null, bed: EMPTY_FAMILY.bedtime.school, weather: null };
         suOpen = null;
         suStage = 'form';
         guWxEdit = false;
@@ -10021,8 +10034,6 @@ const bootApp = () => {
     function closeSetup(makeIt) {
         const f = family(), d = suDraft;
         if (makeIt) {
-            f.child.grade = d.grade;
-            f.child.walker = d.walker === 'boy' ? 'boy' : 'girl';
             f.schoolDays = d.schoolDays.slice();
             f.leaveTime = d.leaveTime;
             f.bedtime.school = d.bed;
@@ -10079,25 +10090,12 @@ const bootApp = () => {
         else if (a === 'su-skip')
             closeSetup(false);
         else if (a === 'su-make') {
-            if (!d.walker) {
-                suWhoNag = true;
-                renderSetup();
-                const w = $('#suWho');
-                if (w)
-                    w.scrollIntoView({ block: 'center', behavior: 'smooth' });
-            }
-            else
-                closeSetup(true);
+            closeSetup(true);
         }
         else if (a === 'su-done')
             finishSetup('done');
         else if (a === 'su-later')
             finishSetup('later');
-        else if (a === 'su-who') {
-            d.walker = el.dataset.v === 'boy' ? 'boy' : 'girl';
-            suWhoNag = false;
-            renderSetup();
-        }
         else if (a === 'su-time') {
             suOpen = suOpen === el.dataset.k ? null : el.dataset.k;
             renderSetup();
@@ -10134,8 +10132,6 @@ const bootApp = () => {
         const d = suDraft;
         if (!d)
             return;
-        if (e.target.id === 'suGrade')
-            d.grade = e.target.value === '' ? null : +e.target.value;
     });
     let guDrag = null;
     const guMoveDrag = y => {
@@ -10290,7 +10286,7 @@ document.addEventListener('DOMContentLoaded', () => { if (window.__acctHold)
 else
     bootApp(); });
 </script>
-<script>__boot(0.37)</script>
+<script>__boot(0.36)</script>
 <script>
 
 window.PACKS={"base":"packs/","files":["2a95ac86bf69bbf65c22.bin","0a874d6b45b11e594faf.bin","0006d2a0a423339baf98.bin","5d13c20f6ad40a19183c.bin","293997f9482130dba3cb.bin","166f90f8c249382fbcd2.bin","a8133768ae32cf980620.bin","1c0ddfae84106922a50f.bin","937343fad5cab40f432f.bin","bab738700eb5072f97af.bin","cf515804294036311a29.bin","2e2b8eebd39a0db13479.bin","8ec9d0536eb92ee1c8a7.bin","026ad1fc1da2403da64a.bin","456dba27e7bea197aa9a.bin","f1680522dcff1c129701.bin","9ac5c2aeae579c8decd8.bin","ec1623626bccb71f71d7.bin","5ad7ee0868787cebc4a3.bin","c3c2020066f5c16e3e3a.bin","9c5a779646afdfe89e6d.bin","49a64675d571fbc3c077.bin","ffae6c8bbef52a04ee0a.bin","d1251c766a2a117235bd.bin","0792148fd7e189d2e7f7.bin","33cf8829c657de26dc90.bin","181cf4201d16fe1c0c59.bin","53e7e3f30a829c979475.bin","a18e69a52ad2caf6145e.bin","b81516b66ad147e9b2fe.bin","3af7463ebac67b5463a8.bin","6bc19db5e1b88856563c.bin","5727aed7245daf11833b.bin","c863e737f82c17ce154c.bin","9282c90dd3d03e4dd036.bin","83da8eae51572543d105.bin","34b362e4ceaa8b261a87.bin","88bca8ed07f624f590e2.bin","3fccb003824b5e271b23.bin","a4dd4b26eed125164a8a.bin","4ffc450f0c81f3ca864a.bin","8781dc1a3606aa15a67d.bin","63dc1b9929d1f6f02ade.bin","c125b35b06428e4d21d1.bin","6377bd30d1069e0312cd.bin","817676199c7634ceb15c.bin","e72dcbc40b555457e10d.bin","35c8d23fb57093e2d2f8.bin","5e3de3e3f5e10c1d7f8d.bin","c2ccb6379f439816b5e8.bin","351b4e33705ded3535ed.bin","d814c8815d1596b37c1a.bin","fd1e249127c80d1a85b5.bin","39f66152a2d78e8ab9e0.bin","2a0d9400994610a10ee7.bin","6f11688f4515e7705d78.bin","9bb0ebd7de518cb26e03.bin","a838ec418d9fea00d2b6.bin","294fa835cecd865a106d.bin","be9fa1b9946ebd755158.bin","3c86f72d375412c0ae85.bin","2bf1992aba3ad0fb1917.bin","8f667dd06bfe430d0465.bin","70ceaaa637a088578724.bin","feb8ca12e3134e60a2d9.bin","d727f30ed1a253515224.bin","3d58061d2162b73ceef8.bin","e14f4cce2bb47fb3e80a.bin","37c5ac7e3004ef34ebfc.bin","5ed8eb6035f0604d826e.bin","bc4b578b2b2e9f9597ec.bin","29d04b8a894ecdb3af71.bin","276ae3f1876ce4be7986.bin","4740c57a0a746459063c.bin","625eef4de13c05af2378.bin","0fc73352ef59a3e1cbe1.bin","a02718717360524df4d5.bin","bf995c2903d0394cb9bb.bin","0ab079728932abd7f5ca.bin","7802244fe527013e25d9.bin","27006c405e35cbe09d6c.bin","56770778b7f899c5c94b.bin","4b44e642665694964605.bin","0b74fda2505758df01a8.bin"]};
