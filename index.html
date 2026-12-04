@@ -222,6 +222,8 @@ img{display:block;max-width:100%;user-select:none;-webkit-user-drag:none}
 @media (max-width:699px){#home.talk-stack .talk-card{margin-bottom:12px}}
 
 .screen.talk-stack:not(#home)>.talk-card{margin-bottom:12px}
+
+#grownups.gu-room.talk-stack>.talk-card{margin-bottom:calc(12px + 14px + env(safe-area-inset-top))}
 #step .topbar.talk-row{flex-wrap:wrap;row-gap:12px}
 #step .topbar.talk-row .step-dots{order:2;flex:0 0 100%;justify-content:center}
 #step .topbar.talk-row #stepPill{display:none}
@@ -3184,7 +3186,7 @@ select.gu-in{-webkit-appearance:none;appearance:none}
     };
     window.addEventListener('error', function (e) { reportProblem('error: ' + e.message + ' @' + e.lineno + ':' + e.colno + ' ' + ((e.error && e.error.stack) || '').slice(0, 400)); });
     window.addEventListener('unhandledrejection', function (e) { var r = e.reason; reportProblem('promise: ' + ((r && (r.stack || r.message)) || r)); });
-    var BUILD = '20261204-041301';
+    var BUILD = '20261204-041528';
     reportProblem('opened build ' + BUILD + ' ' + navigator.userAgent + ' ' + innerWidth + 'x' + innerHeight);
     function checkForUpdate() {
         try {
@@ -4866,7 +4868,7 @@ const bootApp = () => {
                 card.style.top = Math.max(bar.getBoundingClientRect().bottom, setupBottom) + 12 + 'px';
             }
             else {
-                const under = matchMedia('(orientation:portrait)').matches ? $('#backBtn').getBoundingClientRect().bottom + 8 : bar.getBoundingClientRect().bottom + 12;
+                const under = matchMedia('(orientation:portrait)').matches ? $('#backBtn').getBoundingClientRect().bottom + 12 : bar.getBoundingClientRect().bottom + 12;
                 card.style.marginTop = Math.max(0, under - card.getBoundingClientRect().top) + 'px';
             }
         }
@@ -8735,6 +8737,8 @@ const bootApp = () => {
             $('#grownups').classList.add('gu-room');
             guReset();
             renderSettings();
+            if (tc.shown)
+                talkPlace();
             const next = afterGate;
             afterGate = null;
             if (next)
