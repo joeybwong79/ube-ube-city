@@ -1458,12 +1458,13 @@ button.gu-switch:before{content:"";position:absolute;inset:-8px -4px}
 .gw-top h1{flex:1;margin:0 56px 0 0;text-align:center;font:600 20px/1.05 var(--f-ui);color:var(--jb-muted)}
 .gw-title{font:800 34px/1.05 var(--f-display);color:var(--jb-violet-deep);margin:6px 6px 0}
 .gw-dates{font:400 15px/1.3 var(--f-ui);color:var(--jb-muted);margin:2px 6px 0}
-.gw-kids{display:flex;gap:6px;margin:8px -4px 6px;overflow-x:auto;padding:4px;-webkit-overflow-scrolling:touch}
+.gw-kids{display:flex;align-items:flex-start;gap:6px;margin:8px -4px 6px;overflow-x:auto;padding:4px;-webkit-overflow-scrolling:touch}
 .gw-kt{width:84px;flex:none;text-align:center;font:600 13px/1.15 var(--f-ui);color:var(--jb-muted);border:0;background:none;padding:0;min-height:44px}
 .gw-kt .f{width:58px;height:58px;border-radius:50%;background:var(--jb-violet-tint);margin:0 auto 4px;overflow:hidden;display:grid;place-items:end center;border:3px solid transparent}
 .gw-kt .f img{height:50px;margin-bottom:-2px}
 .gw-kt.on .f{border-color:var(--jb-violet);background:#fff}
 .gw-kt.on{color:var(--jb-violet-deep)}
+.gw-kt small{display:block;font:400 11.5px/1.15 var(--f-ui);color:var(--jb-soft)}
 .gw-news{display:flex;align-items:center;gap:12px;padding:12px 14px;margin-top:14px}
 .gw-news .f{width:40px;height:40px;border-radius:50%;background:var(--jb-violet-tint);overflow:hidden;display:grid;place-items:end center;flex:none}
 .gw-news .f img{height:38px}
@@ -1655,6 +1656,8 @@ select.gu-in{-webkit-appearance:none;appearance:none}
 #acct .ac-pick .on{border-color:var(--jb-violet);background:var(--jb-violet-tint);color:var(--jb-violet-deep);box-shadow:0 0 0 3px rgba(139,111,192,.2)}
 #acct .ac-pick .on::after{content:"";position:absolute;right:6px;top:6px;width:24px;height:24px;border-radius:50%;background:var(--jb-violet) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/15px no-repeat}
 #acct .ac-pick .taken{opacity:.42;cursor:default}
+#acct .ac-tick{flex:none;width:28px;display:grid;place-items:center;color:var(--jb-violet-deep)}
+#acct .ac-tick .ac-ico{width:24px;height:24px}
 #acct .ac-pick .taken u{display:block;text-decoration:none;font-size:12px;color:var(--jb-soft)}
 #acct .ac-chips{display:flex;flex-wrap:wrap;gap:8px}
 #acct .ac-chip{border:2px solid var(--jb-line-v);background:#fff;border-radius:999px;padding:9px 14px;font-weight:600;font-size:15px;color:var(--jb-violet-deep);min-height:44px;display:flex;align-items:center}
@@ -1955,6 +1958,7 @@ select.gu-in{-webkit-appearance:none;appearance:none}
     <div class="settings" id="settings" hidden>
       <div class="gu" id="guHomeBox"></div>
       <div class="gu gu-view" id="guDay"></div>
+      <div class="gu gu-view" id="guWx"></div>
       <div class="gu gu-view" id="guRoutines"></div>
       <div class="gu gu-view" id="guOwn"></div>
       <div class="gu gu-view" id="guSchool"></div>
@@ -2127,7 +2131,7 @@ select.gu-in{-webkit-appearance:none;appearance:none}
     var art = function (n) { return (window.ART && window.ART[n]) || ('art/' + n + (n === 'kitty' ? '.webp' : '.png')); };
     var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
     var ICO = {
-        left: '<path d="m15 18-6-6 6-6"/>', mail: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>', plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
+        left: '<path d="m15 18-6-6 6-6"/>', check: '<path d="M20 6 9 17l-5-5"/>', mail: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>', plus: '<path d="M5 12h14"/><path d="M12 5v14"/>',
         bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
         tablet: '<rect width="16" height="20" x="4" y="2" rx="2"/><path d="M12 18h.01"/>', phone: '<rect width="14" height="20" x="5" y="2" rx="2"/><path d="M12 18h.01"/>',
         trash: '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
@@ -2342,7 +2346,15 @@ select.gu-in{-webkit-appearance:none;appearance:none}
         }).join('') + '</div>';
     }
     function childForm(opt) {
-        var first = !!opt.first, taken = opt.taken || [], st = { c: null, g: opt.grade === undefined ? null : opt.grade }, nag = null;
+        var first = !!opt.first, taken = opt.taken || [], sibs = opt.siblings || [], st = { c: null, g: opt.grade === undefined ? null : opt.grade, s: sibs.length ? sibs[0].id : null }, nag = null;
+        var startHtml = function () {
+            if (!sibs.length)
+                return '';
+            var tick = function (on) { return on ? '<span class="ac-tick" aria-label="chosen">' + ico('check') + '</span>' : ''; };
+            return '<div class="ac-gl">Start with</div><div class="gu-grp" id="acStart">' + sibs.map(function (x) {
+                return '<button type="button" class="gu-row" data-s="' + esc(x.id) + '" aria-pressed="' + (st.s === x.id) + '"><span class="ac-face"><img src="' + art(x.character) + '" alt=""></span><span class="t">' + esc(x.name) + '\u2019s settings<small>routines, school days, bedtime, TV time</small></span>' + tick(st.s === x.id) + '</button>';
+            }).join('') + '<button type="button" class="gu-row" data-s="usual" aria-pressed="' + (st.s === 'usual') + '">' + rowIcon('plus') + '<span class="t">The usual start<small>the app\u2019s own routines, changed later</small></span>' + tick(st.s === 'usual') + '</button></div>';
+        };
         return new Promise(function (resolve) {
             var render = function () {
                 var ready = st.c !== null && st.g !== null;
@@ -2352,7 +2364,7 @@ select.gu-in{-webkit-appearance:none;appearance:none}
                     '<div class="ac-gl">The character</div>' + pickerHtml(st.c, taken) +
                     '<p class="ac-hint' + (nag === 'c' ? ' nag' : '') + '">This is how your child finds their own game in "Who\'s playing?". We keep no name, birthday or photo. ' + PRIVACY + '</p>' +
                     '<div class="ac-gl">School grade</div>' + gradesHtml(st.g) +
-                    '<p class="ac-hint' + (nag === 'g' ? ' nag' : '') + '" id="acGradeHint">So the questions fit. Change it any time.</p>' +
+                    '<p class="ac-hint' + (nag === 'g' ? ' nag' : '') + '" id="acGradeHint">So the questions fit. Change it any time.</p>' + startHtml() +
                     '<button type="button" class="ac-solid' + (ready ? '' : ' off') + '" data-a="go"' + (ready ? '' : ' aria-disabled="true"') + '>' + (first ? 'Start playing' : 'Add') + '</button></div>');
             };
             root.onclick = function (e) {
@@ -2369,6 +2381,12 @@ select.gu-in{-webkit-appearance:none;appearance:none}
                     nag = null;
                     render();
                 }
+                else if (b.dataset.s) {
+                    var y = root.scrollTop;
+                    st.s = b.dataset.s;
+                    render();
+                    root.scrollTop = y;
+                }
                 else if (b.dataset.a === 'back') {
                     root.onclick = null;
                     resolve(null);
@@ -2383,7 +2401,7 @@ select.gu-in{-webkit-appearance:none;appearance:none}
                         return;
                     }
                     root.onclick = null;
-                    resolve({ character: st.c, grade: st.g });
+                    resolve({ character: st.c, grade: st.g, start: st.s });
                 }
             };
             render();
@@ -2492,6 +2510,16 @@ select.gu-in{-webkit-appearance:none;appearance:none}
     var finish = null, afterBootArg = {};
     var hold = new Promise(function (res) { finish = res; });
     window.__acctHold = hold;
+    function startFrom(from, child) {
+        if (!from || from === 'usual' || !window.__startFrom)
+            return Promise.resolve();
+        var src = from === active ? Promise.resolve(bundle()) : (function () { var b = readJson(bundleKey(from)); return b && b.save ? Promise.resolve(b.save) : api('GET', '/api/children/' + from + '/save').then(function (r) { return r.status === 200 && r.json ? r.json.save : null; }); })();
+        return src.then(function (save) {
+            var copy = save ? window.__startFrom(save) : null;
+            if (copy)
+                put(bundleKey(child.id), JSON.stringify({ at: Date.now(), save: copy }));
+        }, function () { });
+    }
     function createChild(v) {
         return api('POST', '/api/children', v).then(function (r) { return r.status === 201 && r.json ? r.json.child : (r.status === 409 ? 'conflict' : null); });
     }
@@ -3137,14 +3165,14 @@ select.gu-in{-webkit-appearance:none;appearance:none}
                 if (kids.length >= 10)
                     return done(null);
                 var loop = function () {
-                    return childForm({ first: false, taken: kids.map(function (c) { return c.character; }) }).then(function (v) {
+                    return childForm({ first: false, taken: kids.map(function (c) { return c.character; }), siblings: kids.map(function (c) { return { id: c.id, name: nameOf(c.character), character: c.character }; }) }).then(function (v) {
                         if (!v)
                             return null;
-                        return createChild(v).then(function (child) {
+                        return createChild({ character: v.character, grade: v.grade }).then(function (child) {
                             if (child && child !== 'conflict') {
                                 kids.push(child);
                                 put(K_CHILDREN, JSON.stringify(kids));
-                                return child;
+                                return startFrom(v.start, child).then(function () { return child; });
                             }
                             return api('GET', '/api/children').then(function (r2) { if (r2.status === 200 && r2.json)
                                 kids = r2.json.children; return loop(); });
@@ -3159,6 +3187,24 @@ select.gu-in{-webkit-appearance:none;appearance:none}
         }
         catch (e) { } location.reload(); },
         openAccount: openAccount,
+        parked: function (id) { var b = readJson(bundleKey(id)); return b && b.save ? b : null; },
+        parkWrite: function (id, save) { put(bundleKey(id), JSON.stringify({ at: Date.now(), save: save })); },
+        gradeName: function (g) { return gradeOf(g); },
+        openChild: function (id) {
+            return new Promise(function (resolve) {
+                var wasRemoved = !root.parentNode;
+                if (wasRemoved)
+                    document.body.appendChild(root);
+                root.style.opacity = '';
+                root.style.transition = '';
+                closeAccount = function () { root.onclick = null; if (wasRemoved)
+                    root.remove(); closeAccount = null; resolve(); };
+                loadAccount().then(function (a) { var c = a && a.children.filter(function (x) { return x.id === id; })[0]; if (c)
+                    showChild(a, c);
+                else
+                    showAccount(); });
+            });
+        },
         flush: function () { return active && get(dirtyKey(active)) ? upload() : Promise.resolve(); },
         week: function (id) { return api('GET', '/api/week?child=' + encodeURIComponent(id)); },
         childSave: function (id) { return api('GET', '/api/children/' + encodeURIComponent(id) + '/save'); },
@@ -3186,7 +3232,7 @@ select.gu-in{-webkit-appearance:none;appearance:none}
     };
     window.addEventListener('error', function (e) { reportProblem('error: ' + e.message + ' @' + e.lineno + ':' + e.colno + ' ' + ((e.error && e.error.stack) || '').slice(0, 400)); });
     window.addEventListener('unhandledrejection', function (e) { var r = e.reason; reportProblem('promise: ' + ((r && (r.stack || r.message)) || r)); });
-    var BUILD = '20261204-053724';
+    var BUILD = '20261204-054724';
     reportProblem('opened build ' + BUILD + ' ' + navigator.userAgent + ' ' + innerWidth + 'x' + innerHeight);
     function checkForUpdate() {
         try {
@@ -3909,6 +3955,21 @@ const bootApp = () => {
         scrubOldSave(state);
     }
     catch { }
+    const familyWeather = () => {
+        try {
+            const A = window.UbeAccounts;
+            if (!A || !A.children)
+                return null;
+            for (const c of A.children()) {
+                const b = A.parked(c.id);
+                const w = b && b.save['ube-city:day'] && JSON.parse(b.save['ube-city:day']).family.weather;
+                if (w && Number.isFinite(w.lat))
+                    return w;
+            }
+        }
+        catch { }
+        return null;
+    };
     const buildFamily = () => {
         const base = JSON.parse(JSON.stringify(EMPTY_FAMILY)), have = state.family && typeof state.family === 'object' ? state.family : null, set = state.settings;
         const fam = have ? { ...base, ...have, child: { ...base.child, ...have.child }, bedtime: { ...base.bedtime, ...have.bedtime } } : base;
@@ -3921,6 +3982,11 @@ const bootApp = () => {
                 fam.weather = set.weatherCity;
         }
         ['brushSeconds', 'brushChosen', 'leaveTime', 'weatherCity'].forEach(k => { delete set[k]; });
+        if (!fam.weather) {
+            const w = familyWeather();
+            if (w)
+                fam.weather = w;
+        }
         fam.ownSteps ||= {};
         fam.routines ||= base.routines;
         fam.specials ||= base.specials;
@@ -3992,6 +4058,21 @@ const bootApp = () => {
             catch { }
         }, 1500);
     }
+    let guKid = null, guGuest = null, guDepth = 0;
+    function guRun(fn) {
+        if (!guGuest)
+            return fn();
+        if (guDepth++ === 0)
+            state = guGuest.st;
+        try {
+            return fn();
+        }
+        finally {
+            if (--guDepth === 0 && guGuest)
+                state = guGuest.real;
+        }
+    }
+    const guOn = (el, ev, fn) => el.addEventListener(ev, e => guRun(() => fn(e)));
     let wiping = false;
     let foldReady = false, tooBigShown = false;
     const realToday = () => new Date().toLocaleDateString('en-CA');
@@ -4018,7 +4099,8 @@ const bootApp = () => {
         return tooBig(text) ? null : text;
     }
     const save = () => { if (wiping)
-        return; state.savedAt = Date.now(); const text = saveText(); if (text === null)
+        return; if (guGuest && guDepth > 0)
+        return guSaveGuest(); state.savedAt = Date.now(); const text = saveText(); if (text === null)
         return; lastSaved = text; try {
         localStorage.setItem(STORE, text);
     }
@@ -5073,6 +5155,8 @@ const bootApp = () => {
             cameFrom[id] = current === 'city' || current === 'things' ? current : 'home';
         if (current === 'brush' && id !== 'brush')
             pauseBrush();
+        if (id !== 'grownups')
+            guLeave();
         if (id !== 'step') {
             stopTv();
             $('#stepVideo').pause();
@@ -8798,6 +8882,7 @@ const bootApp = () => {
             return;
         }
         guClearDisarm();
+        guLeave();
         wiping = true;
         clearTimeout(syncTimer);
         try {
@@ -8908,17 +8993,20 @@ const bootApp = () => {
         const g = $('#grownups');
         g.classList.toggle('gu-sub', view !== 'home');
         g.classList.toggle('gu-wide', view === 'routines' || view === 'school');
-        ['day', 'routines', 'own', 'school', 'rewards', 'tv', 'doing', 'ipad', 'homescreen', 'week', 'weekr', 'weekg'].forEach(n => $('#gu' + n[0].toUpperCase() + n.slice(1)).classList.toggle('cur', view === n));
+        ['day', 'wx', 'routines', 'own', 'school', 'rewards', 'tv', 'doing', 'ipad', 'homescreen', 'week', 'weekr', 'weekg'].forEach(n => $('#gu' + n[0].toUpperCase() + n.slice(1)).classList.toggle('cur', view === n));
         guRender();
         g.scrollTop = 0;
         if (window.__acctParent)
             syncBack();
     }
-    function guRender() {
+    function guRender() { return guRun(guRenderNow); }
+    function guRenderNow() {
         if (guView === 'home')
             renderGuHome();
         else if (guView === 'day')
             renderGuDay();
+        else if (guView === 'wx')
+            renderGuWx();
         else if (guView === 'routines')
             renderGuRoutines();
         else if (guView === 'school')
@@ -8943,36 +9031,141 @@ const bootApp = () => {
             renderGuOwn();
     }
     $('#grownups').addEventListener('scroll', () => $('#grownups').classList.toggle('gu-scrolled', $('#grownups').scrollTop > 2), { passive: true });
-    const guReset = () => { guTownSeq++; clearTimeout(guTownTimer); guTownHits = []; $('#grownups').classList.remove('gu-scrolled'); guClearDisarm(); guView = 'home'; guTab = 'morning'; guWxEdit = false; guTopic = null; guCloseSheet(); guHideToast(); $('#grownups').classList.remove('gu-sub', 'gu-wide'); document.querySelectorAll('.gu-view').forEach(v => v.classList.remove('cur')); };
-    function renderGuHome() {
+    const guReset = () => { guLeave(); guTownSeq++; clearTimeout(guTownTimer); guTownHits = []; $('#grownups').classList.remove('gu-scrolled'); guClearDisarm(); guView = 'home'; guTab = 'morning'; guWxEdit = false; guTopic = null; guCloseSheet(); guHideToast(); $('#grownups').classList.remove('gu-sub', 'gu-wide'); document.querySelectorAll('.gu-view').forEach(v => v.classList.remove('cur')); };
+    const guA = () => !gwParent() && window.UbeAccounts && window.UbeAccounts.children && window.UbeAccounts.active && window.UbeAccounts.active() ? window.UbeAccounts : null;
+    const guKidList = () => { const A = guA(); return A ? A.children() : []; };
+    const guKidName = c => (FRIENDS[c.character] || {}).name || c.character;
+    const guPickedId = () => guKid || (guA() ? guA().active() : null);
+    const guPickedChar = () => { const A = guA(), c = A && A.children().find(x => x.id === guPickedId()); return c ? c.character : 'ube'; };
+    const guName = () => { const A = guA(), c = A && A.children().find(x => x.id === guPickedId()); return c ? guKidName(c) : null; };
+    const guHere = c => { const A = guA(); return !!A && (c.id === A.active() || !!A.parked(c.id)); };
+    function guLeave() { guKid = null; if (!guGuest)
+        return; if (guDepth > 0)
+        state = guGuest.real; guGuest = null; }
+    function guEnter(id) {
+        const A = guA();
+        if (!A)
+            return false;
+        if (id === A.active()) {
+            guLeave();
+            return true;
+        }
+        const b = A.parked(id);
+        let raw = null;
+        try {
+            raw = JSON.parse(b.save['ube-city:day']);
+        }
+        catch { }
+        if (!raw || !raw.days)
+            return false;
+        const real = guGuest ? guGuest.real : state;
+        const st = { ...fresh(), ...raw, settings: { ...fresh().settings, ...raw.settings } };
+        guGuest = { id, real, st };
+        guKid = id;
+        state = st;
+        try {
+            st.family = buildFamily();
+        }
+        finally {
+            state = guDepth > 0 ? st : real;
+        }
+        return true;
+    }
+    function guSaveGuest() {
+        if (wiping)
+            return;
+        const A = window.UbeAccounts, g = guGuest, b = A.parked(g.id);
+        if (!b)
+            return;
+        state.savedAt = Date.now();
+        const text = saveText();
+        if (text === null)
+            return;
+        b.save['ube-city:day'] = text;
+        b.save['ube-city:tv-setup'] = JSON.stringify(state.family.tv);
+        b.save['ube-city:child'] = JSON.stringify({ grade: state.family.child.grade ?? null });
+        b.save['ube-city:languages'] = JSON.stringify({ codes: state.family.languages || [] });
+        A.parkWrite(g.id, b.save);
+    }
+    window.__startFrom = src => {
+        try {
+            const fam = JSON.parse(src['ube-city:day']).family;
+            if (!fam)
+                return null;
+            const base = JSON.parse(JSON.stringify(EMPTY_FAMILY)), c = v => JSON.parse(JSON.stringify(v));
+            const f = { ...base, routines: c(fam.routines || base.routines), ownSteps: c(fam.ownSteps || {}), specials: c(fam.specials || []), schoolDays: c(fam.schoolDays || base.schoolDays), leaveTime: fam.leaveTime ?? null,
+                bedtime: { ...base.bedtime, ...fam.bedtime }, brushSeconds: fam.brushSeconds || base.brushSeconds, tv: c(fam.tv || base.tv), setupDone: true };
+            return { 'ube-city:day': JSON.stringify(cleanSave({ ...fresh(), family: f })) };
+        }
+        catch {
+            return null;
+        }
+    };
+    function setFamilyWeather(w) {
+        const A = window.UbeAccounts, back = guGuest && guGuest.id, kid = guKid;
+        guLeave();
+        family().weather = w;
+        state.weather = null;
+        save();
+        if (A && A.children)
+            for (const c of A.children()) {
+                if (c.id === A.active())
+                    continue;
+                const b = A.parked(c.id);
+                if (!b || !b.save['ube-city:day'])
+                    continue;
+                try {
+                    const st = JSON.parse(b.save['ube-city:day']);
+                    if (st.family) {
+                        st.family.weather = w;
+                        st.weather = null;
+                        b.save['ube-city:day'] = JSON.stringify(st);
+                        A.parkWrite(c.id, b.save);
+                    }
+                }
+                catch { }
+            }
+        if (back)
+            guEnter(back);
+        else
+            guKid = kid;
+    }
+    function renderGuHome() { return guRun(renderGuHomeNow); }
+    function renderGuHomeNow() {
         const f = family(), key = keyOf(), override = state.settings.overrides[key] || 'auto';
+        const A = guA(), away = !!(A && guKid && !guGuest), kids = A ? A.children().slice().sort((a, b) => (b.id === A.active()) - (a.id === A.active())) : [], nm = guName();
+        const tiles = A && kids.length >= 2 ? `<div class="gu-lbl">Settings for</div><div class="gw-kids">${kids.map(c => {
+            const on = c.id === guPickedId(), here = guHere(c);
+            return `<button class="gw-kt${on ? ' on' : ''}" data-act="gu-kid" data-v="${guEsc(c.id)}" aria-pressed="${on}"><span class="f"><img src="${artSrc(c.character)}" alt=""></span>${guEsc(guKidName(c))}${c.id === A.active() ? '<small>playing now</small>' : here ? '' : '<small>plays on another device</small>'}</button>`;
+        }).join('')}</div>` : '';
         const signedOutRow = !window.UbeAccounts || !window.UbeAccounts.signedIn()
             ? `<div class="gu-grp"><button class="gu-row" data-act="open-signin"><span class="gu-face gu-tvface" style="background:#F4EFF8;color:var(--jb-violet-deep)">${ico('user-round')}</span><span class="t">Sign in<small>Save progress to your account and get the weekly email</small></span>${GU_CHEV}</button></div>` : '';
         $('#guHomeBox').innerHTML = guNav('Grown-ups room') + signedOutRow + `
-      <div class="gu-lbl">Today</div>
-      <div class="gu-grp pad"><div class="gu-t">Today is…</div>
-        <div class="gu-seg" id="typeSeg"><button data-type="auto">Auto</button><button data-type="school">School day</button><button data-type="weekend">Day off</button></div>
-        <p class="gu-hint" style="margin:8px 2px 0">Auto follows the school days you set. Pick one for holidays and sick days (today only; tomorrow goes back to normal by itself).</p></div>
-      <div class="gu-lbl">This week</div>
-      <div class="gu-grp">${window.UbeAccounts ? `<button class="gu-row" data-act="open-week"><span class="gu-face gu-tvface" style="background:#F4EFF8;color:var(--jb-violet-deep)">${ico('house')}</span><span class="t">This week<small>How the week went, and the weekly email</small></span>${GU_CHEV}</button>` : ''}<button class="gu-row" data-act="open-doing"><span class="gu-face gu-tvface" style="background:#E2F1FA;color:#4f88b2;border-color:#DCEAF5">${ico('chart-line')}</span><span class="t">Learning<small>${guEsc(guWeekLine())}</small></span>${GU_CHEV}</button></div>
-      <div class="gu-lbl">Your child</div>
-      <div class="gu-grp">
-        <button class="gu-row" data-act="open-day">${guFace('ube', 'pink')}<span class="t">About your child<small>School days, bedtime</small></span>${GU_CHEV}</button>
+      ${tiles}
+      <div class="gu-lbl">${nm ? guEsc(nm) : 'Your child'}</div>
+      ${away ? `<div class="gu-grp"><div class="gu-row"><span class="t" style="font-weight:400">${guEsc(nm)} hasn't played on this device yet. Open the grown-ups room on the device ${guEsc(nm)} plays on to change these.</span></div></div>` : `<div class="gu-grp">
+        <div style="padding:14px 14px 12px"><div class="gu-t">Today is…</div>
+          <div class="gu-seg" id="typeSeg"><button data-type="auto">Auto</button><button data-type="school">School day</button><button data-type="weekend">Day off</button></div>
+          <p class="gu-hint" style="margin:8px 2px 0">Auto follows the school days you set. Pick one for holidays and sick days (today only; tomorrow goes back to normal by itself).</p></div>
+        <button class="gu-row" data-act="open-day">${A && nm ? guFace(guPickedChar()) : guFace('ube', 'pink')}<span class="t">About ${nm ? guEsc(nm) : 'your child'}<small>School days, bedtime</small></span>${GU_CHEV}</button>
         <button class="gu-row" data-act="open-routines">${guFace('bunny')}<span class="t">Routines<small>${f.routines.morning.filter(e => stepFrom(e.id, false)).length} morning steps · ${f.routines.evening.filter(e => stepFrom(e.id, false)).length} evening steps</small></span>${GU_CHEV}</button>
         <button class="gu-row" data-act="open-school">${guFace('ube', 'blue')}<span class="t">School week<small>${guEsc(f.specials.map(sp => specialFrom(sp).name).join(', ') || 'No specials yet')}</small></span>${GU_CHEV}</button>
         <button class="gu-row" data-act="open-tv"><span class="gu-face gu-tvface">${ico('tv', { fill: 'lilac' })}</span><span class="t">TV time<small>${f.tv.on ? `${tvWorthText(f.tv.perStar)} for each star` : 'Off'}</small></span>${GU_CHEV}</button>
         <button class="gu-row" data-act="open-rewards">${guFace('bird', 'pink')}<span class="t">Languages and stickers<small>${guEsc(guLangNames() || 'No languages')}</small></span>${GU_CHEV}</button>
-      </div>
+        ${guGuest ? '' : `<button class="gu-row" data-act="open-doing"><span class="gu-face gu-tvface" style="background:#E2F1FA;color:#4f88b2;border-color:#DCEAF5">${ico('chart-line')}</span><span class="t">Learning<small>${guEsc(guWeekLine())}</small></span>${GU_CHEV}</button>`}
+      </div>`}
+      <div class="gu-lbl">The whole family</div>
+      <div class="gu-grp">${window.UbeAccounts ? `<button class="gu-row" data-act="open-week"><span class="gu-face gu-tvface" style="background:#F4EFF8;color:var(--jb-violet-deep)">${ico('house')}</span><span class="t">This week<small>How the week went, and the weekly email</small></span>${GU_CHEV}</button>` : ''}<button class="gu-row" data-act="open-wx"><span class="gu-face gu-tvface" style="background:#F4EFF8;color:var(--jb-soft)">${ICON.locate}</span><span class="t">Weather for “Get dressed”</span><span class="val" style="max-width:42%;overflow:hidden;text-overflow:ellipsis">${guEsc(f.weather ? (f.weather.name || 'Near you') : 'Not set')}</span>${GU_CHEV}</button></div>
       ${window.UbeAccounts ? `<div class="gu-lbl">Account</div>
       <div class="gu-grp"><button class="gu-row" data-act="open-account"><span class="gu-face gu-tvface" style="background:#F4EFF8;color:var(--jb-violet-deep)">${ico('user-round')}</span><span class="t">Account<small>Children, phones and iPads, your data</small></span>${GU_CHEV}</button></div>` : ''}
       <div class="gu-lbl">This device</div>
       <div class="gu-grp">${isStandalone() ? '' : `<button class="gu-row" data-act="open-homescreen"><span class="gu-face gu-tvface" style="background:#F4EFF8;color:var(--jb-soft)">${ico('square-plus')}</span><span class="t">Add to the Home Screen<small>Keeps progress safe on this device</small></span>${GU_CHEV}</button>`}<button class="gu-row" data-act="open-ipad"><span class="gu-face gu-tvface" style="background:#F4EFF8;color:var(--jb-soft)">${ico('tablet')}</span><span class="t">Save, move or start over<small>Progress on this device</small></span>${GU_CHEV}</button><a class="gu-row" href="privacy.html" target="_blank" rel="noopener"><span class="gu-face gu-tvface" style="background:#F4EFF8;color:var(--jb-soft)">${ico('lock')}</span><span class="t">Privacy<small>What stays on this device, and what doesn’t</small></span>${GU_CHEV}</a></div>`;
-        $('#typeSeg').querySelectorAll('button').forEach(b => {
+        ($('#typeSeg') ? [...$('#typeSeg').querySelectorAll('button')] : []).forEach(b => {
             b.setAttribute('aria-pressed', b.dataset.type === override);
-            b.onclick = () => { if (b.dataset.type === 'auto')
+            b.onclick = () => guRun(() => { if (b.dataset.type === 'auto')
                 delete state.settings.overrides[key];
             else
-                state.settings.overrides[key] = b.dataset.type; save(); renderGuHome(); };
+                state.settings.overrides[key] = b.dataset.type; save(); renderGuHome(); });
         });
     }
     let gwChild = null, gwData = null, gwSeq = 0;
@@ -9302,12 +9495,12 @@ const bootApp = () => {
       <div class="gu-lbl">Minutes from stars</div>
       <div class="gu-grp pad"><div class="ls-worth"><img src="${artSrc('star-ube')}" alt="">Each star is worth</div>
         <div class="gu-seg ls-knob">${[0.5, 1, 2].map(w => `<button data-act="tv-worth" data-v="${w}" aria-pressed="${tv.perStar === w}">${tvWorthText(w)}</button>`).join('')}</div>
-        <div class="gu-today"><b>${stars}</b><span>${stars === 1 ? 'star' : 'stars'} today make ${fromStars} ${fromStars === 1 ? 'minute' : 'minutes'}</span></div></div>
+        ${guGuest ? '' : `<div class="gu-today"><b>${stars}</b><span>${stars === 1 ? 'star' : 'stars'} today make ${fromStars} ${fromStars === 1 ? 'minute' : 'minutes'}</span></div>`}</div>
       <p class="gu-hint">Stars come from learning moments in the games. Watching uses minutes, never stars: the star count stays.</p>
-      <div class="gu-lbl">Give minutes</div>
+      ${guGuest ? '' : `<div class="gu-lbl">Give minutes</div>
       <div class="gu-grp pad"><div class="gu-chips">${[5, 10, 15, 20, 30].map(m => `<button class="gu-chip" data-act="tv-give" data-m="${m}">+ ${m} min</button>`).join('')}</div>
         <p class="gu-hint" style="margin:8px 0 0">For things done away from the app: reading, chores, being kind.</p>
-        <div class="gu-today"><b>${tvTotal(day)}</b><span>minutes today · ${fromStars} from stars, ${day.given} given</span></div></div>
+        <div class="gu-today"><b>${tvTotal(day)}</b><span>minutes today · ${fromStars} from stars, ${day.given} given</span></div></div>`}
       <div class="gu-lbl">Most a day</div>
       <div class="gu-grp">${switchRow('tv-cap', 'A limit for the day', tv.cap ? 'No more minutes from stars after this' : 'Off: no limit', !!tv.cap)}${tv.cap ? `<div class="gu-row"><span class="t">Most each day</span>${stepper('tv-cap-step', 'cap', tv.cap, GU_CAP_MAX, GU_CAP_MIN, 15)}</div>` : ''}</div>
       <p class="gu-hint">Minutes not watched end at bedtime. Every morning starts at 0.</p>`;
@@ -9320,10 +9513,10 @@ const bootApp = () => {
             return `<button class="gu-row" data-act="time" data-k="${k}" aria-expanded="${open}"><span class="t">${c.label}${c.small ? `<small>${c.small}</small>` : ''}</span><span class="val">${shown}</span></button>` +
                 (open ? `<div class="gu-row gu-steprow"><span class="gu-step"><button data-act="tstep" data-k="${k}" data-dir="-1" aria-label="5 minutes earlier">−</button><b>${shown}</b><button data-act="tstep" data-k="${k}" data-dir="1" aria-label="5 minutes later">+</button></span></div>` : '');
         };
-        const wxHtml = wxFieldHtml(true);
-        $('#guDay').innerHTML = guNav('About your child') + `
-      <div class="gu-grp">
-      </div>
+        const A = guA(), kid = A && A.children().find(x => x.id === guPickedId()), nm = guName();
+        const who = kid ? `<div class="gu-grp"><button class="gu-row" data-act="open-kid"><span class="gu-face"><img src="${artSrc(kid.character)}" alt=""></span><span class="t">${guEsc(nm)}<small>${guEsc(Number.isInteger(kid.grade) ? A.gradeName(kid.grade) : 'Grade not set')} · walks the city</small></span><span class="val" style="font:600 15px var(--f-ui);color:var(--jb-muted)">Change</span>${GU_CHEV}</button></div>
+      <p class="gu-hint">Character and grade are kept in one place, with the child in Account. The games use this grade.</p>` : '';
+        $('#guDay').innerHTML = guNav(nm ? 'About ' + nm : 'About your child') + who + `
       <div class="gu-lbl">School days</div>
       <div class="gu-grp">
         <div class="gu-row">${guPickDots(new Set(f.schoolDays), 'sd')}</div>
@@ -9333,8 +9526,10 @@ const bootApp = () => {
       <div class="gu-grp">${timeRow('bedSchool')}${timeRow('bedWeekend')}</div>
       <div class="gu-lbl">Brushing teeth</div>
       <div class="gu-grp"><div class="gu-row"><div class="gu-seg" style="flex:1"><button data-act="brush" data-sec="60" class="${f.brushSeconds === 60 ? 'on' : ''}">1 minute</button><button data-act="brush" data-sec="120" class="${f.brushSeconds === 120 ? 'on' : ''}">2 minutes</button></div></div></div>
-      <div class="gu-lbl">Weather for “Get dressed”</div>
-      ${wxHtml}`;
+      `;
+    }
+    function renderGuWx() {
+        $('#guWx').innerHTML = guNav('Weather') + `<div class="gu-lbl">Weather for “Get dressed”</div>${wxFieldHtml(true)}<p class="gu-hint">One place for the whole family. It is kept for every child.</p>`;
     }
     function guStepTime(k, dir, table = GU_TIMES) {
         const c = table[k], cur = c.get();
@@ -9430,15 +9625,12 @@ const bootApp = () => {
     const wxGet = () => wxInSetup() ? suDraft.weather : family().weather;
     const wxSet = w => { if (wxInSetup())
         suDraft.weather = w;
-    else {
-        family().weather = w;
-        state.weather = null;
-        save();
-    } };
+    else
+        setFamilyWeather(w); };
     const wxRedraw = () => { if (wxInSetup())
         renderSetup();
-    else if (guView === 'day')
-        renderGuDay(); };
+    else if (guView === 'day' || guView === 'wx')
+        guRender(); };
     function wxFieldHtml(room) {
         const wx = wxGet();
         if (wx && !guWxEdit) {
@@ -9693,6 +9885,32 @@ const bootApp = () => {
                 guWxEdit = false;
                 guShow('day');
                 break;
+            case 'open-wx':
+                guWxEdit = false;
+                guShow('wx');
+                break;
+            case 'gu-kid': {
+                const c = guKidList().find(x => x.id === v);
+                if (!c)
+                    break;
+                if (guHere(c)) {
+                    if (guEnter(v))
+                        guShow('home');
+                }
+                else {
+                    guLeave();
+                    guKid = v;
+                    guShow('home');
+                }
+                break;
+            }
+            case 'open-kid': {
+                const A = guA();
+                if (A)
+                    A.openChild(guPickedId()).then(() => { if (current === 'grownups')
+                        guRender(); });
+                break;
+            }
             case 'open-routines':
                 guShow('routines');
                 break;
@@ -9854,11 +10072,9 @@ const bootApp = () => {
                 }
                 break;
             case 'wx-off':
-                family().weather = null;
-                state.weather = null;
-                save();
+                setFamilyWeather(null);
                 guWxEdit = false;
-                renderGuDay();
+                renderGuWx();
                 break;
             case 'pick-town':
                 guTownPick(guTownHits[+el.dataset.i]);
@@ -9956,7 +10172,7 @@ const bootApp = () => {
         guTakeOutLang(card.dataset.lang);
         return;
     } guSheetFor = { r: card.dataset.r, id: card.dataset.id }; guRenderSheet(); };
-    [guRoot, $('#guSheet'), $('#guToast')].forEach(box => box.addEventListener('click', e => {
+    [guRoot, $('#guSheet'), $('#guToast')].forEach(box => guOn(box, 'click', e => {
         const el = e.target.closest('[data-act]');
         if (el && box.contains(el)) {
             guAct(el);
@@ -9966,7 +10182,7 @@ const bootApp = () => {
         if (card && Date.now() - guDragEndAt > 400)
             guOpenSheet(card);
     }));
-    guRoot.addEventListener('keydown', e => { if (e.target.id === 'guTown' && e.key === 'Enter') {
+    guOn(guRoot, 'keydown', e => { if (e.target.id === 'guTown' && e.key === 'Enter') {
         e.preventDefault();
         guTownPick(guTownHits[0]);
         return;
@@ -9974,7 +10190,7 @@ const bootApp = () => {
         e.preventDefault();
         guOpenSheet(card);
     } });
-    guRoot.addEventListener('input', e => {
+    guOn(guRoot, 'input', e => {
         const f = family();
         if (e.target.id === 'guTown')
             guTownType();
@@ -9986,10 +10202,10 @@ const bootApp = () => {
                 b.disabled = !e.target.value.trim();
         }
     });
-    guRoot.addEventListener('change', e => {
+    guOn(guRoot, 'change', e => {
         const f = family();
     });
-    $('#guSheet').addEventListener('change', e => {
+    guOn($('#guSheet'), 'change', e => {
         if (e.target.id !== 'guSName')
             return;
         const o = family().ownSteps[guSheetFor && guSheetFor.id], name = e.target.value.trim().slice(0, 30);
@@ -10000,7 +10216,7 @@ const bootApp = () => {
     });
     $('#guSheet').addEventListener('keydown', e => { if (e.key === 'Escape')
         guCloseSheet(); });
-    $('#guSheet').addEventListener('input', e => {
+    guOn($('#guSheet'), 'input', e => {
         if (e.target.id === 'guSName')
             ownNameCount('guSNameCount', e.target.value.length);
         else if (e.target.id === 'guSpName') {
@@ -10045,7 +10261,7 @@ const bootApp = () => {
       <div class="gu-field"><span class="gl">School days</span><div class="gu-grp pad">${guPickDots(new Set(d.schoolDays), 'su-sd')}</div></div>
       <div class="gu-pair">${tbtn('leave')}${tbtn('bed')}</div>
       ${stepper}
-      <div class="gu-field"><span class="gl">Weather (optional)</span>${wxFieldHtml(false)}</div>
+      ${family().weather ? '' : `<div class="gu-field"><span class="gl">Weather (optional)</span>${wxFieldHtml(false)}</div>`}
       <button class="gu-btn solid" id="suMake" data-act="su-make">Make your child’s day</button>
       <p class="su-hint">Starts with a usual morning and evening. To change anything later, tap the lock in the corner, then answer a grown-up question.</p>
       <button class="gu-later" data-act="su-skip">Skip, and use the usual day</button>
@@ -10067,13 +10283,11 @@ const bootApp = () => {
             f.schoolDays = d.schoolDays.slice();
             f.leaveTime = d.leaveTime;
             f.bedtime.school = d.bed;
-            if (d.weather) {
-                f.weather = d.weather;
-                state.weather = null;
-            }
         }
         f.setupDone = true;
         save();
+        if (makeIt && d.weather)
+            setFamilyWeather(d.weather);
         if (!isStandalone()) {
             suStage = 'home';
             renderSetup();
@@ -10194,7 +10408,7 @@ const bootApp = () => {
         };
         requestAnimationFrame(tick);
     };
-    const guEndDrag = () => {
+    const guEndDragNow = () => {
         const d = guDrag;
         if (!d)
             return;
@@ -10220,7 +10434,8 @@ const bootApp = () => {
         const st = stepFrom(d.card.dataset.id, false);
         guCommit(`Moved ${st ? st.label : 'the step'}`, () => { family().routines[r] = next; });
     };
-    guRoot.addEventListener('pointerdown', e => {
+    const guEndDrag = () => guRun(guEndDragNow);
+    guOn(guRoot, 'pointerdown', e => {
         const card = e.target.closest('.gu-card');
         if (!card || (e.pointerType === 'mouse' && e.button !== 0))
             return;
