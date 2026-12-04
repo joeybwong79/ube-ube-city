@@ -2011,6 +2011,42 @@ select.gu-in{-webkit-appearance:none;appearance:none}
   <div class="talk-card" id="talkCard" role="button" tabindex="0" aria-label="Hear it again" hidden><span class="talk-face"><span class="talk-ring"></span><span class="talk-pic"><img alt=""></span></span><span class="talk-name"></span><p class="talk-words" id="talkWords" aria-live="polite"></p><span class="talk-ear" aria-hidden="true"></span></div>
 </main>
 
+<script id="appShared">
+window.__FRIENDS = {
+    ube: { name: 'Ube Ube', art: 'ube', cheer: 'ube-cheer' },
+    bunny: { name: 'Macaron Bunny', art: 'bunny', cheer: 'bunny-cheer' },
+    puppy: { name: 'Mochi Puppy', art: 'puppy', cheer: 'puppy-cheer' },
+    chick: { name: 'Egg-Tart Chick', art: 'chick', cheer: 'chick-cheer' },
+    hamster: { name: 'Pudding Hamster', art: 'hamster', cheer: 'hamster-cheer' },
+    taiyaki: { name: 'Taiyaki Goldfish', art: 'taiyaki', cheer: 'taiyaki-cheer' },
+    frog: { name: 'Matcha Frog', art: 'frog', cheer: 'frog-cheer' },
+    bird: { name: 'Boba Bird', art: 'bird', cheer: 'bird-cheer' },
+    pengy: { name: 'Pengy', art: 'pengy', cheer: 'pengy' },
+    kitty: { name: 'Hot Dog Kitty', art: 'kitty', cheer: 'kitty', helperOnly: true }
+};
+window.__CHILD_NAMES = { girl: 'Girl', boy: 'Boy' };
+window.__PICKER_ORDER = ['girl', 'boy', 'ube', 'hamster', 'bunny', 'chick', 'puppy', 'frog', 'kitty', 'pengy', 'taiyaki', 'bird'];
+window.__jarCentsFrom = function (text) {
+    var all = {};
+    try {
+        all = JSON.parse(text || '{}') || {};
+    }
+    catch (e) { }
+    var c = 0;
+    ['city', 'carnival-kitchen'].forEach(function (k) { if (Number.isInteger(all[k]) && all[k] > 0)
+        c += all[k]; });
+    return c % 5 ? c + 5 - c % 5 : c;
+};
+window.__jarText = function (c) {
+    if (c <= 0)
+        return '$0';
+    if (c < 100)
+        return c + '\u00a2';
+    var d = Math.floor(c / 100), r = c % 100;
+    return '$' + String(d).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (r ? '.' + String(r).padStart(2, '0') : '');
+};
+</script>
+<script>__boot(0.13)</script>
 <script id="accountsGate">
 (function () {
     var K_ON = 'acct:on', K_ROLE = 'acct:role', K_CHILD = 'acct:child', K_LINKED = 'acct:linked', K_CHILDREN = 'acct:children', K_OLD = 'acct:old';
@@ -2119,12 +2155,9 @@ select.gu-in{-webkit-appearance:none;appearance:none}
         window.__logoSrc = '';
     }
     var signedIn = true;
-    var FRIENDS10 = [['girl', 'Girl'], ['boy', 'Boy'], ['ube', 'Ube Ube'], ['hamster', 'Pudding Hamster'], ['bunny', 'Macaron Bunny'], ['chick', 'Egg-Tart Chick'], ['puppy', 'Mochi Puppy'],
-        ['frog', 'Matcha Frog'], ['kitty', 'Hot Dog Kitty'], ['pengy', 'Pengy'], ['taiyaki', 'Taiyaki Goldfish'], ['bird', 'Boba Bird']];
+    var FRIENDS = window.__FRIENDS, CHILD_NAMES = window.__CHILD_NAMES, PICKER = window.__PICKER_ORDER;
     var GRADES = [[0, 'K', 'Kindergarten'], [1, '1st', '1st grade'], [2, '2nd', '2nd grade'], [3, '3rd', '3rd grade'], [4, '4th', '4th grade'], [5, '5th', '5th grade']];
-    var nameOf = function (c) { for (var i = 0; i < FRIENDS10.length; i++)
-        if (FRIENDS10[i][0] === c)
-            return FRIENDS10[i][1]; return c; };
+    var nameOf = function (c) { return CHILD_NAMES[c] || (FRIENDS[c] && FRIENDS[c].name) || c; };
     var gradeOf = function (g) { for (var i = 0; i < GRADES.length; i++)
         if (GRADES[i][0] === g)
             return GRADES[i][2]; return ''; };
@@ -2335,9 +2368,9 @@ select.gu-in{-webkit-appearance:none;appearance:none}
     };
     var PRIVACY = '<a href="privacy.html" target="_blank" rel="noopener">Privacy</a>';
     function pickerHtml(on, taken) {
-        return '<div class="ac-pick" id="acPick">' + FRIENDS10.map(function (f) {
-            var tk = taken.indexOf(f[0]) >= 0, sel = on === f[0];
-            return '<button type="button" data-c="' + f[0] + '" class="' + (sel ? 'on' : tk ? 'taken' : '') + '"' + (tk ? ' disabled' : '') + ' aria-pressed="' + sel + '"><img src="' + art(f[0]) + '" alt="">' + esc(f[1]) + (tk ? '<u>taken</u>' : '') + '</button>';
+        return '<div class="ac-pick" id="acPick">' + PICKER.map(function (id) {
+            var tk = taken.indexOf(id) >= 0, sel = on === id;
+            return '<button type="button" data-c="' + id + '" class="' + (sel ? 'on' : tk ? 'taken' : '') + '"' + (tk ? ' disabled' : '') + ' aria-pressed="' + sel + '"><img src="' + art(id) + '" alt="">' + esc(nameOf(id)) + (tk ? '<u>taken</u>' : '') + '</button>';
         }).join('') + '</div>';
     }
     function gradesHtml(on) {
@@ -2407,9 +2440,7 @@ select.gu-in{-webkit-appearance:none;appearance:none}
             render();
         });
     }
-    var money = function (c) { if (c <= 0)
-        return '$0'; if (c < 100)
-        return c + '¢'; var d = Math.floor(c / 100), r = c % 100; return '$' + String(d).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + (r ? '.' + String(r).padStart(2, '0') : ''); };
+    var money = window.__jarText;
     var parseJson = function (t) { try {
         return JSON.parse(t);
     }
@@ -2417,11 +2448,7 @@ select.gu-in{-webkit-appearance:none;appearance:none}
         return null;
     } };
     function factsOf(g) {
-        var jar = 0, all = parseJson(g('ube-city:wallets')) || {};
-        ['city', 'carnival-kitchen'].forEach(function (k) { if (Number.isInteger(all[k]) && all[k] > 0)
-            jar += all[k]; });
-        if (jar % 5)
-            jar += 5 - jar % 5;
+        var jar = window.__jarCentsFrom(g('ube-city:wallets'));
         var s = parseJson(g(STORE_KEY)), stickers = s && Array.isArray(s.stickers) ? s.stickers.length : 0, learned = 0, today = 0, skills = {};
         try {
             var stars = JSON.parse(parseJson(g('ube-city:preferences'))['carnival-kitchen'].stars), t = new Date(), day = Math.floor((t.getTime() - t.getTimezoneOffset() * 60000) / 86400000);
@@ -3216,7 +3243,6 @@ select.gu-in{-webkit-appearance:none;appearance:none}
     };
 })();
 </script>
-<script>__boot(0.16)</script>
 <script>
 (function () {
     if (location.protocol !== 'http:' || location.port !== '8080')
@@ -3232,7 +3258,7 @@ select.gu-in{-webkit-appearance:none;appearance:none}
     };
     window.addEventListener('error', function (e) { reportProblem('error: ' + e.message + ' @' + e.lineno + ':' + e.colno + ' ' + ((e.error && e.error.stack) || '').slice(0, 400)); });
     window.addEventListener('unhandledrejection', function (e) { var r = e.reason; reportProblem('promise: ' + ((r && (r.stack || r.message)) || r)); });
-    var BUILD = '20261204-150528';
+    var BUILD = '20261204-150847';
     reportProblem('opened build ' + BUILD + ' ' + navigator.userAgent + ' ' + innerWidth + 'x' + innerHeight);
     function checkForUpdate() {
         try {
@@ -3307,18 +3333,7 @@ const SPANISH_WORDS = [
     ['feliz', 'happy', 'smile'], ['grande', 'big', 'ball-big'], ['pequeño', 'small', 'ball-small'], ['flor', 'flower', 'flower'],
     ['libro', 'book', 'book-open'], ['pelota', 'ball', 'volleyball'], ['por favor', 'please', 'hand-heart'], ['buenas noches', 'good night', 'moon-star']
 ];
-const FRIENDS = {
-    ube: { name: 'Ube Ube', art: 'ube', cheer: 'ube-cheer' },
-    bunny: { name: 'Macaron Bunny', art: 'bunny', cheer: 'bunny-cheer' },
-    puppy: { name: 'Mochi Puppy', art: 'puppy', cheer: 'puppy-cheer' },
-    chick: { name: 'Egg-Tart Chick', art: 'chick', cheer: 'chick-cheer' },
-    hamster: { name: 'Pudding Hamster', art: 'hamster', cheer: 'hamster-cheer' },
-    taiyaki: { name: 'Taiyaki Goldfish', art: 'taiyaki', cheer: 'taiyaki-cheer' },
-    frog: { name: 'Matcha Frog', art: 'frog', cheer: 'frog-cheer' },
-    bird: { name: 'Boba Bird', art: 'bird', cheer: 'bird-cheer' },
-    pengy: { name: 'Pengy', art: 'pengy', cheer: 'pengy' },
-    kitty: { name: 'Hot Dog Kitty', art: 'kitty', cheer: 'kitty', helperOnly: true }
-};
+const FRIENDS = window.__FRIENDS;
 const STICKER_ORDER = ['ube-cheer', 'bunny-cheer', 'puppy-cheer', 'chick-cheer', 'hamster-cheer', 'taiyaki-cheer', 'frog-cheer', 'bird-cheer', 'girl-cheer'];
 const MYSTERY_STICKERS = ['sticker-ube-astronaut', 'sticker-bunny-mermaid', 'sticker-puppy-hero', 'sticker-chick-chef', 'sticker-hamster-pirate', 'sticker-taiyaki-ballerina',
     'sticker-frog-wizard', 'sticker-bird-firefighter', 'sticker-josephine-princess', 'sticker-ube-unicorn', 'sticker-puppy-doctor', 'sticker-bunny-rocket'];
@@ -3555,18 +3570,12 @@ const bootApp = () => {
         report(label, e);
     } };
     const svgIcon = (d, w = 2.25) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-    const ICON = {
-        home: svgIcon('<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),
-        sound: svgIcon('<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/>'),
-        lock: svgIcon('<rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>', 2),
-        check: svgIcon('<path d="M20 6 9 17l-5-5"/>', 3),
-        left: svgIcon('<path d="m15 18-6-6 6-6"/>', 2.5),
-        right: svgIcon('<path d="m9 18 6-6-6-6"/>', 2.75),
-        locate: svgIcon('<line x1="2" x2="5" y1="12" y2="12"/><line x1="19" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="5"/><line x1="12" x2="12" y1="19" y2="22"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/>', 2),
-        music: svgIcon('<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>')
-    };
     const $ = sel => document.querySelector(sel);
     const SHAPES = {
+        sound: ['<path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/>', '<path d="M16 9a5 5 0 0 1 0 6"/>', '<path d="M19.364 18.364a9 9 0 0 0 0-12.728"/>'],
+        left: ['<path d="m15 18-6-6 6-6"/>'],
+        right: ['<path d="m9 18 6-6-6-6"/>'],
+        locate: ['<line x1="2" x2="5" y1="12" y2="12"/>', '<line x1="19" x2="22" y1="12" y2="12"/>', '<line x1="12" x2="12" y1="2" y2="5"/>', '<line x1="12" x2="12" y1="19" y2="22"/>', '<circle cx="12" cy="12" r="7"/>', '<circle cx="12" cy="12" r="3"/>'],
         'alarm-clock': ['<circle cx="12" cy="13" r="8"/>', '<path d="M12 9v4l2 2"/>', '<path d="M5 3 2 6"/>', '<path d="m22 6-3-3"/>', '<path d="M6.38 18.7 4 21"/>', '<path d="M17.64 18.67 20 21"/>'],
         'party-popper': ['<path d="M5.8 11.3 2 22l10.7-3.79"/>', '<path d="M4 3h.01"/>', '<path d="M22 8h.01"/>', '<path d="M15 2h.01"/>', '<path d="M22 20h.01"/>', '<path d="m22 2-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10"/>', '<path d="m22 13-.82-.33c-.86-.34-1.82.2-1.98 1.11c-.11.7-.72 1.22-1.43 1.22H17"/>', '<path d="m11 2 .33.82c.34.86-.2 1.82-1.11 1.98C9.52 4.9 9 5.52 9 6.23V7"/>', '<path @ d="M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z"/>'],
         'cake': ['<path @ d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/>', '<path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/>', '<path d="M2 21h20"/>', '<path d="M7 8v3"/>', '<path d="M12 8v3"/>', '<path d="M17 8v3"/>', '<path d="M7 4h.01"/>', '<path d="M12 4h.01"/>', '<path d="M17 4h.01"/>'],
@@ -3697,6 +3706,8 @@ const bootApp = () => {
         'ball-big': ['<circle @ cx="12" cy="11.5" r="9"/>', '<path d="M2 21.5h20"/>', '<path d="M6.5 8.5a6 6 0 0 1 3.5-3.5"/>'],
         'ball-small': ['<circle @ cx="12" cy="18.5" r="3"/>', '<path d="M2 21.5h20"/>'],
     };
+    const iconOf = (name, w) => svgIcon(SHAPES[name].map(el => el.replace(' @', '')).join(''), w);
+    const ICON = { home: iconOf('house'), sound: iconOf('sound'), lock: iconOf('lock', 2), check: iconOf('check', 3), left: iconOf('left', 2.5), right: iconOf('right', 2.75), locate: iconOf('locate', 2), music: iconOf('music') };
     const FILLS = { gold: 'var(--gold)', cotton: 'var(--jb-cotton)', lilac: 'var(--jb-lilac)', 'blue-soft': 'var(--jb-blue-soft)', pink: 'var(--jb-pink)', ink: 'var(--jb-ink)', blue: 'var(--jb-blue)', mint: 'var(--jb-mint)', 'mint-soft': '#CFE8BF', red: '#E4574D', white: '#fff', brown: '#E9C79A', orange: '#F7A65A', 'ink-soft': '#EFE4F8' };
     const STROKES = { soft: 'var(--jb-soft)', ink: 'var(--jb-ink)', blue: 'var(--jb-blue)', mint: 'var(--jb-mint)', pink: 'var(--jb-pink)' };
     function ico(name, { fill = '', pic = false, after = false, stroke = '' } = {}) {
@@ -5717,24 +5728,11 @@ const bootApp = () => {
         into.classList.add('on');
         setTimeout(() => { guard('city open ' + p.name, p.open); setTimeout(() => into.classList.remove('on'), 50); }, 300);
     }
-    function jarCents() {
-        let all = {};
-        try {
-            all = JSON.parse(localStorage.getItem('ube-city:wallets') || '{}') || {};
-        }
-        catch { }
-        const part = k => Number.isInteger(all[k]) && all[k] > 0 ? all[k] : 0;
-        const c = part('city') + part('carnival-kitchen');
-        return c % 5 ? c + 5 - c % 5 : c;
+    function jarCents() { let t = null; try {
+        t = localStorage.getItem('ube-city:wallets');
     }
-    function jarText(c) {
-        if (c <= 0)
-            return '$0';
-        if (c < 100)
-            return c + '¢';
-        const d = Math.floor(c / 100), r = c % 100, dollars = String(d).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-        return r ? `$${dollars}.${String(r).padStart(2, '0')}` : `$${dollars}`;
-    }
+    catch { } return window.__jarCentsFrom(t); }
+    const jarText = window.__jarText;
     function renderCityJar() {
         const c = jarCents(), t = jarText(c);
         $('#cityJarText').textContent = t;
