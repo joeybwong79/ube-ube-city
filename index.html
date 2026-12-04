@@ -3258,7 +3258,7 @@ window.__jarText = function (c) {
     };
     window.addEventListener('error', function (e) { reportProblem('error: ' + e.message + ' @' + e.lineno + ':' + e.colno + ' ' + ((e.error && e.error.stack) || '').slice(0, 400)); });
     window.addEventListener('unhandledrejection', function (e) { var r = e.reason; reportProblem('promise: ' + ((r && (r.stack || r.message)) || r)); });
-    var BUILD = '20261204-152334';
+    var BUILD = '20261204-152614';
     reportProblem('opened build ' + BUILD + ' ' + navigator.userAgent + ' ' + innerWidth + 'x' + innerHeight);
     function checkForUpdate() {
         try {
@@ -3620,7 +3620,7 @@ const bootApp = () => {
         'cloud-fog': ['<path @ d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/>', '<path d="M16 17H7"/>', '<path d="M17 21H9"/>'],
         'undo-2': ['<path d="M9 14 4 9l5-5"/>', '<path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/>'],
         headphones: ['<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/>'],
-        book: ['<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/>'],
+        book: ['<path d="M12 7v14"/>', '<path @ d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>'],
         wind: ['<path d="M12.8 19.6A2 2 0 1 0 14 16H2"/>', '<path d="M17.5 8a2.5 2.5 0 1 1 2 4H2"/>', '<path d="M9.8 4.4A2 2 0 1 1 11 8H2"/>'],
         droplet: ['<path @ d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>'],
         ticket: ['<path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/>', '<path d="M13 5v2"/>', '<path d="M13 17v2"/>', '<path d="M13 11v2"/>'],
@@ -3656,13 +3656,13 @@ const bootApp = () => {
         umbrella: ['<path @ d="M22 12a10.06 10.06 1 0 0-20 0Z"/>', '<path d="M12 12v8a2 2 0 0 0 4 0"/>', '<path d="M12 2v1"/>'],
         mountain: ['<path @ d="m8 3 4 8 5-5 5 15H2L8 3z"/>'],
         car: ['<path @ d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/>', '<circle cx="7" cy="17" r="2"/>', '<path d="M9 17h6"/>', '<circle cx="17" cy="17" r="2"/>'],
-        flag: ['<path @ d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>', '<line x1="4" x2="4" y1="22" y2="15"/>'],
+        flag: ['<path @ d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/>'],
         lightbulb: ['<path @ d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/>', '<path d="M9 18h6"/>', '<path d="M10 22h4"/>'],
         eye: ['<path @ d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/>', '<circle @ cx="12" cy="12" r="3"/>'],
         cookie: ['<path @ d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"/>', '<path d="M8.5 8.5v.01"/>', '<path d="M16 15.5v.01"/>', '<path d="M12 12v.01"/>', '<path d="M11 17v.01"/>', '<path d="M7 14v.01"/>'],
         'cake-slice': ['<path @ d="M7.2 7.9 3 11v9c0 .6.4 1 1 1h16c.6 0 1-.4 1-1v-9c0-2-3-6-7-8l-3.6 2.6"/>', '<circle @ cx="9" cy="7" r="2"/>', '<path d="M16 13H3"/>', '<path d="M16 17H3"/>'],
         flame: ['<path @ d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>'],
-        bell: ['<path @ d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>', '<path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'],
+        bell: ['<path d="M10.268 21a2 2 0 0 0 3.464 0"/>', '<path @ d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/>'],
         bug: ['<path @ d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6"/>', '<path d="m8 2 1.88 1.88"/>', '<path d="M14.12 3.88 16 2"/>', '<path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1"/>', '<path d="M12 20v-9"/>', '<path d="M6.53 9C4.6 8.8 3 7.1 3 5"/>', '<path d="M6 13H2"/>', '<path d="M3 21c0-2.1 1.7-3.9 3.8-4"/>', '<path d="M20.97 5c0 2.1-1.6 3.8-3.5 4"/>', '<path d="M22 13h-4"/>', '<path d="M17.2 17c2.1.1 3.8 1.9 3.8 4"/>'],
         pencil: ['<path @ d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>', '<path d="m15 5 4 4"/>'],
         bed: ['<path d="M2 4v16"/>', '<path d="M2 8h18a2 2 0 0 1 2 2v10"/>', '<path d="M2 17h20"/>', '<path d="M6 8v9"/>'],
@@ -3690,7 +3690,7 @@ const bootApp = () => {
         mitten: ['<path @ d="M8 17.5V9a5 5 0 0 1 10 0v2.2l1.3-1.3a1.9 1.9 0 0 1 2.7 2.7L18 16.6v.9z"/>', '<rect @ x="7" y="17.5" width="12" height="4" rx="1.5"/>'],
         toothbrush: ['<rect @ x="1.5" y="14" width="15" height="4" rx="2"/>', '<rect @ x="13" y="6" width="9" height="8" rx="1.5"/>', '<path d="M16 6v8"/>', '<path d="M19 6v8"/>'],
         sock: ['<path @ d="M7 2h8v10.2l4.1 4.1a3.2 3.2 0 0 1-4.5 4.5l-6.3-6.3A4.5 4.5 0 0 1 7 11.3z"/>', '<path d="M7 6h8"/>'],
-        bowl: ['<path @ d="M2.5 11h19a9.5 8.5 0 0 1-19 0z"/>', '<path d="M9 21h6"/>', '<path d="m15.5 3-3.5 8"/>'],
+        bowl: ['<path @ d="M12 21a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9Z"/>', '<path d="M7 21h10"/>', '<path d="M19.5 12 22 6"/>'],
         fishbowl: ['<path @ d="M8.2 3.5a9 9 0 1 0 7.6 0z"/>', '<path d="M7 3.5h10"/>', '<path d="M3.6 11.5h16.8"/>', '<path d="M9 15.5c1.5-1.6 3.5-1.6 5 0-1.5 1.6-3.5 1.6-5 0z"/>', '<path d="m14 15.5 1.5-1v2z"/>'],
         bubble: ['<circle @ cx="12" cy="12" r="9"/>', '<path d="M7.5 10a4.5 4.5 0 0 1 3-3.2"/>'],
         bread: ['<path @ d="M5 10.5A3.8 3.8 0 0 1 4 3.6C6.4 2.5 9.2 2 12 2s5.6.5 8 1.6a3.8 3.8 0 0 1-1 6.9V20.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 20.5z"/>', '<path d="M9 13h.01"/>', '<path d="M14 16h.01"/>'],
@@ -10532,7 +10532,7 @@ else
 <script>__boot(0.37)</script>
 <script>
 
-window.PACKS={"base":"packs/","files":["2a95ac86bf69bbf65c22.bin","0a874d6b45b11e594faf.bin","0006d2a0a423339baf98.bin","5d13c20f6ad40a19183c.bin","293997f9482130dba3cb.bin","166f90f8c249382fbcd2.bin","a8133768ae32cf980620.bin","1c0ddfae84106922a50f.bin","937343fad5cab40f432f.bin","bab738700eb5072f97af.bin","cf515804294036311a29.bin","2e2b8eebd39a0db13479.bin","8ec9d0536eb92ee1c8a7.bin","026ad1fc1da2403da64a.bin","456dba27e7bea197aa9a.bin","f1680522dcff1c129701.bin","9ac5c2aeae579c8decd8.bin","ec1623626bccb71f71d7.bin","5ad7ee0868787cebc4a3.bin","c3c2020066f5c16e3e3a.bin","9c5a779646afdfe89e6d.bin","49a64675d571fbc3c077.bin","ffae6c8bbef52a04ee0a.bin","d1251c766a2a117235bd.bin","0792148fd7e189d2e7f7.bin","33cf8829c657de26dc90.bin","181cf4201d16fe1c0c59.bin","53e7e3f30a829c979475.bin","a18e69a52ad2caf6145e.bin","b81516b66ad147e9b2fe.bin","3af7463ebac67b5463a8.bin","6bc19db5e1b88856563c.bin","5727aed7245daf11833b.bin","c863e737f82c17ce154c.bin","9282c90dd3d03e4dd036.bin","83da8eae51572543d105.bin","34b362e4ceaa8b261a87.bin","88bca8ed07f624f590e2.bin","3fccb003824b5e271b23.bin","a4dd4b26eed125164a8a.bin","4ffc450f0c81f3ca864a.bin","8781dc1a3606aa15a67d.bin","63dc1b9929d1f6f02ade.bin","c125b35b06428e4d21d1.bin","6377bd30d1069e0312cd.bin","817676199c7634ceb15c.bin","e72dcbc40b555457e10d.bin","35c8d23fb57093e2d2f8.bin","5e3de3e3f5e10c1d7f8d.bin","c2ccb6379f439816b5e8.bin","351b4e33705ded3535ed.bin","d814c8815d1596b37c1a.bin","fd1e249127c80d1a85b5.bin","39f66152a2d78e8ab9e0.bin","2a0d9400994610a10ee7.bin","6f11688f4515e7705d78.bin","9bb0ebd7de518cb26e03.bin","a838ec418d9fea00d2b6.bin","294fa835cecd865a106d.bin","be9fa1b9946ebd755158.bin","3c86f72d375412c0ae85.bin","2bf1992aba3ad0fb1917.bin","8f667dd06bfe430d0465.bin","70ceaaa637a088578724.bin","feb8ca12e3134e60a2d9.bin","d727f30ed1a253515224.bin","3d58061d2162b73ceef8.bin","e14f4cce2bb47fb3e80a.bin","37c5ac7e3004ef34ebfc.bin","5ed8eb6035f0604d826e.bin","bc4b578b2b2e9f9597ec.bin","29d04b8a894ecdb3af71.bin","276ae3f1876ce4be7986.bin","4740c57a0a746459063c.bin","625eef4de13c05af2378.bin","0fc73352ef59a3e1cbe1.bin","a02718717360524df4d5.bin","bf995c2903d0394cb9bb.bin","0ab079728932abd7f5ca.bin","7802244fe527013e25d9.bin","27006c405e35cbe09d6c.bin","5efa8d53973956e0e8bb.bin","ae02858d8cd7718965f4.bin","d3b6a5574a2b2956b162.bin"]};
+window.PACKS={"base":"packs/","files":["2a95ac86bf69bbf65c22.bin","0a874d6b45b11e594faf.bin","0006d2a0a423339baf98.bin","5d13c20f6ad40a19183c.bin","293997f9482130dba3cb.bin","166f90f8c249382fbcd2.bin","a8133768ae32cf980620.bin","1c0ddfae84106922a50f.bin","937343fad5cab40f432f.bin","bab738700eb5072f97af.bin","cf515804294036311a29.bin","2e2b8eebd39a0db13479.bin","8ec9d0536eb92ee1c8a7.bin","026ad1fc1da2403da64a.bin","456dba27e7bea197aa9a.bin","f1680522dcff1c129701.bin","9ac5c2aeae579c8decd8.bin","ec1623626bccb71f71d7.bin","5ad7ee0868787cebc4a3.bin","c3c2020066f5c16e3e3a.bin","9c5a779646afdfe89e6d.bin","49a64675d571fbc3c077.bin","ffae6c8bbef52a04ee0a.bin","d1251c766a2a117235bd.bin","0792148fd7e189d2e7f7.bin","33cf8829c657de26dc90.bin","181cf4201d16fe1c0c59.bin","53e7e3f30a829c979475.bin","a18e69a52ad2caf6145e.bin","b81516b66ad147e9b2fe.bin","3af7463ebac67b5463a8.bin","6bc19db5e1b88856563c.bin","5727aed7245daf11833b.bin","c863e737f82c17ce154c.bin","9282c90dd3d03e4dd036.bin","83da8eae51572543d105.bin","34b362e4ceaa8b261a87.bin","88bca8ed07f624f590e2.bin","3fccb003824b5e271b23.bin","a4dd4b26eed125164a8a.bin","4ffc450f0c81f3ca864a.bin","8781dc1a3606aa15a67d.bin","63dc1b9929d1f6f02ade.bin","c125b35b06428e4d21d1.bin","6377bd30d1069e0312cd.bin","817676199c7634ceb15c.bin","e72dcbc40b555457e10d.bin","35c8d23fb57093e2d2f8.bin","5e3de3e3f5e10c1d7f8d.bin","c2ccb6379f439816b5e8.bin","351b4e33705ded3535ed.bin","d814c8815d1596b37c1a.bin","fd1e249127c80d1a85b5.bin","39f66152a2d78e8ab9e0.bin","2a0d9400994610a10ee7.bin","6f11688f4515e7705d78.bin","9bb0ebd7de518cb26e03.bin","a838ec418d9fea00d2b6.bin","294fa835cecd865a106d.bin","be9fa1b9946ebd755158.bin","3c86f72d375412c0ae85.bin","2bf1992aba3ad0fb1917.bin","8f667dd06bfe430d0465.bin","70ceaaa637a088578724.bin","feb8ca12e3134e60a2d9.bin","d727f30ed1a253515224.bin","3d58061d2162b73ceef8.bin","e14f4cce2bb47fb3e80a.bin","37c5ac7e3004ef34ebfc.bin","5ed8eb6035f0604d826e.bin","bc4b578b2b2e9f9597ec.bin","29d04b8a894ecdb3af71.bin","276ae3f1876ce4be7986.bin","4740c57a0a746459063c.bin","625eef4de13c05af2378.bin","0fc73352ef59a3e1cbe1.bin","a02718717360524df4d5.bin","bf995c2903d0394cb9bb.bin","0ab079728932abd7f5ca.bin","7802244fe527013e25d9.bin","27006c405e35cbe09d6c.bin","5efa8d53973956e0e8bb.bin","8ff0ebba24e14c512a0a.bin","d3b6a5574a2b2956b162.bin"]};
 </script>
 <script>
 window.ART={};
@@ -10601,7 +10601,7 @@ window.WORD_SECONDS={"es-apple":0.75,"es-banana":0.71,"es-bird":0.6,"es-blue":0.
 window.STEP_VIDEOS={"bed":[70,0,59689],"breakfast":[71,0,178208],"brush":[72,0,65247],"brush-ja":[73,0,163750],"cel-homework":[74,0,138399],"dress-cold":[75,0,87682],"dress-rain":[76,0,128858],"dress-snow":[77,0,119462],"dress-sunny":[78,0,97204],"homework":[79,0,77382],"shower":[80,0,84887]};
 </script>
 <script>
-window.GAME_CODE={"kitchen":[81,0,3330898],"vet":[82,0,2754707],"city":[83,0,732453]};
+window.GAME_CODE={"kitchen":[81,0,3330898],"vet":[82,0,2757030],"city":[83,0,732453]};
 </script>
 
 <script type="text/plain" id="kitchenCode">/*KITCHEN_CODE*/</script>
