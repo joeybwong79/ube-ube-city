@@ -1164,7 +1164,9 @@ select{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 10px;border:2
 .city-who.friend{pointer-events:auto;cursor:pointer}
 .city-who.friend::after{content:'';position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
 
-.city-me-pin{position:absolute;left:0;right:0;margin:0 auto;bottom:calc(100% + 6px);display:block;overflow:visible;pointer-events:none;filter:drop-shadow(0 4px 3px rgba(110,50,90,.25));animation:citypin 1.6s ease-in-out infinite}
+
+.city-me-pinbox{position:absolute;width:0;transform:translateY(-100%);pointer-events:none;z-index:4}
+.city-me-pin{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% + 6px);display:block;overflow:visible;pointer-events:none;filter:drop-shadow(0 4px 3px rgba(110,50,90,.25));animation:citypin 1.6s ease-in-out infinite}
 @keyframes citypin{0%,100%{translate:0 0}50%{translate:0 -4px}}
 .city-me-ring{position:absolute;left:50%;top:100%;width:112%;aspect-ratio:3/1;transform:translate(-50%,-58%);box-sizing:border-box;border:4px solid #8B6FC0;border-radius:50%;background:radial-gradient(ellipse at center,#e9ddf7,#c9b3f0);box-shadow:0 0 12px rgba(255,255,255,.9);z-index:-1;pointer-events:none}
 .city-who.walk img{animation:cityhop .34s ease-in-out infinite}
@@ -3330,7 +3332,7 @@ window.__jarText = function (c) {
     };
     window.addEventListener('error', function (e) { reportProblem('error: ' + e.message + ' @' + e.lineno + ':' + e.colno + ' ' + ((e.error && e.error.stack) || '').slice(0, 400)); });
     window.addEventListener('unhandledrejection', function (e) { var r = e.reason; reportProblem('promise: ' + ((r && (r.stack || r.message)) || r)); });
-    var BUILD = '20261205-190512';
+    var BUILD = '20261205-190928';
     reportProblem('opened build ' + BUILD + ' ' + navigator.userAgent + ' ' + innerWidth + 'x' + innerHeight);
     function checkForUpdate() {
         try {
@@ -5568,12 +5570,14 @@ const bootApp = () => {
         }
         city.badge = add(`<div class="city-badge" style="${cityPct(1325, 190)}" hidden></div>`);
         cityMakeFriends(add);
-        city.jo = add(`<div class="city-who city-me" id="cityJo" style="${cityPct(...city.pos)};height:${cityWalkerH() / CITY_H * 100}%"><svg class="city-me-pin" viewBox="0 0 40 46" aria-hidden="true"><path d="M20 44C20 44 4 28 4 18A16 16 0 0 1 36 18C36 28 20 44 20 44Z" fill="#8B6FC0" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/><path d="M20 26C20 26 11 20.5 11 15.5A4.5 4.5 0 0 1 20 13.5A4.5 4.5 0 0 1 29 15.5C29 20.5 20 26 20 26Z" fill="#fff"/></svg><i class="city-me-ring"></i><img alt="${walkerAlt()}"></div>`);
+        city.jo = add(`<div class="city-who city-me" id="cityJo" style="${cityPct(...city.pos)};height:${cityWalkerH() / CITY_H * 100}%"><i class="city-me-ring"></i><img alt="${walkerAlt()}"></div>`);
         city.walkH = cityWalkerH();
+        city.pinBox = add(`<div class="city-me-pinbox" id="cityPinBox" style="${cityPct(...city.pos)};height:${cityWalkerH() / CITY_H * 100}%"><svg class="city-me-pin" viewBox="0 0 40 46" aria-hidden="true"><path d="M20 44C20 44 4 28 4 18A16 16 0 0 1 36 18C36 28 20 44 20 44Z" fill="#8B6FC0" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/><path d="M20 26C20 26 11 20.5 11 15.5A4.5 4.5 0 0 1 20 13.5A4.5 4.5 0 0 1 29 15.5C29 20.5 20 26 20 26Z" fill="#fff"/></svg></div>`);
         city.jo.querySelector('img').src = artSrc(walkerArt('girl'));
         cityStepOff();
         cityDepth(city.pos[1]);
         cityMarkSize();
+        cityPinSync();
         if (navigator.webdriver)
             window.__cityTest = { city, talk: cityTalk, follow: cityFollow };
         addEventListener('pageshow', cityLoopSync);
@@ -5758,7 +5762,7 @@ const bootApp = () => {
         return CITY_OLD_H[c] ? CITY_OLD_H[c] * 1.3 : 112;
     }
     function cityWalkerSize() { city.walkH = cityWalkerH(); if (city.jo)
-        city.jo.style.height = city.walkH / CITY_H * 100 + '%'; for (const fr of city.friends) {
+        city.jo.style.height = city.pinBox.style.height = city.walkH / CITY_H * 100 + '%'; for (const fr of city.friends) {
         fr.h = city.walkH;
         fr.el.style.height = fr.h / CITY_H * 100 + '%';
     } ; cityMarkSize(); }
@@ -5810,6 +5814,8 @@ const bootApp = () => {
         cityDepth(Math.max(a[1], b[1]), el);
         el.classList.toggle('flip', b[0] < a[0]);
         const anim = el.animate([{ left: a[0] / CITY_W * 100 + '%', top: a[1] / CITY_H * 100 + '%' }, { left: b[0] / CITY_W * 100 + '%', top: b[1] / CITY_H * 100 + '%' }], { duration: ms, easing: 'linear', fill: 'forwards' });
+        if (el === city.jo)
+            cityPinWalk();
         return { anim, a, b, ms };
     }
     const cityLegAt = leg => { const k = Math.min(1, (leg.anim.currentTime || 0) / leg.ms); return [leg.a[0] + (leg.b[0] - leg.a[0]) * k, leg.a[1] + (leg.b[1] - leg.a[1]) * k]; };
@@ -6091,6 +6097,7 @@ const bootApp = () => {
             cityTickFriend(fr, now);
         cityTryMeet(now);
         cityTalkNear();
+        cityPinSync();
         cityLoop.raf = requestAnimationFrame(cityLoopFrame);
     }
     function cityLoopStop() {
@@ -6136,13 +6143,17 @@ const bootApp = () => {
         cityLoop.raf = requestAnimationFrame(cityLoopFrame);
     }
     function cityMarkSize() {
-        const pin = city.jo && city.jo.querySelector('.city-me-pin');
+        const pin = city.pinBox && city.pinBox.querySelector('.city-me-pin');
         if (!pin)
             return;
         const w = Math.max(36, city.walkH * city.scale * .3 * 40 / 46);
         pin.style.width = w + 'px';
         pin.style.height = (w <= 36 ? 44 : w * 46 / 40) + 'px';
     }
+    function cityPinSync() { const b = city.pinBox, jo = city.jo; if (!b || !jo)
+        return; const st = getComputedStyle(jo); b.style.left = st.left; b.style.top = st.top; }
+    function cityPinWalk() { if (city.pinRaf)
+        return; const f = () => { cityPinSync(); city.pinRaf = city.leg ? requestAnimationFrame(f) : 0; }; city.pinRaf = requestAnimationFrame(f); }
     function cityLeg() {
         const t = city.target, jo = city.jo, a = city.pos;
         const route = Math.hypot(a[0] - t.loc.x, a[1] - t.loc.y) < .5 ? [a] : cityRoute(cityLocOf(a), t.loc);
