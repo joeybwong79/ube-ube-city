@@ -200,6 +200,9 @@ img{display:block;max-width:100%;user-select:none;-webkit-user-drag:none}
   width:calc(2 * (calc(var(--talk-r) * var(--talk-u)) + calc(var(--talk-face-edge) * var(--talk-u))));aspect-ratio:1;border-radius:50%;background:var(--talk-white);box-shadow:0 calc(var(--talk-face-shadow-dy) * var(--talk-u)) calc(var(--talk-face-shadow-blur) * var(--talk-u)) var(--talk-face-shadow-colour)}
 .talk-ring{position:absolute;inset:calc(calc(var(--talk-face-edge) * var(--talk-u)) - .5px);border-radius:50%;background:var(--talk-colour)}
 .talk-pic{position:absolute;inset:calc(calc(var(--talk-face-edge) * var(--talk-u)) + calc(var(--talk-face-ring) * var(--talk-u)) - 1px);border-radius:50%;overflow:hidden;background:var(--talk-violet-tint)}
+
+.talk-card[data-who="me"]{--talk-colour:var(--talk-colour-ube)}
+.talk-card[data-who="me"] .talk-pic img{left:0;top:0;width:100%;height:100%;object-fit:cover;object-position:50% 8%;transform:none}
 .talk-pic img{position:absolute;left:50%;top:50%;max-width:none;height:auto;width:calc(calc(var(--talk-r) * var(--talk-u)) / var(--talk-fr));transform:translate(calc(var(--talk-fx) * -100%),calc(var(--talk-fy) * -100%))}
 .talk-name{position:absolute;top:calc(50% - calc(var(--talk-lift) * var(--talk-u)) + calc(var(--talk-r) * var(--talk-u)) + 1px);transform:translateY(-50%);height:calc(var(--talk-tag-pt) * var(--talk-ribbon-height));line-height:calc(var(--talk-tag-pt) * var(--talk-ribbon-height));
   padding:0 calc(var(--talk-tag-pt) * var(--talk-ribbon-pad) / 2);border-radius:999px;background:var(--talk-colour);color:var(--talk-white);font-size:var(--talk-tag-pt);font-weight:var(--talk-ribbon-weight);white-space:nowrap;
@@ -1156,7 +1159,13 @@ select{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 10px;border:2
 .city-bubble{z-index:2}   
 #cityJo{z-index:3}#cityJo.behind{z-index:1}
 .city-who{position:absolute;transform:translate(-50%,-100%);pointer-events:none}
-.city-who img{display:block;height:100%;width:auto;filter:drop-shadow(0 4px 3px rgba(110,50,90,.25))}
+.city-who img{display:block;height:100%;width:auto;filter:drop-shadow(0 4px 3px rgba(110,50,90,.25));transition:filter .3s}
+
+.city-who.lit img{filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 10px #ffd66e) drop-shadow(0 0 22px rgba(255,226,140,.95));transition:filter .2s}
+
+.city-go{position:fixed;z-index:60;transform:translateX(-50%);box-sizing:border-box;height:52px;min-height:52px;margin:0;padding:0 26px;border:3px solid #fff;border-radius:999px;background:#8B6FC0;box-shadow:0 4px 0 #6d559c;color:#fff;font:600 22px/1 var(--f-ui);display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;opacity:0;transition:opacity .3s;-webkit-tap-highlight-color:transparent}
+.city-go.on{opacity:1}
+.city-go svg{width:1.1em;height:1.1em;flex:none}
 .city-who.idle img{animation:citybob 2.2s ease-in-out infinite}
 @keyframes citybob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4%)}}
 
@@ -3332,7 +3341,7 @@ window.__jarText = function (c) {
     };
     window.addEventListener('error', function (e) { reportProblem('error: ' + e.message + ' @' + e.lineno + ':' + e.colno + ' ' + ((e.error && e.error.stack) || '').slice(0, 400)); });
     window.addEventListener('unhandledrejection', function (e) { var r = e.reason; reportProblem('promise: ' + ((r && (r.stack || r.message)) || r)); });
-    var BUILD = '20261206-073512';
+    var BUILD = '20261206-183442';
     reportProblem('opened build ' + BUILD + ' ' + navigator.userAgent + ' ' + innerWidth + 'x' + innerHeight);
     function checkForUpdate() {
         try {
@@ -5127,6 +5136,7 @@ const bootApp = () => {
             return pick(CITY.stickers.host);
         return 'ube';
     }
+    TALK_WHO.me = { name: 'Me', get art() { return walkerArt('girl'); } };
     const tc = { el: $('#talkCard'), host: null, again: null, text: '', lines: [], who: '', words: [], clip: null, pace: 0, mode: '', session: -1, raf: 0, swap: 0, shown: false };
     const talkNum = (name, el = tc.el) => parseFloat(getComputedStyle(el).getPropertyValue('--talk-' + name));
     function talkScale() {
@@ -5465,7 +5475,7 @@ const bootApp = () => {
         ['low4', 'low3'], ['low3', 'low2'], ['low2', 'low1'], ['low1', 'smallLow'], ['smallLow', 'smallTop'], ['smallTop', 'left2'], ['left2', 'bobaDoor'],
         ['left2', 'left1'], ['left1', 'top1'], ['right3', 'stones1'], ['stones1', 'stones'], ['stones', 'vetDoor']];
     CITY_SEGS.forEach(([a, b]) => { (CITY_NEAR[a] ||= []).push(b); (CITY_NEAR[b] ||= []).push(a); });
-    const city = { built: false, at: 'bowDoor', pos: CITY_NODES.bowDoor.slice(), walking: false, walkH: 112, scale: 1, cam: { x: 0, y: 0 }, moved: false, jo: null, target: null, leg: null, steer: null, ring: null, friends: [], talking: null, nextMeet: 0, pair: null };
+    const city = { built: false, at: 'bowDoor', pos: CITY_NODES.bowDoor.slice(), walking: false, walkH: 112, scale: 1, cam: { x: 0, y: 0 }, moved: false, jo: null, target: null, leg: null, steer: null, ring: null, friends: [], talking: null, nextMeet: 0, pair: null, meet: null, tgtN: 0 };
     const CITY_DOME = [636, 306, 158, 140];
     const cityDepth = (y, el = city.jo) => el.classList.toggle('behind', y < CITY_DOME[1] + CITY_DOME[3]);
     const cityPct = (x, y) => `left:${x / CITY_W * 100}%;top:${y / CITY_H * 100}%`;
@@ -5579,7 +5589,7 @@ const bootApp = () => {
         cityMarkSize();
         cityPinSync();
         if (navigator.webdriver)
-            window.__cityTest = { city, talk: cityTalk, follow: cityFollow };
+            window.__cityTest = { city, talk: cityTalk, tap: cityTapFriend, follow: cityFollow, lines: CITY_TALK, bodyH: CITY_BODY_H, nodes: CITY_NODES, places: CITY, force: (id, i) => { const fr = city.friends.find(f => f.id === id); fr.deck = [i]; fr.last = -1; } };
         addEventListener('pageshow', cityLoopSync);
         document.addEventListener('visibilitychange', cityLoopSync);
         cityLoopSync();
@@ -5751,19 +5761,12 @@ const bootApp = () => {
         r.el.remove();
         city.ring = null;
     } }
-    const WALKER_NO_FRIEND_H = { kitty: 80.6, pengy: 72.8, bird: 72.8 };
-    const CITY_OLD_H = { hamster: 66, bunny: 62, taiyaki: 56, chick: 54, puppy: 62, frog: 50, ube: 66 };
-    function cityWalkerH() {
-        const c = playingCharacter();
-        if (c === 'girl' || c === 'boy')
-            return 112;
-        if (WALKER_NO_FRIEND_H[c])
-            return WALKER_NO_FRIEND_H[c];
-        return CITY_OLD_H[c] ? CITY_OLD_H[c] * 1.3 : 112;
-    }
+    const CITY_BODY_H = { ube: 116.7, hamster: 112, bunny: 117, puppy: 97.6, chick: 112.8, taiyaki: 94.3, frog: 104, bird: 114.5, pengy: 109.5, kitty: 122.4, girl: 112, boy: 112 };
+    const cityBodyH = id => CITY_BODY_H[id] || 112;
+    function cityWalkerH() { return cityBodyH(playingCharacter()); }
     function cityWalkerSize() { city.walkH = cityWalkerH(); if (city.jo)
         city.jo.style.height = city.pinBox.style.height = city.walkH / CITY_H * 100 + '%'; for (const fr of city.friends) {
-        fr.h = city.walkH;
+        fr.h = cityBodyH(fr.id);
         fr.el.style.height = fr.h / CITY_H * 100 + '%';
     } ; cityMarkSize(); }
     function cityStepOff() { const me = playingCharacter(); for (const fr of city.friends) {
@@ -5772,7 +5775,11 @@ const bootApp = () => {
         if (fr.off)
             cityFriendDrop(fr);
     } }
-    function cityTarget(loc, house, ring) {
+    function cityTarget(loc, house, ring, meet) {
+        city.tgtN++;
+        if (city.meet && city.meet !== meet)
+            cityMeetCancel();
+        city.meet = meet || null;
         city.target = { loc, house };
         Object.values(CITY).forEach(q => q.spot.classList.remove('picked', 'hint'));
         if (house) {
@@ -5793,24 +5800,121 @@ const bootApp = () => {
         }
     }
     const CITY_TALK = {
-        ube: ["Hi! I run the animal hospital. Come help me care for the pets!", "A puppy hurt his paw today. Can you help me fix it?", "At my hospital, we check if a pet is too warm with a thermometer.", "Pets get a treat for sitting still on the scale!", "My hospital is over the stepping stones. See you there!", "A good vet is gentle and kind, just like you!", "Did you wash your hands? Vets always do!"],
-        hamster: ["Hi! I'm the chef at Pudding Hamster's Kitchen!", "I'm making ice cream today. Do you want to cook with me?", "Hungry guests are waiting at my kitchen. Come quick!", "Can you count the coins when a guest pays? I need a helper!", "Do you like pudding? It's my best dish!", "My kitchen is at the top of the road. See you there!", "Every chef washes her hands first!"],
-        taiyaki: ["Hi! I love stories. Come to the Story Library!", "I just read a funny story. Do you want to read it with me?", "Books can take you to new places!", "Pick any book you like. I will read with you!", "A little reading every day makes you a super reader!", "The library is a quiet place. But I can whisper hello!"],
-        bunny: ["Hi! Come and see all your things!", "Your stickers are waiting for you!", "Do your whole day of routines and you get a new sticker!", "Seven stickers get you a prize ticket!", "Pink is my best color. What is yours?", "Macarons are round and sweet, just like me!"],
-        chick: ["Hi! Do you want to play a game at the Game Arcade?", "Top-It is my best game. Can you beat me?", "Can you make 10? I love that game!", "I'm learning to read clocks. Come and try it with me!", "Peep peep! Games are more fun with a friend!", "The Arcade is over the small bridge. See you there!"],
-        puppy: ["Woof! I love walking around the city!", "Have you been to the animal hospital? Ube Ube is so nice!", "I'm hungry. Let's go to Pudding Hamster's Kitchen!", "Your routine is waiting at your house!", "Look! There are fish in the stream!", "Let's be friends! Friends help each other."],
-        frog: ["Ribbit! Hello, friend!", "I like to sit by the water. Can you see the fish?", "Hop over to the Story Library. Taiyaki tells the best stories!", "Ribbit! Can you jump like a frog?", "My name is Matcha Frog. Matcha is a green tea!", "The big glass dome has fish inside. So pretty!"],
-        bird: ["Tweet! Hello! I can see the whole city from up high!", "Did you get a new sticker? Go and see Macaron Bunny!", "Egg-Tart Chick is at the Game Arcade. Let's play!", "Tweet tweet! I love to sing in the morning.", "Don't forget to brush your teeth tonight!", "Boba is a drink with little round balls in it!"],
-        pengy: ["Hi! I'm Pengy. This is my kitten friend!", "Brr! I like the cold, but this city is so cozy!", "Ube Ube helped my kitten at the hospital!", "Let's go and see the fish in the stream!", "Waddle, waddle! I'm a good walker!"],
+        ube: [
+            { t: "Hi! I'm Ube Ube. I take care of sick pets at my hospital!", a: "Hi, Ube Ube! I love pets!" },
+            { t: "A puppy hurt his paw today. I gave him a soft bandage.", a: "Poor puppy! I hope he feels better." },
+            { t: "We check if a pet is too warm with a thermometer.", a: "I had my temperature taken too!" },
+            { t: "Pets get a treat for sitting still on the scale!", a: "I would sit still for a treat!" },
+            { t: "A good vet is gentle and kind, just like you!", a: "Thank you! I can be gentle." },
+            { t: "Did you wash your hands? Vets always do!", a: "Yes! I always wash my hands!" },
+            { t: "A kitten came in with a sore ear. Now it's all better!", a: "Yay! Good job, Ube Ube!" },
+            { t: "I listen to a pet's heart with my stethoscope. Thump, thump!", a: "Thump, thump! That's fun!" },
+            { t: "Some pets stay a few days, so we can look after them.", a: "I can help look after them!" },
+            { t: "A bunny is waiting at my hospital. Will you come and help me?", p: "vet" }
+        ],
+        hamster: [
+            { t: "Hi! I'm the chef at Pudding Hamster's Kitchen!", a: "Hi, chef! I'm hungry!" },
+            { t: "I made ice cream today. It was so cold!", a: "I love ice cream!" },
+            { t: "Can you count the coins when a guest pays?", a: "Yes! I'm good at counting!" },
+            { t: "Do you like pudding? It's my best dish!", a: "Yes! Pudding is yummy!" },
+            { t: "Every chef washes their hands first!", a: "Me too! Clean hands!" },
+            { t: "I put sprinkles on top. Lots and lots!", a: "Sprinkles make it pretty!" },
+            { t: "A guest said my soup was the best!", a: "Wow! I want to try it!" },
+            { t: "My hat is made of whipped cream!", a: "Ha ha! A yummy hat!" },
+            { t: "Cooking is like magic. Mix, stir, and yum!", a: "Mix, stir, and yum!" },
+            { t: "Hungry guests are waiting at my kitchen. Let's cook together!", p: "kitchen" }
+        ],
+        taiyaki: [
+            { t: "Hi! I'm Taiyaki. I love stories!", a: "Hi, Taiyaki! Me too!" },
+            { t: "I just read a funny story about a silly cat.", a: "Ha ha! I like silly cats!" },
+            { t: "Books can take you to new places!", a: "I want to go to the moon!" },
+            { t: "A little reading every day makes you a super reader!", a: "I'm a super reader!" },
+            { t: "The library is a quiet place. Shh!", a: "Shh! I can be quiet." },
+            { t: "I'm a fish, but I can't read under water!", a: "Ha ha! That's silly!" },
+            { t: "What is your best story?", a: "I like stories with animals!" },
+            { t: "A story has a start, a middle and an end.", a: "Like a sandwich!" },
+            { t: "Some words are long. I sound them out slowly.", a: "I can sound them out too!" },
+            { t: "I found a new book at the Story Library. Do you want to read it with me?", p: "library" }
+        ],
+        bunny: [
+            { t: "Hi! I'm Macaron Bunny. I keep all your things safe!", a: "Hi, Bunny! Thank you!" },
+            { t: "Pink is my best color. What is yours?", a: "I like purple!" },
+            { t: "Macarons are round and sweet, just like me!", a: "You are very sweet!" },
+            { t: "Do your whole day of routines and you get a new sticker!", a: "I will do my routines!" },
+            { t: "Seven stickers get you a prize ticket!", a: "I want a prize ticket!" },
+            { t: "I hop, hop, hop all day long!", a: "Hop, hop, hop!" },
+            { t: "I like to brush my long ears.", a: "Your ears are so soft!" },
+            { t: "Did you make your bed today?", a: "I can make my bed!" },
+            { t: "A tidy room makes me happy.", a: "I like a tidy room too!" },
+            { t: "Your stickers are waiting! Come and see all your things!", p: "stickers" }
+        ],
+        chick: [
+            { t: "Hi! I'm Egg-Tart Chick. Peep peep!", a: "Peep peep! Hi, Chick!" },
+            { t: "Top-It is my best game. Can you beat me?", a: "I can try!" },
+            { t: "Can you make 10? Five and five make 10!", a: "And six and four make 10!" },
+            { t: "I'm learning to read clocks. Tick, tock!", a: "I can read clocks too!" },
+            { t: "Games are more fun with a friend!", a: "Let's be friends!" },
+            { t: "I won a game today, then I lost one. That's okay!", a: "That's okay! It's still fun." },
+            { t: "I can count to 100! One, two, three...", a: "That's a lot of numbers!" },
+            { t: "I'm small, but I'm fast!", a: "You are so fast!" },
+            { t: "My egg-tart shell keeps me warm.", a: "It looks cozy!" },
+            { t: "Let's play a game at the Game Arcade! Come with me!", p: "games" }
+        ],
+        puppy: [
+            { t: "Woof! I love walking around the city!", a: "Me too! The city is fun!" },
+            { t: "Have you been to the animal hospital? Ube Ube is so nice!", a: "Yes! Ube Ube is kind." },
+            { t: "Look! There are fish in the stream!", a: "I see them! They swim fast!" },
+            { t: "Let's be friends! Friends help each other.", a: "Yes! Let's be friends!" },
+            { t: "I like to play catch with a ball.", a: "I can throw the ball for you!" },
+            { t: "My tail wags when I'm happy!", a: "Wag, wag! You look happy!" },
+            { t: "Mochi is a soft, round rice cake. Like me!", a: "You are soft and round!" },
+            { t: "I dug in the sand today and found a shell!", a: "A shell! So pretty!" },
+            { t: "Your routine is waiting at your house!", a: "I will do it soon!" },
+            { t: "I smell something yummy at Pudding Hamster's Kitchen. Go and see!", p: "kitchen" }
+        ],
+        frog: [
+            { t: "Ribbit! Hello, friend!", a: "Ribbit! Hello, Frog!" },
+            { t: "I like to sit by the water. Can you see the fish?", a: "I see a little orange fish!" },
+            { t: "Ribbit! Can you jump like a frog?", a: "Jump, jump! Look at me!" },
+            { t: "My name is Matcha Frog. Matcha is a green tea!", a: "You are green like tea!" },
+            { t: "The big glass dome has a little castle inside. So pretty!", a: "I want to look inside!" },
+            { t: "Frogs eat bugs. Yum!", a: "Yuck! I like apples better!" },
+            { t: "A frog starts as a tiny tadpole in the water.", a: "Wow! A tadpole!" },
+            { t: "I sing at night. Ribbit, ribbit!", a: "I sing too! La, la, la!" },
+            { t: "Rain makes me so happy!", a: "I like to jump in puddles!" },
+            { t: "Taiyaki tells the best stories at the Story Library. Go and listen!", p: "library" }
+        ],
+        bird: [
+            { t: "Tweet! Hello! I can see the whole city from up high!", a: "Wow! You can see my house!" },
+            { t: "Tweet tweet! I love to sing in the morning.", a: "I like your song!" },
+            { t: "Don't forget to brush your teeth tonight!", a: "I won't forget!" },
+            { t: "Boba is a drink with little round balls in it!", a: "That sounds fun to drink!" },
+            { t: "Did you get a new sticker? Macaron Bunny keeps them!", a: "I will look at my stickers!" },
+            { t: "I made a nest out of little sticks.", a: "A nest is a bird's house!" },
+            { t: "I saw a rainbow over the city!", a: "I love rainbows!" },
+            { t: "Birds have feathers. You have hair!", a: "My hair is soft!" },
+            { t: "Some birds fly far away when it gets cold.", a: "Have a good trip!" },
+            { t: "Egg-Tart Chick is playing at the Game Arcade. Go and play too!", p: "games" }
+        ],
+        pengy: [
+            { t: "Hi! I'm Pengy. This is my kitten friend!", a: "Hi, Pengy! Hi, kitten!" },
+            { t: "Brr! I like the cold, but this city is so cozy!", a: "It is cozy here!" },
+            { t: "The fish in the stream are my friends!", a: "They swim so fast!" },
+            { t: "Waddle, waddle! I'm a good walker!", a: "Waddle, waddle! Me too!" },
+            { t: "Penguins can't fly, but we swim fast!", a: "Wow! Fast like a fish!" },
+            { t: "My kitten likes to sleep in my lap.", a: "Your kitten is so cute!" },
+            { t: "I wear a little scarf to stay warm.", a: "Your scarf is pretty!" },
+            { t: "Penguins live where there is lots of snow.", a: "I like to play in the snow!" },
+            { t: "My kitten says meow. I say squawk!", a: "Meow! Squawk!" },
+            { t: "My kitten has a check-up at the hospital today. Can you go and help Ube Ube?", p: "vet" }
+        ],
     };
     const CITY_FRIEND_IDS = ['ube', 'hamster', 'bunny', 'taiyaki', 'chick', 'puppy', 'frog', 'bird', 'pengy'];
-    const CITY_TALK_PLACE = { ube: { 1: 'vet', 2: 'vet', 5: 'vet' }, puppy: { 2: 'vet', 3: 'kitchen', 4: 'home' }, hamster: { 1: 'kitchen', 2: 'kitchen', 3: 'kitchen', 6: 'kitchen' },
-        taiyaki: { 1: 'library', 2: 'library', 4: 'library' }, frog: { 3: 'library' }, bunny: { 1: 'stickers', 2: 'stickers' }, bird: { 2: 'stickers', 3: 'games' },
-        chick: { 1: 'games', 2: 'games', 3: 'games', 4: 'games', 6: 'games' } };
+    const CITY_STROLL_MS = 12.5;
     const cityReduced = () => !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
     const cityRand = (a, b) => a + Math.random() * (b - a);
-    function cityStride(el, a, b, slow = 1) {
-        const ms = Math.max(60, Math.hypot(b[0] - a[0], b[1] - a[1]) * 4.2 * slow);
+    function cityStride(el, a, b, msPx = 4.2) {
+        const ms = Math.max(60, Math.hypot(b[0] - a[0], b[1] - a[1]) * msPx);
         cityDepth(Math.max(a[1], b[1]), el);
         el.classList.toggle('flip', b[0] < a[0]);
         const anim = el.animate([{ left: a[0] / CITY_W * 100 + '%', top: a[1] / CITY_H * 100 + '%' }, { left: b[0] / CITY_W * 100 + '%', top: b[1] / CITY_H * 100 + '%' }], { duration: ms, easing: 'linear', fill: 'forwards' });
@@ -5852,7 +5956,7 @@ const bootApp = () => {
     const cityHerPos = () => city.leg ? cityLegAt(city.leg) : city.pos;
     function cityMakeFriends(add) {
         for (const id of CITY_FRIEND_IDS) {
-            const loc = cityRandomLoc(), h = cityWalkerH();
+            const loc = cityRandomLoc(), h = cityBodyH(id);
             const el = add(`<div class="city-who walker friend idle" data-friend="${id}" style="${cityPct(loc.x, loc.y)};height:${h / CITY_H * 100}%"><img alt=""></div>`);
             const img = el.querySelector('img');
             img.src = artSrc(FRIENDS[id].art);
@@ -5892,7 +5996,7 @@ const bootApp = () => {
             cityFriendArrive(fr);
             return;
         }
-        const leg = fr.leg = cityStride(fr.el, r[0], r[1], 1.15), b = r[1];
+        const leg = fr.leg = cityStride(fr.el, r[0], r[1], CITY_STROLL_MS), b = r[1];
         leg.anim.onfinish = () => {
             if (fr.leg !== leg)
                 return;
@@ -5916,10 +6020,21 @@ const bootApp = () => {
             cityFace(fr, fr.partner.x);
             cityCheckMeet();
         }
+        else if (fr.mode === 'tapwalk') {
+            fr.mode = 'tapwait';
+            fr.el.classList.add('idle');
+            cityFace(fr, cityHerPos()[0]);
+        }
         else
-            cityStand(fr, cityRand(2000, 6000));
+            cityStand(fr, cityRand(4000, 10000));
     }
+    const CITY_WALK_MAX = 3;
+    const cityWalkingN = () => city.friends.filter(f => !f.off && f.leg).length;
     function cityFriendGo(fr) {
+        if (cityWalkingN() >= CITY_WALK_MAX) {
+            fr.until = performance.now() + 500;
+            return;
+        }
         let route = null;
         for (let i = 0; i < 4 && !route; i++) {
             const r = cityRoute(cityLocOf([fr.x, fr.y]), cityRandomLoc());
@@ -5943,9 +6058,12 @@ const bootApp = () => {
         }
     }
     function cityFriendDrop(fr) { cityFreeze(fr); cityUnpair(fr); if (city.talking === fr)
-        city.talking = null; fr.mode = 'stand'; fr.until = performance.now() + 1000; }
+        cityTalkAbort(fr); if (city.meet && city.meet.fr === fr) {
+        city.meet = null;
+        cityGlow(fr, false);
+    } fr.mode = 'stand'; fr.until = performance.now() + 1000; }
     function cityTryMeet(now) {
-        if (city.pair || now < city.nextMeet)
+        if (city.pair || now < city.nextMeet || cityWalkingN() > CITY_WALK_MAX - 2)
             return;
         city.nextMeet = now + cityRand(20000, 40000);
         const free = city.friends.filter(fr => !fr.off && (fr.mode === 'stand' || fr.mode === 'walk'));
@@ -6010,9 +6128,40 @@ const bootApp = () => {
             [fr.deck[0], fr.deck[fr.deck.length - 1]] = [fr.deck[fr.deck.length - 1], fr.deck[0]];
         return fr.last = fr.deck.pop();
     }
-    function cityLight(place) { Object.values(CITY).forEach(q => q.spot.classList.remove('hint')); if (place && CITY[place])
-        CITY[place].spot.classList.add('hint'); }
-    function cityTalk(fr) {
+    const CITY_INVITE_WAIT = 8000;
+    function cityGlow(fr, on) { if (fr)
+        fr.el.classList.toggle('lit', on); if (city.jo)
+        city.jo.classList.toggle('lit', on); if (fr)
+        fr.glow = on; }
+    const cityPlaceLight = (id, on) => { if (id && CITY[id])
+        CITY[id].spot.classList.toggle('picked', on); };
+    function cityGoButton(show, fr) {
+        let b = $('#cityGo');
+        if (!show) {
+            if (b) {
+                b.classList.remove('on');
+                setTimeout(() => { if (!b.classList.contains('on'))
+                    b.remove(); }, 300);
+            }
+            return;
+        }
+        if (!b) {
+            b = $('#city').appendChild(document.createElement('button'));
+            b.id = 'cityGo';
+            b.className = 'city-go';
+            b.innerHTML = `<span>Let's go!</span>${ICON.right}`;
+            requestAnimationFrame(() => b.classList.add('on'));
+        }
+        b.classList.add('on');
+        b.onclick = e => { e.stopPropagation(); cityInviteGo(fr); };
+        cityGoPlace(b);
+    }
+    function cityGoPlace(b) {
+        const r = tc.el.getBoundingClientRect();
+        b.style.left = r.left + r.width / 2 + 'px';
+        b.style.top = r.bottom + 12 + 'px';
+    }
+    function cityTalk(fr, faced) {
         if (city.talking || fr.off)
             return;
         cityUnpair(fr);
@@ -6020,26 +6169,173 @@ const bootApp = () => {
         fr.mode = 'talk';
         fr.armed = false;
         fr.el.classList.add('idle');
-        cityFace(fr, cityHerPos()[0]);
-        const i = cityNextLine(fr), text = CITY_TALK[fr.id][i];
+        const her = cityHerPos();
+        cityFace(fr, her[0]);
+        if (faced && !city.walking)
+            city.jo.classList.toggle('flip', fr.x < her[0]);
+        const i = cityNextLine(fr), e = CITY_TALK[fr.id][i];
         city.talking = fr;
-        fr.talkAt = performance.now();
+        fr.entry = e;
+        fr.stage = 'line';
         fr.endAt = 0;
-        fr.talkText = text;
-        cityLight(CITY_TALK_PLACE[fr.id] && CITY_TALK_PLACE[fr.id][i + 1]);
-        speak(text, `city-talk-${fr.id}-${i + 1}`, { quiet: true, who: fr.id });
+        fr.tgtN = city.tgtN;
+        fr.inviteAt = 0;
+        cityGlow(fr, true);
+        if (e.p)
+            cityPlaceLight(e.p, true);
+        cityStage(fr, e.t, `city-talk-${fr.id}-${i + 1}`, fr.id, 'line');
     }
-    function cityTapFriend(fr) { wakeAudio(); tune(SOUNDS.tap); cityTalk(fr); }
-    function cityTalkOver(fr, now) {
-        if (!fr.endAt) {
-            const done = now - fr.talkAt > 800 && (tc.text !== fr.talkText || !tc.shown || (!voiceBusy() && (talkLit() ?? 1) >= 1));
-            if (done || now - fr.talkAt > 20000)
-                fr.endAt = now + 1000;
+    function cityStage(fr, text, key, who, stage) { fr.stage = stage; fr.talkAt = performance.now(); fr.endAt = 0; fr.talkText = text; speak(text, key, { quiet: true, who }); }
+    function cityTapFriend(fr) {
+        wakeAudio();
+        tune(SOUNDS.tap);
+        if (city.talking) {
+            if (city.talking.stage === 'invite')
+                cityInviteDecline(city.talking);
+            return;
         }
-        return !!fr.endAt && now >= fr.endAt;
+        if (fr.off || (city.meet && city.meet.fr === fr))
+            return;
+        cityMeetStart(fr);
     }
-    function cityTalkEnd(fr) { city.talking = null; fr.mode = 'stand'; fr.until = performance.now(); }
+    function cityMeetStart(fr) {
+        cityUnpair(fr);
+        cityFreeze(fr);
+        if (city.meet && city.meet.fr !== fr)
+            cityMeetCancel();
+        cityGlow(fr, true);
+        const her = cityHerPos().slice(), need = ((fr.el.offsetWidth + city.jo.offsetWidth) / 2 + 8) / city.scale;
+        const r = cityRoute(cityLocOf(her), cityLocOf([fr.x, fr.y])), L = cityPathLen(r), last = c => c[c.length - 1];
+        const meet = { fr, her: false, at: performance.now() };
+        fr.mode = 'tapwait';
+        fr.el.classList.add('idle');
+        let ca = [her], cb = [[fr.x, fr.y]];
+        if (L > need + 10) {
+            const fa = (1 / 4.2) / (1 / 4.2 + 1 / CITY_STROLL_MS);
+            let found = false, g = need;
+            for (; g <= L - 20 && !found; g += 2) {
+                const sa = (L - g) * fa, xa = cityCut(r, sa), xb = cityCut(r.slice().reverse(), L - g - sa);
+                if (Math.abs(last(xa)[0] - last(xb)[0]) >= need) {
+                    ca = xa;
+                    cb = xb;
+                    found = true;
+                }
+            }
+            if (!found) {
+                const sa = (L - need) * fa;
+                ca = cityCut(r, sa);
+                cb = cityCut(r.slice().reverse(), L - need - sa);
+            }
+        }
+        const goal = last(ca), moved = Math.hypot(goal[0] - her[0], goal[1] - her[1]) > .5;
+        if (cb.length > 1)
+            cityWalkRoute(fr, cb, 'tapwalk');
+        else
+            cityFace(fr, her[0]);
+        const wasWalking = city.walking;
+        cityTarget(cityNearest(goal[0], goal[1]), null, false, meet);
+        if (wasWalking)
+            cityReplan();
+        if (!moved && !wasWalking)
+            city.jo.classList.toggle('flip', fr.x < her[0]);
+    }
+    function cityMeetCancel() {
+        const m = city.meet;
+        if (!m)
+            return;
+        city.meet = null;
+        const fr = m.fr;
+        cityGlow(fr, false);
+        if (fr.mode === 'tapwalk' || fr.mode === 'tapwait')
+            cityStand(fr, 600);
+    }
+    function cityMeetTick(now) {
+        const m = city.meet;
+        if (!m)
+            return;
+        if (m.fr.off || now - m.at > 40000) {
+            cityMeetCancel();
+            return;
+        }
+        if (m.her && m.fr.mode === 'tapwait' && !city.talking) {
+            city.meet = null;
+            cityTalk(m.fr, true);
+        }
+    }
+    function cityInviteGo(fr) {
+        if (city.talking !== fr || fr.stage !== 'invite')
+            return;
+        cityGoButton(false);
+        const id = fr.entry.p;
+        cityStage(fr, "Let's go!", 'city-reply-go', 'me', 'answer');
+        cityGoTo(id);
+        cityTalkFinish(fr);
+    }
+    function cityInviteDecline(fr) {
+        if (city.talking !== fr || fr.stage === 'answer')
+            return;
+        cityGoButton(false);
+        const house = city.target && city.target.house && city.target.house.spot;
+        if (fr.entry.p && CITY[fr.entry.p] && CITY[fr.entry.p].spot !== house)
+            cityPlaceLight(fr.entry.p, false);
+        cityStage(fr, 'Maybe later!', 'city-reply-later', 'me', 'answer');
+    }
+    function cityTalkFinish(fr) {
+        cityBobOnce(fr);
+        cityGlow(fr, false);
+        cityGoButton(false);
+        city.talking = null;
+        fr.mode = 'stand';
+        fr.stage = '';
+        fr.until = performance.now() + 1000;
+        fr.el.classList.add('idle');
+    }
+    function cityTalkAbort(fr) { cityGlow(fr, false); cityGoButton(false); if (fr.entry && fr.entry.p)
+        cityPlaceLight(fr.entry.p, false); city.talking = null; fr.stage = ''; }
+    function cityRead(fr, now) {
+        const done = now - fr.talkAt > 800 && (tc.text !== fr.talkText || !tc.shown || (!voiceBusy() && (talkLit() ?? 1) >= 1));
+        return done || now - fr.talkAt > 20000;
+    }
+    function cityTalkTick(fr, now) {
+        const e = fr.entry, away = city.tgtN !== fr.tgtN;
+        if (away && fr.glow)
+            cityGlow(fr, false);
+        if (fr.stage === 'line') {
+            if (e.p && away) {
+                cityInviteDecline(fr);
+                return;
+            }
+            if (!cityRead(fr, now))
+                return;
+            if (!fr.endAt)
+                fr.endAt = now + (e.p ? 0 : 700);
+            if (now < fr.endAt)
+                return;
+            if (e.p) {
+                fr.stage = 'invite';
+                fr.inviteAt = now;
+                cityGoButton(true, fr);
+            }
+            else
+                cityStage(fr, e.a, `city-reply-${fr.id}-${fr.last + 1}`, 'me', 'answer');
+        }
+        else if (fr.stage === 'invite') {
+            if (away || now - fr.inviteAt > CITY_INVITE_WAIT) {
+                cityInviteDecline(fr);
+                return;
+            }
+            const b = $('#cityGo');
+            if (b)
+                cityGoPlace(b);
+        }
+        else if (fr.stage === 'answer') {
+            if (cityRead(fr, now))
+                cityTalkFinish(fr);
+        }
+    }
     function cityTalkNear() {
+        if (city.meet)
+            return;
         const [hx, hy] = city.pos;
         let best = null;
         for (const fr of city.friends) {
@@ -6055,17 +6351,15 @@ const bootApp = () => {
                 best = { fr, d };
         }
         if (best && !city.talking && !city.walking && !city.houseSaid)
-            cityTalk(best.fr);
+            cityTalk(best.fr, false);
     }
     function cityTickFriend(fr, now) {
         if (fr.off)
             return;
         if (fr.leg)
             cityFriendPos(fr);
-        if (fr.mode === 'talk') {
-            if (cityTalkOver(fr, now))
-                cityTalkEnd(fr);
-        }
+        if (fr.mode === 'talk')
+            cityTalkTick(fr, now);
         else if (fr.mode === 'stand') {
             if (now >= fr.until)
                 cityFriendGo(fr);
@@ -6096,6 +6390,7 @@ const bootApp = () => {
         for (const fr of city.friends)
             cityTickFriend(fr, now);
         cityTryMeet(now);
+        cityMeetTick(now);
         cityTalkNear();
         cityPinSync();
         cityLoop.raf = requestAnimationFrame(cityLoopFrame);
@@ -6135,6 +6430,8 @@ const bootApp = () => {
                 fr.talkAt += gone;
             if (fr.endAt)
                 fr.endAt += gone;
+            if (fr.inviteAt)
+                fr.inviteAt += gone;
             fr.nextBob += gone;
             if (fr.leg)
                 fr.leg.anim.play();
@@ -6207,7 +6504,9 @@ const bootApp = () => {
     }
     function cityArrive() {
         cityRingHide();
-        const h = cityHouseAt(city.pos), jo = city.jo;
+        const h = city.meet ? null : cityHouseAt(city.pos), jo = city.jo;
+        if (city.meet)
+            city.meet.her = true;
         cityFollow(city.pos);
         jo.classList.remove('walk', 'flip');
         if (h) {
@@ -6230,6 +6529,9 @@ const bootApp = () => {
         const st = city.steer, [x, y] = cityMapPt(cx, cy), loc = cityNearest(x, y);
         st.finger = [cx, cy];
         const key = loc.a + '|' + loc.b, now = performance.now();
+        city.tgtN++;
+        if (city.meet)
+            cityMeetCancel();
         city.target = { loc, house: null };
         cityRingShow(loc.x, loc.y);
         if (!city.walking) {
