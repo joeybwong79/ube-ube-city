@@ -588,6 +588,15 @@ th:first-child,td:first-child{text-align:left}
 .jw-card canvas{display:block}
 .jw-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;max-width:420px;margin:6px auto 0}
 .jw-tiles[hidden],.jw-stars[hidden]{display:none}
+
+.jw-ask{width:100%;max-width:420px;margin:6px auto 0;text-align:center}
+
+#step.jw-asking #stepTitle{display:none}
+#step.jw-side.jw-asking .wx-now{height:56px;padding:0 12px;gap:10px;font-size:18px}
+#step.jw-side.jw-asking .wx-now .wx-icon .ico.pic{width:36px;height:36px}
+#step.jw-side.jw-asking .wx-now > span:last-child{display:flex;align-items:baseline;gap:8px}
+#step.jw-side.jw-asking .wx-now small{display:inline}
+#step.jw-asking .jw-tiles .wear-item{min-height:var(--jw-tile,120px)}
 .jw-tiles .wear-item{min-height:120px;justify-content:center;gap:6px;padding:10px;font:700 18px/1.1 var(--f-display);color:var(--jb-ink);border-radius:22px}
 .jw-tiles .wear-item .ico.pic{width:56px;height:56px}
 .jw-tiles .wear-item[aria-pressed="true"]{border-color:var(--pink);background:var(--pink-soft)}
@@ -1825,6 +1834,7 @@ select.gu-in{-webkit-appearance:none;appearance:none}
           <div class="wx-now" id="wxNow" hidden></div>
           <div class="wx-temps" id="wxTemps" hidden></div>
           <p class="wx-loading" id="wxLoading" hidden><i data-ico="cloud-sun" data-fill="gold,#fff"></i>Checking the weather…</p>
+          <p class="story-ask jw-ask" id="jwAsk" hidden></p>
           <div class="jw-tiles" id="jwTiles" hidden></div>
           <div class="jw-stars" id="jwStars" hidden><img data-art="star-ube" alt=""><div class="jw-words"><b></b><span></span></div><strong></strong></div>
           <div class="wx-outfit" id="wxOutfit"></div>
@@ -3343,7 +3353,7 @@ window.__jarText = function (c) {
     };
     window.addEventListener('error', function (e) { reportProblem('error: ' + e.message + ' @' + e.lineno + ':' + e.colno + ' ' + ((e.error && e.error.stack) || '').slice(0, 400)); });
     window.addEventListener('unhandledrejection', function (e) { var r = e.reason; reportProblem('promise: ' + ((r && (r.stack || r.message)) || r)); });
-    var BUILD = '20261208-234216';
+    var BUILD = '20261208-234552';
     reportProblem('opened build ' + BUILD + ' ' + navigator.userAgent + ' ' + innerWidth + 'x' + innerHeight);
     function checkForUpdate() {
         try {
@@ -7769,7 +7779,7 @@ const bootApp = () => {
         });
     }
     const JACKET_FORCE = /[?&]jacket=on\b/.test(location.search);
-    const JACKET_ASK = { text: 'Is it colder than 50 today?', line: 'jacket-ask' };
+    const JACKET_ASK = { text: 'Colder than 50? Which one do you wear?', line: 'jacket-ask' };
     function jwPaint(t = 9) {
         if (!jw)
             return;
@@ -7801,6 +7811,21 @@ const bootApp = () => {
         cv.height = Math.round(H * dpr);
         $('.stage-left').style.setProperty('--jw-h', (H + 16) + 'px');
         jwPaint();
+        jwFit();
+    }
+    function jwFit() {
+        const step = $('#step'), tiles = $('#jwTiles');
+        if (!jw || tiles.hidden || !tiles.children.length)
+            return;
+        step.style.removeProperty('--jw-tile');
+        const probe = document.createElement('div');
+        probe.style.cssText = 'position:fixed;bottom:0;height:env(safe-area-inset-bottom);visibility:hidden';
+        document.body.append(probe);
+        const safe = probe.offsetHeight;
+        probe.remove();
+        const tile = tiles.children[0], over = tile.getBoundingClientRect().bottom + scrollY - (innerHeight - safe - 16);
+        if (over > 0)
+            step.style.setProperty('--jw-tile', Math.max(96, Math.round(tile.offsetHeight - over)) + 'px');
     }
     const jwSide = () => !!jw && innerWidth >= 700 && innerHeight < 500;
     function jwPlace() {
@@ -7829,6 +7854,9 @@ const bootApp = () => {
         $('.stage-left').classList.remove('jw');
         jwPlace();
         $('#jwCard').hidden = true;
+        $('#jwAsk').hidden = true;
+        $('#step').classList.remove('jw-asking');
+        $('#step').style.removeProperty('--jw-tile');
         $('#jwTiles').hidden = true;
         $('#jwTiles').replaceChildren();
         $('#jwStars').hidden = true;
@@ -7867,6 +7895,9 @@ const bootApp = () => {
         $('#jwCard').hidden = false;
         document.fonts.load('700 20px "Baloo 2"').catch(() => { }).then(() => jwPaint());
         jwSize();
+        $('#jwAsk').replaceChildren(...JACKET_ASK.text.split(/(?<=\?) /).flatMap((part, i) => i ? [document.createElement('br'), part] : [part]));
+        $('#jwAsk').hidden = false;
+        $('#step').classList.add('jw-asking');
         const tiles = $('#jwTiles');
         tiles.hidden = false;
         [['coat', 'warm jacket', true], ['shirt', 't-shirt', false]].forEach(([pic, label, jacket]) => {
@@ -7879,6 +7910,7 @@ const bootApp = () => {
             b.onclick = () => pickJacket(b, jacket);
             tiles.append(b);
         });
+        jwFit();
         jwSay(JACKET_ASK.text, JACKET_ASK.line, Math.max(300, stepVoiceEndsAt - performance.now() + 300));
         return true;
     }
@@ -7913,6 +7945,9 @@ const bootApp = () => {
         setTimeout(() => {
             if (jw !== at || current !== 'step' || active.step !== step)
                 return;
+            $('#jwAsk').hidden = true;
+            $('#step').classList.remove('jw-asking');
+            $('#step').style.removeProperty('--jw-tile');
             $('#jwTiles').hidden = true;
             $('#wxNow').children[1].innerHTML = `${(SKY[advice.sky] || SKY.sunny).text} · ${richHtml(OUTFITS[advice.kinds[0]].feel)}<small></small>`;
             $('#wxNow').querySelector('small').textContent = wxCity().name || '';
