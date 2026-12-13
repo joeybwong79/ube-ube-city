@@ -3353,7 +3353,7 @@ window.__jarText = function (c) {
     };
     window.addEventListener('error', function (e) { reportProblem('error: ' + e.message + ' @' + e.lineno + ':' + e.colno + ' ' + ((e.error && e.error.stack) || '').slice(0, 400)); });
     window.addEventListener('unhandledrejection', function (e) { var r = e.reason; reportProblem('promise: ' + ((r && (r.stack || r.message)) || r)); });
-    var BUILD = '20261212-234148';
+    var BUILD = '20261212-234519';
     reportProblem('opened build ' + BUILD + ' ' + navigator.userAgent + ' ' + innerWidth + 'x' + innerHeight);
     function checkForUpdate() {
         try {
@@ -4635,7 +4635,7 @@ const bootApp = () => {
         const detail = soundDetail(extra);
         soundNote('turn-on-failed', detail);
         try {
-            console.error('The sound could not be turned on', detail);
+            (navigator.webdriver && !window.__forceSoundReport ? console.warn : console.error)('The sound could not be turned on', detail);
         }
         catch { }
         if (soundShown || (navigator.webdriver && !window.__forceSoundReport))
