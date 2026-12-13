@@ -3353,7 +3353,7 @@ window.__jarText = function (c) {
     };
     window.addEventListener('error', function (e) { reportProblem('error: ' + e.message + ' @' + e.lineno + ':' + e.colno + ' ' + ((e.error && e.error.stack) || '').slice(0, 400)); });
     window.addEventListener('unhandledrejection', function (e) { var r = e.reason; reportProblem('promise: ' + ((r && (r.stack || r.message)) || r)); });
-    var BUILD = '20261213-154242';
+    var BUILD = '20261213-154840';
     reportProblem('opened build ' + BUILD + ' ' + navigator.userAgent + ' ' + innerWidth + 'x' + innerHeight);
     function checkForUpdate() {
         try {
@@ -3421,12 +3421,12 @@ const SPECIAL_LIBRARY = {
     chinese: { name: 'Chinese' }
 };
 const SPANISH_WORDS = [
-    ['hola', 'hello', 'hand'], ['gracias', 'thank you', 'heart-handshake'], ['gato', 'cat', 'cat'], ['perro', 'dog', 'dog'],
-    ['rojo', 'red', 'circle:red'], ['azul', 'blue', 'circle:blue'], ['sol', 'sun', 'sun'], ['luna', 'moon', 'moon'],
-    ['agua', 'water', 'droplet'], ['leche', 'milk', 'milk'], ['manzana', 'apple', 'apple'], ['pan', 'bread', 'bread'],
-    ['casa', 'house', 'house'], ['escuela', 'school', 'school'], ['amigo', 'friend', 'users'], ['familia', 'family', 'users'],
-    ['feliz', 'happy', 'smile'], ['grande', 'big', 'ball-big'], ['pequeño', 'small', 'ball-small'], ['flor', 'flower', 'flower'],
-    ['libro', 'book', 'book-open'], ['pelota', 'ball', 'volleyball'], ['por favor', 'please', 'hand-heart'], ['buenas noches', 'good night', 'moon-star']
+    ['hola', 'hello', 'hand', 'hello'], ['gracias', 'thank you', 'heart-handshake', 'thankyou'], ['gato', 'cat', 'cat', 'cat'], ['perro', 'dog', 'dog', 'dog'],
+    ['rojo', 'red', 'circle:red', 'red'], ['azul', 'blue', 'circle:blue', 'blue'], ['sol', 'sun', 'sun', 'sun'], ['luna', 'moon', 'moon', 'moon'],
+    ['agua', 'water', 'droplet', 'water'], ['leche', 'milk', 'milk', 'milk'], ['manzana', 'apple', 'apple', 'apple'], ['pan', 'bread', 'bread', 'bread'],
+    ['casa', 'house', 'house', 'home'], ['escuela', 'school', 'school', 'school'], ['amigo', 'friend', 'users', 'friend'], ['familia', 'family', 'users', 'family'],
+    ['feliz', 'happy', 'smile', 'happy'], ['grande', 'big', 'ball-big', 'big'], ['pequeño', 'small', 'ball-small', 'small'], ['flor', 'flower', 'flower', 'flower'],
+    ['libro', 'book', 'book-open', 'book'], ['pelota', 'ball', 'volleyball', 'ball'], ['por favor', 'please', 'hand-heart', 'please'], ['buenas noches', 'good night', 'moon-star', 'goodnight']
 ];
 const FRIENDS = window.__FRIENDS;
 const STICKER_ORDER = ['ube-cheer', 'bunny-cheer', 'puppy-cheer', 'chick-cheer', 'hamster-cheer', 'taiyaki-cheer', 'frog-cheer', 'bird-cheer', 'girl-cheer'];
@@ -3446,7 +3446,7 @@ const COUNT_LANGUAGES = (() => {
         return o ? [tw + ones[o - 1], `${ts}-${say[o - 1]}`] : [tens[t][2] || tw, tens[t][3] || ts];
     });
     return [
-        { name: 'Spanish', code: 'es', voiceNote: 'AI voice (1–15) · Apple voice (16–30)', lang: 'es-ES', match: /^es[-_]/i,
+        { name: 'Spanish', code: 'es', voiceNote: 'AI voice (1–15) · Apple voice (16–30)', lang: 'es-MX', match: /^es[-_]/i, prefer: /^es[-_](MX|US)/i,
             numbers: ['uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce', 'trece', 'catorce', 'quince',
                 'dieciséis', 'diecisiete', 'dieciocho', 'diecinueve', 'veinte', 'veintiuno', 'veintidós', 'veintitrés', 'veinticuatro',
                 'veinticinco', 'veintiséis', 'veintisiete', 'veintiocho', 'veintinueve', 'treinta'].map(w => [w]) },
@@ -5374,7 +5374,8 @@ const bootApp = () => {
     function voiceForLanguage(tongue) {
         if (!('speechSynthesis' in window))
             return null;
-        return speechSynthesis.getVoices().filter(v => tongue.match.test(v.lang)).sort((a, b) => voiceScore(b) - voiceScore(a))[0] || null;
+        const near = v => tongue.prefer && tongue.prefer.test(v.lang) ? 1 : 0;
+        return speechSynthesis.getVoices().filter(v => tongue.match.test(v.lang)).sort((a, b) => near(b) - near(a) || voiceScore(b) - voiceScore(a))[0] || null;
     }
     function sayIn(tongue, text, { force = false } = {}) {
         if ((!state.settings.voiceOn && !force) || !text || onIos || !('speechSynthesis' in window))
@@ -7500,7 +7501,7 @@ const bootApp = () => {
         panel.replaceChildren();
         if (step.type !== 'spanish')
             return;
-        spanishFor(active.key).forEach(([es, en, pic]) => {
+        spanishFor(active.key).forEach(([es, en, pic, key]) => {
             const b = document.createElement('button');
             b.className = 'spanish-word';
             b.innerHTML = '<span class="pic" aria-hidden="true"></span><b></b><small></small><span class="hear-dot" aria-hidden="true">' + ICON.sound + '</span>';
@@ -7511,9 +7512,9 @@ const bootApp = () => {
                 wakeAudio();
                 tune(SOUNDS.tap);
                 stopVoice();
-                const said = sayIn(COUNT_LANGUAGES.find(t => t.code === 'es'), es, { force: true });
+                const seconds = playWord('es', key, es) || (sayIn(COUNT_LANGUAGES.find(t => t.code === 'es'), es, { force: true }) ? 1.3 : 0);
                 setTimeout(() => { if (current === 'step')
-                    speak(`${said ? '' : es + '. '}That means ${en}!`, null, { force: true }); }, said ? 1300 : 0);
+                    speak(`That means ${en}!`, null, { force: true }); }, seconds ? seconds * 1000 + 300 : 0);
             };
             panel.append(b);
         });
@@ -11710,7 +11711,7 @@ else
 <script>__boot(0.38)</script>
 <script>
 
-window.PACKS={"base":"packs/","files":["2a95ac86bf69bbf65c22.bin","0a874d6b45b11e594faf.bin","0006d2a0a423339baf98.bin","5d13c20f6ad40a19183c.bin","293997f9482130dba3cb.bin","166f90f8c249382fbcd2.bin","a8133768ae32cf980620.bin","1c0ddfae84106922a50f.bin","937343fad5cab40f432f.bin","bab738700eb5072f97af.bin","cf515804294036311a29.bin","2e2b8eebd39a0db13479.bin","8ec9d0536eb92ee1c8a7.bin","026ad1fc1da2403da64a.bin","456dba27e7bea197aa9a.bin","f1680522dcff1c129701.bin","9ac5c2aeae579c8decd8.bin","ec1623626bccb71f71d7.bin","5ad7ee0868787cebc4a3.bin","c3c2020066f5c16e3e3a.bin","9c5a779646afdfe89e6d.bin","49a64675d571fbc3c077.bin","ffae6c8bbef52a04ee0a.bin","d1251c766a2a117235bd.bin","0792148fd7e189d2e7f7.bin","33cf8829c657de26dc90.bin","181cf4201d16fe1c0c59.bin","53e7e3f30a829c979475.bin","a18e69a52ad2caf6145e.bin","b81516b66ad147e9b2fe.bin","3af7463ebac67b5463a8.bin","6bc19db5e1b88856563c.bin","5727aed7245daf11833b.bin","c863e737f82c17ce154c.bin","9282c90dd3d03e4dd036.bin","83da8eae51572543d105.bin","34b362e4ceaa8b261a87.bin","88bca8ed07f624f590e2.bin","3fccb003824b5e271b23.bin","a4dd4b26eed125164a8a.bin","4ffc450f0c81f3ca864a.bin","8781dc1a3606aa15a67d.bin","63dc1b9929d1f6f02ade.bin","c125b35b06428e4d21d1.bin","6377bd30d1069e0312cd.bin","817676199c7634ceb15c.bin","e72dcbc40b555457e10d.bin","35c8d23fb57093e2d2f8.bin","5e3de3e3f5e10c1d7f8d.bin","c2ccb6379f439816b5e8.bin","351b4e33705ded3535ed.bin","d814c8815d1596b37c1a.bin","fd1e249127c80d1a85b5.bin","39f66152a2d78e8ab9e0.bin","2a0d9400994610a10ee7.bin","6f11688f4515e7705d78.bin","9bb0ebd7de518cb26e03.bin","a838ec418d9fea00d2b6.bin","294fa835cecd865a106d.bin","be9fa1b9946ebd755158.bin","3c86f72d375412c0ae85.bin","2bf1992aba3ad0fb1917.bin","8f667dd06bfe430d0465.bin","70ceaaa637a088578724.bin","feb8ca12e3134e60a2d9.bin","d727f30ed1a253515224.bin","3d58061d2162b73ceef8.bin","e14f4cce2bb47fb3e80a.bin","37c5ac7e3004ef34ebfc.bin","5ed8eb6035f0604d826e.bin","bc4b578b2b2e9f9597ec.bin","29d04b8a894ecdb3af71.bin","276ae3f1876ce4be7986.bin","4740c57a0a746459063c.bin","625eef4de13c05af2378.bin","0fc73352ef59a3e1cbe1.bin","a02718717360524df4d5.bin","bf995c2903d0394cb9bb.bin","0ab079728932abd7f5ca.bin","7802244fe527013e25d9.bin","27006c405e35cbe09d6c.bin","b8c943a7b008c3e3696a.bin","6044b91f0c4a66383a80.bin","372887eabb9223d1463a.bin"]};
+window.PACKS={"base":"packs/","files":["2a95ac86bf69bbf65c22.bin","0a874d6b45b11e594faf.bin","0006d2a0a423339baf98.bin","5d13c20f6ad40a19183c.bin","293997f9482130dba3cb.bin","166f90f8c249382fbcd2.bin","a8133768ae32cf980620.bin","1c0ddfae84106922a50f.bin","937343fad5cab40f432f.bin","bab738700eb5072f97af.bin","cf515804294036311a29.bin","2e2b8eebd39a0db13479.bin","8ec9d0536eb92ee1c8a7.bin","026ad1fc1da2403da64a.bin","456dba27e7bea197aa9a.bin","f1680522dcff1c129701.bin","9ac5c2aeae579c8decd8.bin","ec1623626bccb71f71d7.bin","5ad7ee0868787cebc4a3.bin","c3c2020066f5c16e3e3a.bin","9c5a779646afdfe89e6d.bin","49a64675d571fbc3c077.bin","ffae6c8bbef52a04ee0a.bin","d1251c766a2a117235bd.bin","0792148fd7e189d2e7f7.bin","33cf8829c657de26dc90.bin","181cf4201d16fe1c0c59.bin","53e7e3f30a829c979475.bin","a18e69a52ad2caf6145e.bin","b81516b66ad147e9b2fe.bin","3af7463ebac67b5463a8.bin","6bc19db5e1b88856563c.bin","5727aed7245daf11833b.bin","c863e737f82c17ce154c.bin","9282c90dd3d03e4dd036.bin","83da8eae51572543d105.bin","34b362e4ceaa8b261a87.bin","88bca8ed07f624f590e2.bin","3fccb003824b5e271b23.bin","a4dd4b26eed125164a8a.bin","4ffc450f0c81f3ca864a.bin","8781dc1a3606aa15a67d.bin","63dc1b9929d1f6f02ade.bin","c125b35b06428e4d21d1.bin","6377bd30d1069e0312cd.bin","817676199c7634ceb15c.bin","e72dcbc40b555457e10d.bin","35c8d23fb57093e2d2f8.bin","5e3de3e3f5e10c1d7f8d.bin","c2ccb6379f439816b5e8.bin","351b4e33705ded3535ed.bin","d814c8815d1596b37c1a.bin","fd1e249127c80d1a85b5.bin","39f66152a2d78e8ab9e0.bin","2a0d9400994610a10ee7.bin","6f11688f4515e7705d78.bin","9bb0ebd7de518cb26e03.bin","a838ec418d9fea00d2b6.bin","294fa835cecd865a106d.bin","be9fa1b9946ebd755158.bin","3c86f72d375412c0ae85.bin","2bf1992aba3ad0fb1917.bin","8f667dd06bfe430d0465.bin","70ceaaa637a088578724.bin","feb8ca12e3134e60a2d9.bin","d727f30ed1a253515224.bin","3d58061d2162b73ceef8.bin","e14f4cce2bb47fb3e80a.bin","37c5ac7e3004ef34ebfc.bin","5ed8eb6035f0604d826e.bin","bc4b578b2b2e9f9597ec.bin","29d04b8a894ecdb3af71.bin","276ae3f1876ce4be7986.bin","4740c57a0a746459063c.bin","625eef4de13c05af2378.bin","0fc73352ef59a3e1cbe1.bin","a02718717360524df4d5.bin","bf995c2903d0394cb9bb.bin","0ab079728932abd7f5ca.bin","7802244fe527013e25d9.bin","27006c405e35cbe09d6c.bin","1d0965725559fd3a2bd6.bin","70ba73d71f43ea346131.bin","372887eabb9223d1463a.bin"]};
 </script>
 <script>
 window.ART={};
@@ -11779,7 +11780,7 @@ window.WORD_SECONDS={"es-apple":0.75,"es-banana":0.71,"es-bird":0.6,"es-blue":0.
 window.STEP_VIDEOS={"bed":[70,0,59689],"breakfast":[71,0,178208],"brush":[72,0,65247],"brush-ja":[73,0,163750],"cel-homework":[74,0,138399],"dress-cold":[75,0,87682],"dress-rain":[76,0,128858],"dress-snow":[77,0,119462],"dress-sunny":[78,0,97204],"homework":[79,0,77382],"shower":[80,0,84887]};
 </script>
 <script>
-window.GAME_CODE={"kitchen":[81,0,3836147],"vet":[82,0,2986729],"city":[83,0,745128]};
+window.GAME_CODE={"kitchen":[81,0,3836366],"vet":[82,0,2986829],"city":[83,0,745128]};
 </script>
 
 <script type="text/plain" id="kitchenCode">/*KITCHEN_CODE*/</script>
