@@ -1322,12 +1322,33 @@ select{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 10px;border:2
 
 @media (orientation:landscape) and (max-height:500px){
  .things-chapters{grid-template-columns:repeat(3,1fr);grid-auto-rows:auto;align-content:stretch;flex:1 1 auto;min-height:0}
- .th-card{grid-template-columns:1fr;grid-template-rows:repeat(4,auto);justify-items:center;align-content:center;text-align:center;gap:2px 0;padding:12px 12px 12px 19px}
- .th-card>img{grid-row:auto;grid-column:1;width:auto;height:100px;margin:0 0 6px}
- .th-card small,.th-card>b{grid-column:1;padding:0 30px}
- .th-card>b{font-size:19px}
- .th-counts{grid-column:1;justify-content:center;margin-top:8px}
- .th-thumbs{grid-column:1;justify-content:center;padding-left:0}
+ #things .th-card{grid-template-columns:70px 1fr;grid-template-rows:auto auto auto auto;justify-items:start;text-align:left;align-content:center;gap:1px 8px;padding:10px 10px 10px 17px}
+ #things .th-card>img{grid-row:1/span 2;grid-column:1;width:70px;height:auto;margin:0;align-self:center}
+ #things .th-card small{grid-column:2;padding:0 30px 0 0;align-self:end}
+ #things .th-card>b{grid-column:2;padding:0;font-size:17px;line-height:1.05;align-self:start}
+ #things .th-counts{grid-column:1/-1;justify-content:center;justify-self:stretch;margin-top:8px;gap:4px}
+ #things .th-count{font-size:12.5px;padding:4px 8px 4px 5px}
+ #things .th-thumbs{grid-column:1/-1;justify-self:stretch;justify-content:center;padding-left:0;margin-top:4px}
+ #things .th-thumbs img{width:34px;height:34px}
+}
+
+@media (min-width:700px) and (max-aspect-ratio:5/4){
+ #things{padding-inline:max(24px,calc((100% - 720px)/2))}
+ #things>.talk-card{max-width:720px}
+ #things .things-chapters{grid-auto-rows:auto;align-content:start}
+ #things .th-card{grid-template-columns:168px 1fr;grid-template-rows:1fr auto auto auto auto 1fr;gap:4px 20px;padding:14px 18px 14px 20px;border-radius:30px}
+ #things .th-card>img{grid-row:1/-1;width:150px;margin-left:8px}
+ #things .th-card small{grid-row:2}#things .th-card>b{grid-row:3}#things .th-counts{grid-row:4}#things .th-thumbs{grid-row:5}
+ #things .th-card small{font-size:17px}
+ #things .th-card>b{font-size:28px;padding-right:44px}
+ #things .th-counts{gap:8px;margin-top:12px}
+ #things .th-count{font-size:17px;padding:7px 14px 7px 9px;gap:7px}
+ #things .th-count .ico{width:20px;height:20px}#things .th-count b{font-size:17px}
+ #things .th-thumbs{padding-left:0;margin-top:14px}
+ #things .th-thumbs img{width:54px;height:54px;margin-left:-10px}
+ #things .th-thumbs.face img{width:48px;height:48px;margin:2px 0 2px -10px}
+ #things .th-thumbs img:first-child,#things .th-thumbs.face img:first-child{margin-left:0}
+ #things .th-open{width:40px;height:40px;right:16px;top:16px}#things .th-open .ico{width:22px;height:22px}
 }
 #cityCard{position:absolute;left:50%;bottom:max(22px,calc(env(safe-area-inset-bottom) + 16px));transform:translate(-50%,30px);opacity:0;pointer-events:none;transition:.3s;background:#fff;border-radius:28px;padding:14px 18px 14px 14px;display:flex;gap:14px;align-items:center;box-shadow:0 12px 40px rgba(110,50,120,.28);width:max-content;max-width:min(600px,calc(100vw - 32px))}
 #cityCard.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
@@ -3401,7 +3422,7 @@ window.__jarText = function (c) {
     };
     window.addEventListener('error', function (e) { reportProblem('error: ' + e.message + ' @' + e.lineno + ':' + e.colno + ' ' + ((e.error && e.error.stack) || '').slice(0, 400)); });
     window.addEventListener('unhandledrejection', function (e) { var r = e.reason; reportProblem('promise: ' + ((r && (r.stack || r.message)) || r)); });
-    var BUILD = '20261214-011654';
+    var BUILD = '20261214-013007';
     reportProblem('opened build ' + BUILD + ' ' + navigator.userAgent + ' ' + innerWidth + 'x' + innerHeight);
     function checkForUpdate() {
         try {
@@ -11843,7 +11864,7 @@ else
 <script>__boot(0.39)</script>
 <script>
 
-window.PACKS={"base":"packs/","files":["2a95ac86bf69bbf65c22.bin","0a874d6b45b11e594faf.bin","0006d2a0a423339baf98.bin","5d13c20f6ad40a19183c.bin","293997f9482130dba3cb.bin","166f90f8c249382fbcd2.bin","a8133768ae32cf980620.bin","7a276a2816648a420179.bin","292a4359211e88ffa5f2.bin","a5df426b2bb38b3513a6.bin","b9860c9eb44295a42b6c.bin","ccad0cc090d4b8ccd988.bin","f214bffc55ee06980519.bin","026ad1fc1da2403da64a.bin","456dba27e7bea197aa9a.bin","f1680522dcff1c129701.bin","9ac5c2aeae579c8decd8.bin","ec1623626bccb71f71d7.bin","5ad7ee0868787cebc4a3.bin","c3c2020066f5c16e3e3a.bin","9c5a779646afdfe89e6d.bin","49a64675d571fbc3c077.bin","ffae6c8bbef52a04ee0a.bin","d1251c766a2a117235bd.bin","0792148fd7e189d2e7f7.bin","33cf8829c657de26dc90.bin","181cf4201d16fe1c0c59.bin","53e7e3f30a829c979475.bin","a18e69a52ad2caf6145e.bin","b81516b66ad147e9b2fe.bin","3af7463ebac67b5463a8.bin","6bc19db5e1b88856563c.bin","5727aed7245daf11833b.bin","c863e737f82c17ce154c.bin","9282c90dd3d03e4dd036.bin","83da8eae51572543d105.bin","34b362e4ceaa8b261a87.bin","88bca8ed07f624f590e2.bin","3fccb003824b5e271b23.bin","a4dd4b26eed125164a8a.bin","4ffc450f0c81f3ca864a.bin","8781dc1a3606aa15a67d.bin","63dc1b9929d1f6f02ade.bin","c125b35b06428e4d21d1.bin","6377bd30d1069e0312cd.bin","817676199c7634ceb15c.bin","e72dcbc40b555457e10d.bin","35c8d23fb57093e2d2f8.bin","5e3de3e3f5e10c1d7f8d.bin","c2ccb6379f439816b5e8.bin","351b4e33705ded3535ed.bin","d814c8815d1596b37c1a.bin","fd1e249127c80d1a85b5.bin","39f66152a2d78e8ab9e0.bin","2a0d9400994610a10ee7.bin","6f11688f4515e7705d78.bin","9bb0ebd7de518cb26e03.bin","a838ec418d9fea00d2b6.bin","294fa835cecd865a106d.bin","be9fa1b9946ebd755158.bin","3c86f72d375412c0ae85.bin","2bf1992aba3ad0fb1917.bin","8f667dd06bfe430d0465.bin","70ceaaa637a088578724.bin","feb8ca12e3134e60a2d9.bin","d727f30ed1a253515224.bin","3d58061d2162b73ceef8.bin","e14f4cce2bb47fb3e80a.bin","37c5ac7e3004ef34ebfc.bin","5ed8eb6035f0604d826e.bin","bc4b578b2b2e9f9597ec.bin","29d04b8a894ecdb3af71.bin","276ae3f1876ce4be7986.bin","4740c57a0a746459063c.bin","625eef4de13c05af2378.bin","0fc73352ef59a3e1cbe1.bin","a02718717360524df4d5.bin","bf995c2903d0394cb9bb.bin","0ab079728932abd7f5ca.bin","7802244fe527013e25d9.bin","27006c405e35cbe09d6c.bin","0f328fb39cfe98d44c19.bin","410f2690ecd7d6fd4667.bin","70a83b9c10fef3f91a8b.bin"]};
+window.PACKS={"base":"packs/","files":["2a95ac86bf69bbf65c22.bin","0a874d6b45b11e594faf.bin","0006d2a0a423339baf98.bin","5d13c20f6ad40a19183c.bin","293997f9482130dba3cb.bin","166f90f8c249382fbcd2.bin","a8133768ae32cf980620.bin","7a276a2816648a420179.bin","292a4359211e88ffa5f2.bin","a5df426b2bb38b3513a6.bin","b9860c9eb44295a42b6c.bin","ccad0cc090d4b8ccd988.bin","f214bffc55ee06980519.bin","026ad1fc1da2403da64a.bin","456dba27e7bea197aa9a.bin","f1680522dcff1c129701.bin","9ac5c2aeae579c8decd8.bin","ec1623626bccb71f71d7.bin","5ad7ee0868787cebc4a3.bin","c3c2020066f5c16e3e3a.bin","9c5a779646afdfe89e6d.bin","49a64675d571fbc3c077.bin","ffae6c8bbef52a04ee0a.bin","d1251c766a2a117235bd.bin","0792148fd7e189d2e7f7.bin","33cf8829c657de26dc90.bin","181cf4201d16fe1c0c59.bin","53e7e3f30a829c979475.bin","a18e69a52ad2caf6145e.bin","b81516b66ad147e9b2fe.bin","3af7463ebac67b5463a8.bin","6bc19db5e1b88856563c.bin","5727aed7245daf11833b.bin","c863e737f82c17ce154c.bin","9282c90dd3d03e4dd036.bin","83da8eae51572543d105.bin","34b362e4ceaa8b261a87.bin","88bca8ed07f624f590e2.bin","3fccb003824b5e271b23.bin","a4dd4b26eed125164a8a.bin","4ffc450f0c81f3ca864a.bin","8781dc1a3606aa15a67d.bin","63dc1b9929d1f6f02ade.bin","c125b35b06428e4d21d1.bin","6377bd30d1069e0312cd.bin","817676199c7634ceb15c.bin","e72dcbc40b555457e10d.bin","35c8d23fb57093e2d2f8.bin","5e3de3e3f5e10c1d7f8d.bin","c2ccb6379f439816b5e8.bin","351b4e33705ded3535ed.bin","d814c8815d1596b37c1a.bin","fd1e249127c80d1a85b5.bin","39f66152a2d78e8ab9e0.bin","2a0d9400994610a10ee7.bin","6f11688f4515e7705d78.bin","9bb0ebd7de518cb26e03.bin","a838ec418d9fea00d2b6.bin","294fa835cecd865a106d.bin","be9fa1b9946ebd755158.bin","3c86f72d375412c0ae85.bin","2bf1992aba3ad0fb1917.bin","8f667dd06bfe430d0465.bin","70ceaaa637a088578724.bin","feb8ca12e3134e60a2d9.bin","d727f30ed1a253515224.bin","3d58061d2162b73ceef8.bin","e14f4cce2bb47fb3e80a.bin","37c5ac7e3004ef34ebfc.bin","5ed8eb6035f0604d826e.bin","bc4b578b2b2e9f9597ec.bin","29d04b8a894ecdb3af71.bin","276ae3f1876ce4be7986.bin","4740c57a0a746459063c.bin","625eef4de13c05af2378.bin","0fc73352ef59a3e1cbe1.bin","a02718717360524df4d5.bin","bf995c2903d0394cb9bb.bin","0ab079728932abd7f5ca.bin","7802244fe527013e25d9.bin","27006c405e35cbe09d6c.bin","4709cf040e4b2b500417.bin","bedfc4af839f587f706a.bin","349eee43f54ff53de033.bin"]};
 </script>
 <script>
 window.ART={};
@@ -11912,7 +11933,7 @@ window.WORD_SECONDS={"es-apple":0.75,"es-banana":0.71,"es-bird":0.6,"es-blue":0.
 window.STEP_VIDEOS={"bed":[70,0,59689],"breakfast":[71,0,178208],"brush":[72,0,65247],"brush-ja":[73,0,163750],"cel-homework":[74,0,138399],"dress-cold":[75,0,87682],"dress-rain":[76,0,128858],"dress-snow":[77,0,119462],"dress-sunny":[78,0,97204],"homework":[79,0,77382],"shower":[80,0,84887]};
 </script>
 <script>
-window.GAME_CODE={"kitchen":[81,0,4131435],"vet":[82,0,3130914],"city":[83,0,747808]};
+window.GAME_CODE={"kitchen":[81,0,4142389],"vet":[82,0,3131638],"city":[83,0,747980]};
 </script>
 
 <script type="text/plain" id="kitchenCode">/*KITCHEN_CODE*/</script>
