@@ -2,7 +2,7 @@
 <html lang="en">
 <head><meta name="robots" content="noindex,nofollow"><script>if(/\.github\.io$/.test(location.hostname)&&/^\/ube-ube-city\/?(index\.html)?$/.test(location.pathname))location.replace("https://ubeubecity.com/"+location.search+location.hash)</script>
 <meta charset="utf-8">
-<meta name="ube-build" content="20261225-203935">
+<meta name="ube-build" content="20261225-210225">
 <script>
 (function () { try {
     var w = window;
@@ -33,7 +33,7 @@ catch (e) { } })();
 <script id="errorReport">
 (function () {
     var w = window, MAX = 5, sent = 0, seen = {}, queue = [], on = null, busy = false, part = 'city', where = 'start';
-    var VERSION = '20261225-203935';
+    var VERSION = '20261225-210225';
     if (!/^[A-Za-z0-9][A-Za-z0-9.-]{0,31}$/.test(VERSION))
         VERSION = 'dev';
     var KEPT = {};
@@ -3966,7 +3966,7 @@ window.__placeLabel = function (o) {
     };
     window.addEventListener('error', function (e) { reportProblem('error: ' + e.message + ' @' + e.lineno + ':' + e.colno + ' ' + ((e.error && e.error.stack) || '').slice(0, 400)); });
     window.addEventListener('unhandledrejection', function (e) { var r = e.reason; reportProblem('promise: ' + ((r && (r.stack || r.message)) || r)); });
-    var BUILD = '20261225-203935';
+    var BUILD = '20261225-210225';
     reportProblem('opened build ' + BUILD + ' ' + navigator.userAgent + ' ' + innerWidth + 'x' + innerHeight);
     function checkForUpdate() {
         try {
