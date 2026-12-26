@@ -2,7 +2,7 @@
 <html lang="en">
 <head><meta name="robots" content="noindex,nofollow"><script>if(/\.github\.io$/.test(location.hostname)&&/^\/ube-ube-city\/?(index\.html)?$/.test(location.pathname))location.replace("https://ubeubecity.com/"+location.search+location.hash)</script>
 <meta charset="utf-8">
-<meta name="ube-build" content="20261225-211804">
+<meta name="ube-build" content="20261225-213014">
 <script>
 (function () { try {
     var w = window;
@@ -33,7 +33,7 @@ catch (e) { } })();
 <script id="errorReport">
 (function () {
     var w = window, MAX = 5, sent = 0, seen = {}, queue = [], on = null, busy = false, part = 'city', where = 'start';
-    var VERSION = '20261225-211804';
+    var VERSION = '20261225-213014';
     if (!/^[A-Za-z0-9][A-Za-z0-9.-]{0,31}$/.test(VERSION))
         VERSION = 'dev';
     var KEPT = {};
@@ -1580,7 +1580,7 @@ select{flex:1;min-width:0;font:inherit;font-size:16px;padding:11px 10px;border:2
 .city-spot.picked{box-shadow:0 0 40px 14px rgba(255,236,170,.75)}
 
 .city-ring{position:absolute;box-sizing:border-box;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:3px solid rgba(255,255,255,.85);box-shadow:0 0 0 2px #7C63A8;pointer-events:none;z-index:0}
-.city-tag{position:absolute;transform:translate(-50%,-50%);background:rgba(255,255,255,.94);color:var(--jb-violet-deep,#7C63A8);border-radius:999px;padding:.3em .85em;font-weight:700;font-size:clamp(12px,1.25vw,17px);white-space:nowrap;box-shadow:0 3px 10px rgba(120,60,120,.18);pointer-events:none}
+.city-tag{position:absolute;transform:translate(-50%,-50%);background:rgba(255,255,255,.94);color:var(--jb-violet-deep,#7C63A8);border-radius:999px;padding:.3em .85em;font-weight:700;font-size:clamp(12px,1.25vw,17px);white-space:nowrap;box-shadow:0 3px 10px rgba(120,60,120,.18);cursor:pointer}
 .city-badge{position:absolute;transform:translate(-50%,-50%);background:var(--jb-pink);color:var(--look-on-main);border-radius:999px;padding:.15em .65em;font-weight:800;font-size:clamp(12px,1.15vw,16px);box-shadow:0 2px 8px rgba(200,60,110,.4);animation:citypop 1.6s ease-in-out infinite;pointer-events:none}
 @keyframes citypop{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(1.12)}}
 
@@ -3966,7 +3966,7 @@ window.__placeLabel = function (o) {
     };
     window.addEventListener('error', function (e) { reportProblem('error: ' + e.message + ' @' + e.lineno + ':' + e.colno + ' ' + ((e.error && e.error.stack) || '').slice(0, 400)); });
     window.addEventListener('unhandledrejection', function (e) { var r = e.reason; reportProblem('promise: ' + ((r && (r.stack || r.message)) || r)); });
-    var BUILD = '20261225-211804';
+    var BUILD = '20261225-213014';
     reportProblem('opened build ' + BUILD + ' ' + navigator.userAgent + ' ' + innerWidth + 'x' + innerHeight);
     function checkForUpdate() {
         try {
@@ -4706,7 +4706,10 @@ const bootApp = () => {
         return null;
     };
     const buildFamily = () => {
-        const base = JSON.parse(JSON.stringify(EMPTY_FAMILY)), have = state.family && typeof state.family === 'object' ? state.family : null, set = state.settings;
+        const base = JSON.parse(JSON.stringify(EMPTY_FAMILY)), have = state.family && typeof state.family === 'object' && !Array.isArray(state.family) ? svClean(SAVE_SHAPE.fields.family, state.family) : null, set = state.settings;
+        if (have)
+            Object.keys(have).forEach(k => { if (have[k] === null && base[k] !== null && base[k] !== undefined)
+                delete have[k]; });
         const fam = have ? { ...base, ...have, child: { ...base.child, ...have.child }, bedtime: { ...base.bedtime, ...have.bedtime } } : base;
         if (!have && hadSaved) {
             if (set.brushChosen && +set.brushSeconds)
@@ -5792,13 +5795,14 @@ const bootApp = () => {
         return total;
     }
     const NAME_FREE = { 'say-sleep': 'say-sleep-2', 'left-10': 'left-10-2', 'left-5': 'left-5-2', 'go-time': 'go-time-2',
-        'topit-jo-takes': 'topit-you-take', 'greet-morning': 'greet-morning-2', 'greet-afternoon': 'greet-afternoon-2', 'greet-evening': 'greet-evening-2', 'read-right': 'read-right-2', 'prize-won': 'prize-won-2' };
+        'topit-jo-takes': 'topit-you-take', 'greet-morning': 'greet-morning-2', 'greet-afternoon': 'greet-afternoon-2', 'greet-evening': 'greet-evening-2', 'read-right': 'read-right-2',
+        'prize-won': ['prize-won-3', 'prize-won-2'] };
     const NO_CLIP = '-no-clip-', TICKLE_CLIPS = ['tickle-late', 'tickle-remind'];
     const nameFree = k => {
-        const fresh = NAME_FREE[k];
-        if (fresh && window.VOICE_CLIPS && VOICE_CLIPS[fresh])
-            return fresh;
+        const fresh = [NAME_FREE[k] || []].flat().find(f => window.VOICE_CLIPS && VOICE_CLIPS[f]);
         if (fresh)
+            return fresh;
+        if (NAME_FREE[k])
             return NO_CLIP;
         if (TICKLE_CLIPS.includes(k) && bedtimeFor(keyOf()) !== '21:15')
             return NO_CLIP;
@@ -6303,6 +6307,8 @@ const bootApp = () => {
             p.spot = b;
             const tagEl = p.tagEl = add(`<div class="city-tag" style="${cityPct(...p.tag)}"></div>`);
             tagEl.textContent = p.name;
+            tagEl.onclick = e => { e.stopPropagation(); if (!city.moved)
+                cityGoTo(id); };
             if (id === 'stickers') {
                 tagEl.insertAdjacentHTML('beforeend', ico('sparkle', { fill: 'gold' }));
                 tagEl.lastElementChild.classList.add('new-spark');
@@ -6378,7 +6384,8 @@ const bootApp = () => {
         });
         addEventListener('resize', () => { if (current === 'city')
             cityLayout(); });
-        $('#city').addEventListener('click', () => cityCard(false));
+        $('#city').addEventListener('click', e => { if (!city.moved && e.target.closest('#cityView'))
+            return; cityCard(false); });
     }
     function cityLayout() {
         const vw = innerWidth, vh = innerHeight, w = $('#cityWorld');
@@ -12803,7 +12810,7 @@ else
 <script>__boot(0.4)</script>
 <script>
 
-window.PACKS={"base":"packs/","files":["2a95ac86bf69bbf65c22.bin","0a874d6b45b11e594faf.bin","0006d2a0a423339baf98.bin","5d13c20f6ad40a19183c.bin","293997f9482130dba3cb.bin","166f90f8c249382fbcd2.bin","a8133768ae32cf980620.bin","7a276a2816648a420179.bin","292a4359211e88ffa5f2.bin","a5df426b2bb38b3513a6.bin","b9860c9eb44295a42b6c.bin","ccad0cc090d4b8ccd988.bin","f214bffc55ee06980519.bin","026ad1fc1da2403da64a.bin","456dba27e7bea197aa9a.bin","f1680522dcff1c129701.bin","9ac5c2aeae579c8decd8.bin","ec1623626bccb71f71d7.bin","5ad7ee0868787cebc4a3.bin","c3c2020066f5c16e3e3a.bin","9c5a779646afdfe89e6d.bin","49a64675d571fbc3c077.bin","ffae6c8bbef52a04ee0a.bin","d1251c766a2a117235bd.bin","0792148fd7e189d2e7f7.bin","33cf8829c657de26dc90.bin","181cf4201d16fe1c0c59.bin","53e7e3f30a829c979475.bin","a18e69a52ad2caf6145e.bin","b81516b66ad147e9b2fe.bin","3af7463ebac67b5463a8.bin","6bc19db5e1b88856563c.bin","5727aed7245daf11833b.bin","c863e737f82c17ce154c.bin","9282c90dd3d03e4dd036.bin","83da8eae51572543d105.bin","34b362e4ceaa8b261a87.bin","88bca8ed07f624f590e2.bin","3fccb003824b5e271b23.bin","a4dd4b26eed125164a8a.bin","4ffc450f0c81f3ca864a.bin","8781dc1a3606aa15a67d.bin","63dc1b9929d1f6f02ade.bin","c125b35b06428e4d21d1.bin","6377bd30d1069e0312cd.bin","817676199c7634ceb15c.bin","e72dcbc40b555457e10d.bin","35c8d23fb57093e2d2f8.bin","5e3de3e3f5e10c1d7f8d.bin","c2ccb6379f439816b5e8.bin","351b4e33705ded3535ed.bin","d814c8815d1596b37c1a.bin","fd1e249127c80d1a85b5.bin","39f66152a2d78e8ab9e0.bin","2a0d9400994610a10ee7.bin","6f11688f4515e7705d78.bin","9bb0ebd7de518cb26e03.bin","a838ec418d9fea00d2b6.bin","294fa835cecd865a106d.bin","be9fa1b9946ebd755158.bin","3c86f72d375412c0ae85.bin","2bf1992aba3ad0fb1917.bin","8f667dd06bfe430d0465.bin","70ceaaa637a088578724.bin","feb8ca12e3134e60a2d9.bin","d727f30ed1a253515224.bin","3d58061d2162b73ceef8.bin","e14f4cce2bb47fb3e80a.bin","37c5ac7e3004ef34ebfc.bin","5ed8eb6035f0604d826e.bin","bc4b578b2b2e9f9597ec.bin","29d04b8a894ecdb3af71.bin","276ae3f1876ce4be7986.bin","4740c57a0a746459063c.bin","625eef4de13c05af2378.bin","0fc73352ef59a3e1cbe1.bin","a02718717360524df4d5.bin","bf995c2903d0394cb9bb.bin","0ab079728932abd7f5ca.bin","7802244fe527013e25d9.bin","27006c405e35cbe09d6c.bin","8aeb232766147472cdf4.bin","f0240d6411d870180010.bin","04d0b6d74b7cfce5438c.bin"]};
+window.PACKS={"base":"packs/","files":["2a95ac86bf69bbf65c22.bin","0a874d6b45b11e594faf.bin","0006d2a0a423339baf98.bin","5d13c20f6ad40a19183c.bin","293997f9482130dba3cb.bin","166f90f8c249382fbcd2.bin","a8133768ae32cf980620.bin","7a276a2816648a420179.bin","292a4359211e88ffa5f2.bin","a5df426b2bb38b3513a6.bin","b9860c9eb44295a42b6c.bin","ccad0cc090d4b8ccd988.bin","f214bffc55ee06980519.bin","026ad1fc1da2403da64a.bin","456dba27e7bea197aa9a.bin","f1680522dcff1c129701.bin","9ac5c2aeae579c8decd8.bin","ec1623626bccb71f71d7.bin","5ad7ee0868787cebc4a3.bin","c3c2020066f5c16e3e3a.bin","9c5a779646afdfe89e6d.bin","49a64675d571fbc3c077.bin","ffae6c8bbef52a04ee0a.bin","d1251c766a2a117235bd.bin","0792148fd7e189d2e7f7.bin","33cf8829c657de26dc90.bin","181cf4201d16fe1c0c59.bin","53e7e3f30a829c979475.bin","a18e69a52ad2caf6145e.bin","b81516b66ad147e9b2fe.bin","3af7463ebac67b5463a8.bin","6bc19db5e1b88856563c.bin","5727aed7245daf11833b.bin","c863e737f82c17ce154c.bin","9282c90dd3d03e4dd036.bin","83da8eae51572543d105.bin","34b362e4ceaa8b261a87.bin","88bca8ed07f624f590e2.bin","3fccb003824b5e271b23.bin","a4dd4b26eed125164a8a.bin","4ffc450f0c81f3ca864a.bin","8781dc1a3606aa15a67d.bin","63dc1b9929d1f6f02ade.bin","c125b35b06428e4d21d1.bin","6377bd30d1069e0312cd.bin","817676199c7634ceb15c.bin","e72dcbc40b555457e10d.bin","35c8d23fb57093e2d2f8.bin","5e3de3e3f5e10c1d7f8d.bin","c2ccb6379f439816b5e8.bin","351b4e33705ded3535ed.bin","d814c8815d1596b37c1a.bin","fd1e249127c80d1a85b5.bin","39f66152a2d78e8ab9e0.bin","2a0d9400994610a10ee7.bin","6f11688f4515e7705d78.bin","9bb0ebd7de518cb26e03.bin","a838ec418d9fea00d2b6.bin","294fa835cecd865a106d.bin","be9fa1b9946ebd755158.bin","3c86f72d375412c0ae85.bin","2bf1992aba3ad0fb1917.bin","8f667dd06bfe430d0465.bin","70ceaaa637a088578724.bin","feb8ca12e3134e60a2d9.bin","d727f30ed1a253515224.bin","3d58061d2162b73ceef8.bin","e14f4cce2bb47fb3e80a.bin","37c5ac7e3004ef34ebfc.bin","5ed8eb6035f0604d826e.bin","bc4b578b2b2e9f9597ec.bin","29d04b8a894ecdb3af71.bin","276ae3f1876ce4be7986.bin","4740c57a0a746459063c.bin","625eef4de13c05af2378.bin","0fc73352ef59a3e1cbe1.bin","a02718717360524df4d5.bin","bf995c2903d0394cb9bb.bin","0ab079728932abd7f5ca.bin","7802244fe527013e25d9.bin","27006c405e35cbe09d6c.bin","86c98683e424192bab61.bin","058e201504f54be15226.bin","04d0b6d74b7cfce5438c.bin"]};
 </script>
 <script>
 window.ART={};
@@ -12871,7 +12878,7 @@ window.WORD_SECONDS={"es-apple":0.75,"es-banana":0.71,"es-bird":0.6,"es-blue":0.
 window.STEP_VIDEOS={"bed":[70,0,59689],"breakfast":[71,0,178208],"brush":[72,0,65247],"brush-ja":[73,0,163750],"cel-homework":[74,0,138399],"dress-cold":[75,0,87682],"dress-rain":[76,0,128858],"dress-snow":[77,0,119462],"dress-sunny":[78,0,97204],"homework":[79,0,77382],"shower":[80,0,84887]};
 </script>
 <script>
-window.GAME_CODE={"kitchen":[81,0,5317332],"vet":[82,0,3711794],"city":[83,0,785740]};
+window.GAME_CODE={"kitchen":[81,0,5318779],"vet":[82,0,3712169],"city":[83,0,785740]};
 </script>
 
 <script type="text/plain" id="kitchenCode">/*KITCHEN_CODE*/</script>
