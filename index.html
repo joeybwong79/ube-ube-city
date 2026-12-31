@@ -2,7 +2,7 @@
 <html lang="en">
 <head><meta name="robots" content="noindex,nofollow"><script>if(/\.github\.io$/.test(location.hostname)&&/^\/ube-ube-city\/?(index\.html)?$/.test(location.pathname))location.replace("https://ubeubecity.com/"+location.search+location.hash)</script>
 <meta charset="utf-8">
-<meta name="ube-build" content="20261231-133217">
+<meta name="ube-build" content="20261231-140037">
 <script>
 (function () { try {
     var w = window;
@@ -36,7 +36,7 @@ catch (e) { } })();
 <script id="errorReport">
 (function () {
     var w = window, MAX = 5, sent = 0, seen = {}, queue = [], on = null, busy = false, part = 'city', where = 'start';
-    var VERSION = '20261231-133217';
+    var VERSION = '20261231-140037';
     if (!/^[A-Za-z0-9][A-Za-z0-9.-]{0,31}$/.test(VERSION))
         VERSION = 'dev';
     var KEPT = {};
@@ -460,7 +460,7 @@ img{display:block;max-width:100%;user-select:none;-webkit-user-drag:none}
   background:var(--talk-white);border-radius:calc(var(--talk-corner) * var(--talk-u));cursor:pointer;text-align:left;
   box-shadow:inset 0 0 0 calc(var(--talk-rim) * var(--talk-u)) var(--talk-colour),0 calc(var(--talk-shadow-dy) * var(--talk-u)) calc(var(--talk-shadow-blur) * var(--talk-u)) var(--talk-shadow-colour);
   font-family:var(--f-ui);font-weight:var(--talk-words-weight);color:var(--talk-ink)}
-.talk-card.small{--talk-size:var(--talk-pt-least)}
+.talk-card.small{--talk-size:var(--talk-small,var(--talk-pt-least))}
 .talk-card.row{flex:1 1 0;width:auto;max-width:560px;min-width:0;margin:0}
 @media (orientation:portrait){.talk-card{--talk-r:var(--talk-face-r-tall);--talk-lift:var(--talk-face-lift-tall);--talk-min:var(--talk-h-tall)}}
 .talk-card[data-who="ube"]{--talk-colour:var(--talk-colour-ube);--talk-fx:var(--talk-face-ube-x);--talk-fy:var(--talk-face-ube-y);--talk-fr:var(--talk-face-ube-r)}
@@ -4056,7 +4056,7 @@ window.__placeLabel = function (o) {
     };
     window.addEventListener('error', function (e) { reportProblem('error: ' + e.message + ' @' + e.lineno + ':' + e.colno + ' ' + ((e.error && e.error.stack) || '').slice(0, 400)); });
     window.addEventListener('unhandledrejection', function (e) { var r = e.reason; reportProblem('promise: ' + ((r && (r.stack || r.message)) || r)); });
-    var BUILD = '20261231-133217';
+    var BUILD = '20261231-140037';
     reportProblem('opened build ' + BUILD + ' ' + navigator.userAgent + ' ' + innerWidth + 'x' + innerHeight);
     function checkForUpdate() {
         try {
@@ -5984,6 +5984,7 @@ const bootApp = () => {
         h.scr.classList.remove('talk-stack');
         tc.el.style.removeProperty('margin-top');
         tc.el.style.removeProperty('top');
+        tc.el.style.removeProperty('margin-left');
         if (h.scr.id === 'brush')
             ['flex', 'width', 'marginLeft'].forEach(k => $('#brushDots').style[k] = '');
         if (h.scr.id === 'city' && !keepMap) {
@@ -6016,6 +6017,14 @@ const bootApp = () => {
                 card.hidden = true;
                 card.classList.remove('row');
                 bar.classList.remove('talk-row');
+            }
+            else if (current !== 'home' && matchMedia('(orientation:portrait)').matches) {
+                const c = card.getBoundingClientRect(), a = scr.getBoundingClientRect(), by = a.left + a.width / 2 - (c.left + c.width / 2);
+                if (by > 0) {
+                    card.style.marginLeft = by + 'px';
+                    if (card.getBoundingClientRect().width < c.width - .5 || bar.scrollWidth > bar.clientWidth)
+                        card.style.removeProperty('margin-left');
+                }
             }
         }
         if (!row) {
@@ -6056,6 +6065,7 @@ const bootApp = () => {
             return;
         const a = app.getBoundingClientRect(), r = card.getBoundingClientRect();
         card.style.removeProperty('margin-top');
+        card.style.removeProperty('margin-left');
         card.classList.add('over-yay');
         if (card.parentNode !== app || card.nextSibling)
             app.append(card);
@@ -6101,8 +6111,20 @@ const bootApp = () => {
     function talkFit() {
         const card = tc.el, words = $('#talkWords');
         card.classList.remove('small');
-        if (words.offsetHeight / (parseFloat(getComputedStyle(words).fontSize) * talkNum('line')) > 3.05)
-            card.classList.add('small');
+        const cs = getComputedStyle(card), room = parseFloat(cs.minHeight) - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+        const size = () => parseFloat(getComputedStyle(words).fontSize);
+        const long = () => words.offsetHeight / (size() * talkNum('line')) > 3.05 && words.offsetHeight > room;
+        if (!long())
+            return;
+        const least = talkNum('pt-least');
+        let s = Math.max(size() * least / talkNum('pt'), least);
+        const set = () => card.style.setProperty('--talk-small', s + 'px');
+        set();
+        card.classList.add('small');
+        while (s > least && long()) {
+            s = Math.max(least, s - 1);
+            set();
+        }
     }
     function talkWho(who) {
         const card = tc.el, f = TALK_WHO[who] || TALK_WHO.ube;
